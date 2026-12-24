@@ -1,17 +1,24 @@
 "use client";
+import { useState } from "react";
 import dynamic from "next/dynamic";
+import { Subtopics } from "@/components/subtopics";
+import { Activity } from "@/components/activity";
 import { LoadState, fetchAll, must, useApp, useLoad } from "@/components/app";
 import { Card, Empty, Stats as StatStrip, Title } from "@/components/ui";
 import { supabase } from "@/lib/supabase/client";
 import { retrievability } from "@/lib/fsrs";
-import { addDays, dayKey, duration, mastery, pct, weekStart, type AnswerDay, type ReviewDay, type TopicStat } from "@/lib/stats";
+import { dayKey, duration, pct, type AnswerDay, type ReviewDay, type TopicStat } from "@/lib/stats";
 import { byDay, type ChartKind } from "@/components/charts";
 import { STATE, type CardRow } from "@/lib/types";
 
 const Chart = dynamic(() => import("@/components/charts").then((m) => m.Chart), { ssr: false });
 
+const TABS = ["Visão geral", "Assuntos", "Atividade"] as const;
+const tone = (p: number) => (p >= 80 ? "bg-success" : p >= 60 ? "bg-warning" : "bg-danger");
+
 export default function Stats() {
-  const { prefs, subjects, topics } = useApp();
+  const { prefs, subjects } = useApp();
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Visão geral");
   const { data, error, reload } = useLoad(async () => {
     const db = supabase();
     const [stats, ts, cards] = await Promise.all([
@@ -24,64 +31,91 @@ export default function Stats() {
   if (!data) return <LoadState error={error} retry={reload} />;
   if (!data.answers.length) return <><Title>Estatísticas</Title><Empty title="Responda algumas questões para ver suas estatísticas." /></>;
 
-  const cards = data.cards;
   const days = byDay(data.answers);
   const total = days.reduce((n, d) => n + d.total, 0), correct = days.reduce((n, d) => n + d.correct, 0);
+  const rate = pct(correct, total);
   const today = dayKey(new Date(), prefs.timezone);
-  const period = (key: (d: string) => string) => {
-    const m = new Map<string, [number, number]>();
-    for (const d of days) { const v = m.get(key(d.day)) ?? [0, 0]; m.set(key(d.day), [v[0] + d.total, v[1] + d.correct]); }
-    return [...m].slice(-8).reverse();
-  };
-  const predicted = (match: (c: (typeof cards)[number]) => boolean) => {
-    const list = cards.filter((c) => c.state > 0 && match(c));
-    return list.length ? Math.round((100 * list.reduce((n, c) => n + retrievability(c, prefs.fsrs), 0)) / list.length) + "%" : "—";
-  };
-  const volume = new Map(days.map((d) => [d.day, d.total]));
-  const max = Math.max(...volume.values());
-  const first = weekStart(addDays(today, -7 * 25));
-  const heat = Array.from({ length: 26 * 7 }, (_, i) => addDays(first, i)).filter((d) => d <= today);
-  const table = (title: string, rows: [string, [number, number]][], fmt: (k: string) => string) =>
-    <Card><h2 className="font-medium mb-2">{title}</h2><table className="w-full text-sm"><tbody>{rows.map(([k, [t, c]]) =>
-      <tr key={k}><td>{fmt(k)}</td><td className="text-right">{t} respostas</td><td className="text-right">{pct(c, t)}%</td></tr>)}</tbody></table></Card>;
+  const studied = data.cards.filter((c) => c.state > 0);
+  const retention = studied.length
+    ? Math.round((100 * studied.reduce((n, c) => n + retrievability(c, prefs.fsrs), 0)) / studied.length) + "%" : "—";
+
+  const chart = (kind: ChartKind, title: string, className = "") => (
+    <Card className={`min-w-0 ${className}`}>
+      <h2 className="eyebrow mb-3">{title}</h2>
+      <Chart kind={kind} answers={data.answers} reviews={data.reviews} subjects={subjects} />
+    </Card>
+  );
+
+  const tabs = (
+    <nav className="flex gap-1 rounded-xl bg-line p-1">
+      {TABS.map((t) => (
+        <button key={t} type="button" onClick={() => setTab(t)} aria-pressed={tab === t}
+          className={`min-h-10 rounded-lg px-4 text-sm font-medium transition ${tab === t ? "bg-card text-primary shadow-sm" : "text-muted hover:text-fg"}`}>
+          {t}
+        </button>
+      ))}
+    </nav>
+  );
 
   return (
     <>
-      <Title>Estatísticas</Title>
-      <StatStrip className="grid-cols-2 md:grid-cols-5 mb-4" items={[["Respostas", total], ["Acertos", pct(correct, total) + "%"], ["Erros", 100 - pct(correct, total) + "%"],
-        ["Tempo", duration(data.answers.reduce((n, a) => n + Number(a.ms), 0))], ["Retenção estimada", predicted(() => true)]]} />
-      <div className="grid md:grid-cols-2 gap-4 mb-4">
-        {(["evolution", "hits", "volume", "reviews"] as ChartKind[]).map((k) => <Card key={k} className={k === "evolution" || k === "reviews" ? "md:col-span-2 min-w-0" : "min-w-0"}>
-          <h2 className="text-sm text-muted mb-2">{{ evolution: "Evolução (% de acerto)", hits: "Acertos e erros", volume: "Respostas por dia", reviews: "Distribuição das revisões", bySubject: "" }[k]}</h2>
-          <Chart kind={k} answers={data.answers} reviews={data.reviews} subjects={subjects} /></Card>)}
-        {table("Histórico semanal", period(weekStart), (k) => `Semana de ${k.split("-").reverse().join("/")}`)}
-        {table("Histórico mensal", period((d) => d.slice(0, 7)), (k) => k.split("-").reverse().join("/"))}
-      </div>
-      <Card className="mb-4 overflow-x-auto"><h2 className="font-medium mb-2">Mapa de atividade (26 semanas)</h2>
-        <div className="grid grid-rows-7 grid-flow-col gap-1 w-max">{heat.map((d) => {
-          const n = volume.get(d) ?? 0;
-          return <div key={d} title={`${d.split("-").reverse().join("/")}: ${n} respostas`} className="size-3 rounded-xs bg-line">
-            {n > 0 && <div className="size-3 rounded-xs bg-primary" style={{ opacity: 0.25 + 0.75 * (n / max) }} />}</div>;
-        })}</div></Card>
-      <Card className="mb-4 overflow-x-auto">
-        <h2 className="font-medium">Domínio por assunto</h2>
-        <p className="text-xs text-muted mb-3">Estimativa = 80% acerto recente (peso cai pela metade a cada 30 dias) + 20% cobertura. Exige 10 respostas em 5 questões. A retenção prevista vem do FSRS e é outra medida; nenhuma das duas é certeza.</p>
-        <table className="w-full text-sm"><thead><tr className="text-left text-muted"><th>Assunto</th><th>Observado</th><th>Retenção prevista</th><th>Domínio</th></tr></thead><tbody>
-          {data.topics.map((t) => { const m = mastery(t); return <tr key={`${t.subject_id}${t.topic_id}`} className="border-t border-line">
-            <td className="py-2">{subjects.find((s) => s.id === t.subject_id)?.name} › {topics.find((x) => x.id === t.topic_id)?.name ?? "Sem assunto"}</td>
-            <td>{t.attempts ? `${pct(t.hits, t.attempts)}% (${t.attempts})` : "—"}</td>
-            <td>{predicted((c) => c.questions.subject_id === t.subject_id && c.questions.topic_id === t.topic_id)}</td>
-            <td><span className={m.score === null ? "text-muted" : m.score < 60 ? "text-red-600" : m.score < 80 ? "text-amber-600" : "text-green-600"}>{m.score !== null && `${m.score} · `}{m.label}</span></td></tr>; })}
-        </tbody></table>
-      </Card>
-      <div className="grid md:grid-cols-2 gap-4">
-        <Card><h2 className="text-sm text-muted mb-2">Desempenho por matéria</h2><ul className="text-sm">{subjects.map((s) => {
-          const r = data.answers.filter((a) => a.subject_id === s.id); const t = r.reduce((n, a) => n + a.total, 0);
-          return <li key={s.id} className="flex justify-between"><span>{s.name}</span><span>{t ? `${pct(r.reduce((n, a) => n + a.correct, 0), t)}% de ${t}` : "—"}</span></li>;
-        })}</ul></Card>
-        <Card><h2 className="text-sm text-muted mb-2">Cartões por estado</h2><ul className="text-sm">{[1, 2, 3].map((s) =>
-          <li key={s} className="flex justify-between"><span>{STATE[s]}</span><span>{data.cards.filter((c) => c.state === s).length}</span></li>)}</ul></Card>
-      </div>
+      <Title actions={tabs}>Estatísticas</Title>
+
+      {tab === "Visão geral" && <>
+        <StatStrip className="grid-cols-2 md:grid-cols-5 mb-4" items={[
+          ["Respostas", total], ["Acertos", `${rate}%`],
+          ["Tempo", duration(data.answers.reduce((n, a) => n + Number(a.ms), 0))],
+          ["Erros", total - correct], ["Retenção estimada", retention]]} />
+
+        <div className="grid gap-4 mb-4 md:grid-cols-3">
+          {chart("volume", "Respostas por dia", "md:col-span-2")}
+          <Card className="text-center">
+            <h2 className="eyebrow mb-4 text-left">Acertos e erros</h2>
+            <div className="mx-auto grid size-36 place-items-center rounded-full"
+              style={{ background: `conic-gradient(var(--success) ${rate}%, var(--danger) 0)` }}>
+              <div className="grid size-28 place-items-center rounded-full bg-card text-2xl font-bold">{rate}%</div>
+            </div>
+            <p className="mt-4 text-sm text-muted">{correct} acertos · {total - correct} erros</p>
+          </Card>
+          {chart("evolution", "Evolução (% de acerto)", "md:col-span-3")}
+          {chart("reviews", "Distribuição das revisões", "md:col-span-3")}
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <Card>
+            <h2 className="eyebrow mb-3">Desempenho por matéria</h2>
+            <ul className="space-y-3 text-sm">{subjects.map((s) => {
+              const rows = data.answers.filter((a) => a.subject_id === s.id);
+              const t = rows.reduce((n, a) => n + a.total, 0);
+              const p = pct(rows.reduce((n, a) => n + a.correct, 0), t);
+              return (
+                <li key={s.id}>
+                  <div className="mb-1.5 flex justify-between gap-2">
+                    <span className="font-medium">{s.name}</span>
+                    <span className="text-muted">{t ? `${p}% de ${t}` : "—"}</span>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-line">
+                    {t > 0 && <div className={`h-full rounded-full ${tone(p)}`} style={{ width: `${p}%` }} />}
+                  </div>
+                </li>
+              );
+            })}</ul>
+          </Card>
+          <Card>
+            <h2 className="eyebrow mb-3">Cartões por estado</h2>
+            <ul className="divide-y divide-line text-sm">{[1, 2, 3].map((s) => (
+              <li key={s} className="flex justify-between py-2">
+                <span>{STATE[s]}</span>
+                <span className="font-medium tabular-nums">{data.cards.filter((c) => c.state === s).length}</span>
+              </li>
+            ))}</ul>
+          </Card>
+        </div>
+      </>}
+
+      {tab === "Assuntos" && <Subtopics topics={data.topics} />}
+
+      {tab === "Atividade" && <Activity days={days} today={today} />}
     </>
   );
 }
