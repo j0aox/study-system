@@ -63,8 +63,8 @@ export default function Settings() {
   }
 
   return (
-    <>
-      <Title>Configurações</Title>
+    <div className="mx-auto max-w-4xl space-y-5">
+      <section><p className="eyebrow mb-2">PREFERÊNCIAS DO SISTEMA</p><h2 className="text-3xl font-semibold tracking-tight">Configurações</h2><p className="text-sm text-muted mt-2">Ajuste sua experiência, seus métodos de estudo e seus dados.</p></section>
 <div className="grid grid-cols-[minmax(0,1fr)] gap-4 max-w-3xl mx-auto items-start">
       <Segmented label="Seções" className="min-w-0" value={tab} onChange={setTab} options={TABS.map((t) => [t, t] as const)} />
       <Card className="space-y-4 md:p-6 min-w-0">
@@ -155,6 +155,6 @@ export default function Settings() {
           <Link href="/subjects" className="underline text-sm text-primary">Configurações por matéria (cor, ícone, limite, prioridade)</Link>
         </>}
       </Card></div>
-    </>
+    </div>
   );
 }
