@@ -1140,6 +1140,8 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 .ss-customizer-visibility { display:flex; align-items:center; gap:5px; flex:none; color:var(--ss-muted); font-size:9px; cursor:pointer; }
 .ss-customizer-visibility input { width:14px; height:14px; accent-color:var(--ss-accent); }
 .ss-customizer-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; }
+.ss-compact-toggle { display:flex; align-items:center; gap:9px; color:var(--ss-muted); font-size:10px; cursor:pointer; }
+.ss-compact-toggle input { width:15px; height:15px; accent-color:var(--ss-accent); }
 .ss-timeline-item>i.ss-timeline-dot { background:var(--ss-accent); box-shadow:0 0 0 4px var(--ss-accent-soft); }
 .ss-event-fields { grid-template-columns:repeat(3,minmax(0,1fr)); }
 @media(max-width:760px) { .ss-customizer-card-list { grid-template-columns:1fr; } .ss-customizer-actions { width:100%; flex-wrap:wrap; } .ss-customizer-actions>* { flex:1; justify-content:center; } .ss-event-fields { grid-template-columns:1fr; } }
