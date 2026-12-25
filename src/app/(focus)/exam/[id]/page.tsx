@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import { Gauge } from "@/components/ui";
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import { LoadState, must, useApp, useLoad } from "@/components/app";
 import { Md } from "@/components/md";
