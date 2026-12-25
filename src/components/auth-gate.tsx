@@ -71,7 +71,9 @@ export default function AuthGate({ children }: AuthGateProps) {
         if (!alive) return;
         setSession(null);
         setStatus("denied");
-        setError("Esta conta não está autorizada a acessar o Study System. Solicite a liberação do e-mail no Supabase.");
+        setError(permissionError
+          ? "Não foi possível validar a autorização no banco. Confirme se as migrações 0001 e 0002 do Supabase foram aplicadas."
+          : "Esta conta não está autorizada a acessar o Study System. Solicite a liberação do e-mail no Supabase.");
         return;
       }
       setStatus("authorized");
