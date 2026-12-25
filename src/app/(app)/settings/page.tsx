@@ -86,8 +86,23 @@ export default function Settings() {
         </>}
         {tab === "Aparência" && <>
           <Select label="Tema" value={prefs.theme} onChange={(e) => savePrefs({ theme: e.target.value as typeof prefs.theme })}>
-            <option value="system">Seguir o dispositivo</option><option value="light">Claro</option><option value="dark">Escuro</option></Select>
-          <div className="rounded-xl border border-line bg-subtle p-3 text-sm"><p className="font-medium">Identidade MONO</p><p className="mt-1 text-muted">A interface utiliza preto, branco e tons de cinza. Verde, vermelho e âmbar ficam reservados a estados semânticos, como sucesso, erro e atenção.</p></div>
+            <option value="system">Automático · seguir o dispositivo</option>
+            <option value="light">MONO claro</option>
+            <option value="dark">MONO escuro</option>
+            <option value="sepia">Sépia · leitura confortável</option>
+            <option value="ocean">Oceano · azul profundo</option>
+          </Select>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-line p-3" style={{ background: "var(--card)" }}>
+              <div className="mb-3 flex gap-1.5"><span className="size-5 rounded-md" style={{ background: "#f5efe3" }} /><span className="size-5 rounded-md" style={{ background: "#754b36" }} /><span className="size-5 rounded-md" style={{ background: "#a8896b" }} /></div>
+              <p className="text-sm font-medium">Sépia</p><p className="mt-1 text-xs text-muted">Papel quente e terracota, para sessões longas de leitura.</p>
+            </div>
+            <div className="rounded-xl border border-line p-3" style={{ background: "var(--card)" }}>
+              <div className="mb-3 flex gap-1.5"><span className="size-5 rounded-md" style={{ background: "#101c2b" }} /><span className="size-5 rounded-md" style={{ background: "#a8c9e8" }} /><span className="size-5 rounded-md" style={{ background: "#30465c" }} /></div>
+              <p className="text-sm font-medium">Oceano</p><p className="mt-1 text-xs text-muted">Azul profundo e superfícies frias, com contraste suave.</p>
+            </div>
+          </div>
+          <div className="rounded-xl border border-line bg-subtle p-3 text-sm"><p className="font-medium">Identidade MONO</p><p className="mt-1 text-muted">MONO continua como padrão. Sépia e Oceano são paletas opcionais; verde, vermelho e âmbar permanecem reservados a estados semânticos.</p></div>
           {num("Tamanho da fonte no modo foco", prefs.fontScale, 0.85, 1.6, (n) => savePrefs({ fontScale: n }), 0.05)}
           <Check label="Animações discretas" checked={prefs.animations} onChange={(e) => savePrefs({ animations: e.target.checked })} />
         </>}
