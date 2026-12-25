@@ -20,7 +20,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         },
       }}
     >
-      <AuthGate>{(signOut) => <App onSignOut={signOut} />}</AuthGate>
+      <AuthGate>{(signOut, displayName) => <App onSignOut={signOut} displayName={displayName} />}</AuthGate>
     </ConfigProvider>
   </React.StrictMode>,
 );
