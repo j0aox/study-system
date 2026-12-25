@@ -5,6 +5,7 @@ import ptBR from "antd/locale/pt_BR";
 import App from "./App";
 import AuthGate from "./components/auth-gate";
 import "./styles/globals.css";
+import "./styles/design-system.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
