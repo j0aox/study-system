@@ -124,6 +124,17 @@ for(const viewport of viewports){
       if((await page.locator("body").innerText()).includes("Não foi possível carregar")) errors.push(`${viewport.name} ${route}: load error visible`);
     }catch(e){errors.push(`${viewport.name} ${route}: ${e.message}`);}
   }
+  for (const theme of ["sepia", "ocean"]) {
+    await page.goto("http://localhost:3000/today", { waitUntil: "domcontentloaded", timeout: 15000 });
+    await page.waitForTimeout(500);
+    await page.evaluate((name) => {
+      const root = document.documentElement;
+      root.classList.remove("theme-sepia", "theme-ocean", "dark");
+      if (name === "sepia") root.classList.add("theme-sepia");
+      if (name === "ocean") root.classList.add("theme-ocean", "dark");
+    }, theme);
+    await page.screenshot({ path: "visual-review/today-" + theme + "-" + viewport.name + ".png", fullPage: true });
+  }
   await context.close();
 }
 await browser.close();
