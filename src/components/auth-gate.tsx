@@ -33,7 +33,7 @@ export default function AuthGate({ children }: AuthGateProps) {
     const candidate = metadata.full_name ?? metadata.name ?? metadata.display_name;
     if (typeof candidate === "string" && candidate.trim()) return candidate.trim();
     const emailName = session?.user.email?.split("@")[0]?.replace(/[._-]+/g, " ").trim();
-    return emailName ? emailName.replace(/\\b\\p{L}/gu, letter => letter.toLocaleUpperCase("pt-BR")) : "Estudante";
+    return emailName ? emailName.replace(/\b\p{L}/gu, letter => letter.toLocaleUpperCase("pt-BR")) : "Estudante";
   })();
 
   useEffect(() => {
