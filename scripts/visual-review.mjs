@@ -79,6 +79,7 @@ const server=http.createServer((req,res)=>{
   if(url.pathname.startsWith("/auth/v1/")) return send(200,{user,session:null});
   if(url.pathname.startsWith("/rest/v1/rpc/")) {
     const fn=url.pathname.split("/").pop();
+    if(fn==="is_authorized") return send(200,true);
     if(fn==="stats_daily") return send(200,stats);
     if(fn==="topic_stats") return send(200,topicStats);
     return send(200,[]);
