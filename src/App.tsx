@@ -11,11 +11,14 @@ import {
   RiLogoutBoxRLine, RiNotification3Line, RiSparkling2Line, RiStackLine
 } from "@remixicon/react";
 import { ActionButton } from "./components/ui/action-button";
+import { supabase } from "./lib/supabase";
 import { Activity, BookOpen, BookMarked, CalendarDays, ChartNoAxesColumn, CircleHelp, FileQuestion, FolderOpen, LayoutDashboard, PanelLeftClose, Settings2, Sun, Moon, Upload, Flag, Target } from "lucide-react";
 
 type Page = "Painel" | "Meu dia" | "Simulados" | "Calendário" | "Matérias" | "Questões" | "Biblioteca" | "Importar" | "Estatísticas" | "Caderno de erros" | "Metas";
 type Theme = "light" | "dark";
 type Question = { subject: string; topic: string; kind: "Múltipla escolha" | "Flashcard"; prompt: string; options?: string[]; answer: number; explanation: string; front?: string; back?: string };
+type DashboardSubject = { id: string; name: string; color: string; count: number; due: number; topics: number };
+type DashboardSnapshot = { pendingReviews: number; accuracy: number | null; studyMinutes: number; subjects: DashboardSubject[]; chart: { month: string; revisoes: number; novas: number }[] };
 const subjects = [
   { name: "Bioquímica", color: "#6B8290", count: 82, due: 9, topics: ["Metabolismo energético", "Enzimas", "Vitaminas"] },
   { name: "Nutrição Clínica", color: "#9A8063", count: 64, due: 6, topics: ["Avaliação nutricional", "Terapia nutricional", "DRIs"] },
@@ -28,11 +31,6 @@ const questions: Question[] = [
   { subject: "Bioquímica", topic: "Enzimas", kind: "Flashcard", prompt: "Qual é o efeito de um inibidor competitivo sobre Km aparente e Vmax?", answer: 0, explanation: "O Km aparente aumenta porque é necessária maior concentração de substrato para atingir metade da Vmax. A Vmax não se altera.", front: "Inibição competitiva: o que acontece com Km e Vmax?", back: "Km aparente aumenta; Vmax permanece inalterada." },
   { subject: "Nutrição Clínica", topic: "DRIs", kind: "Múltipla escolha", prompt: "Qual valor de referência é utilizado para planejar a ingestão de nutrientes de quase todos os indivíduos saudáveis?", options: ["EAR", "RDA", "UL", "AMDR"], answer: 1, explanation: "A RDA é estabelecida para atender às necessidades de quase todos (97–98%) os indivíduos saudáveis de um grupo." },
   { subject: "Avaliação Nutricional", topic: "Antropometria", kind: "Múltipla escolha", prompt: "Qual indicador relaciona o peso à estatura ao quadrado?", options: ["Circunferência da cintura", "Índice de massa corporal", "Relação cintura-estatura", "Dobra cutânea tricipital"], answer: 1, explanation: "O IMC é calculado dividindo o peso em quilogramas pela estatura em metros ao quadrado." },
-];
-const chartData = [
-  { month: "Jul", revisoes: 74, novas: 26 }, { month: "Ago", revisoes: 92, novas: 34 },
-  { month: "Set", revisoes: 86, novas: 29 }, { month: "Out", revisoes: 118, novas: 43 },
-  { month: "Nov", revisoes: 106, novas: 38 }, { month: "Dez", revisoes: 142, novas: 51 },
 ];
 const navGroups = [
   { title: "Estudar", icon: Activity, items: [{ name: "Painel", icon: LayoutDashboard }, { name: "Meu dia", icon: Sun }, { name: "Simulados", icon: FileQuestion }, { name: "Calendário", icon: CalendarDays }] },
@@ -51,7 +49,10 @@ function App({ onSignOut }: { onSignOut: () => Promise<void> }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [eventOpen, setEventOpen] = useState(false);
   const [toast, setToast] = useState("");
-  const [selectedDay, setSelectedDay] = useState(25);
+  const [dashboardData, setDashboardData] = useState<DashboardSnapshot | null>(null);
+  const [dashboardLoading, setDashboardLoading] = useState(true);
+  const [dashboardError, setDashboardError] = useState("");
+  const [selectedDay, setSelectedDay] = useState(() => new Date().getDate());
   const [monthView, setMonthView] = useState(false);
   const [chartView, setChartView] = useState<"chart" | "table">("chart");
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>(["Bioquímica", "Nutrição Clínica"]);
@@ -83,6 +84,84 @@ function App({ onSignOut }: { onSignOut: () => Promise<void> }) {
   useEffect(() => {
     const clock = window.setInterval(() => setCurrentTime(new Date()), 60_000);
     return () => window.clearInterval(clock);
+  }, []);
+
+
+  useEffect(() => {
+    if (!supabase) { setDashboardError("Supabase não está configurado."); setDashboardLoading(false); return; }
+    let active = true;
+    const loadDashboard = async () => {
+      setDashboardLoading(true);
+      setDashboardError("");
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
+      const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1).toISOString();
+      const [subjectsResult, questionsResult, topicsResult, dueResult, answersResult, sessionsResult, reviewsResult] = await Promise.all([
+        supabase.from("subjects").select("id,name,color").order("position"),
+        supabase.from("questions").select("id,subject_id,created_at").is("deleted_at", null),
+        supabase.from("topics").select("id,subject_id"),
+        supabase.from("card_states").select("question_id,due").lte("due", now.toISOString()),
+        supabase.from("answers").select("correct,answered_at").gte("answered_at", sixMonthsAgo),
+        supabase.from("study_sessions").select("active_ms,started_at").gte("started_at", todayStart),
+        supabase.from("review_logs").select("review").gte("review", sixMonthsAgo),
+      ]);
+      const failure = subjectsResult.error || questionsResult.error || topicsResult.error || dueResult.error || answersResult.error || sessionsResult.error || reviewsResult.error;
+      if (failure) {
+        if (active) { setDashboardError(failure.message); setDashboardLoading(false); }
+        return;
+      }
+      const subjectRows = subjectsResult.data ?? [];
+      const questionRows = questionsResult.data ?? [];
+      const topicRows = topicsResult.data ?? [];
+      const dueRows = dueResult.data ?? [];
+      const answerRows = answersResult.data ?? [];
+      const sessionRows = sessionsResult.data ?? [];
+      const reviewRows = reviewsResult.data ?? [];
+      const activeQuestionIds = new Set(questionRows.map(row => row.id));
+      const dueQuestionIds = new Set(dueRows.filter(row => activeQuestionIds.has(row.question_id)).map(row => row.question_id));
+      const recentAnswers = answerRows.filter(row => row.answered_at >= thirtyDaysAgo);
+      const correctAnswers = recentAnswers.filter(row => row.correct).length;
+      const studyMs = sessionRows.reduce((total, row) => total + Number(row.active_ms || 0), 0);
+      const chart = Array.from({ length: 6 }, (_, index) => {
+        const monthDate = new Date(now.getFullYear(), now.getMonth() - 5 + index, 1);
+        const year = monthDate.getFullYear();
+        const month = monthDate.getMonth();
+        const monthReviews = reviewRows.filter(row => { const date = new Date(row.review); return date.getFullYear() === year && date.getMonth() === month; }).length;
+        const monthNew = questionRows.filter(row => { const date = new Date(row.created_at); return date.getFullYear() === year && date.getMonth() === month; }).length;
+        return { month: monthDate.toLocaleDateString("pt-BR", { month: "short" }).replace(".", ""), revisoes: monthReviews, novas: monthNew };
+      });
+      const colors = ["#6B8290", "#9A8063", "#78877A", "#8A7898", "#9A7777"];
+      const subjectsData = subjectRows.map((subject, index) => {
+        const subjectQuestions = questionRows.filter(question => question.subject_id === subject.id);
+        const subjectQuestionIds = new Set(subjectQuestions.map(question => question.id));
+        return {
+          id: subject.id,
+          name: subject.name,
+          color: subject.color || colors[index % colors.length],
+          count: subjectQuestions.length,
+          due: [...dueQuestionIds].filter(id => subjectQuestionIds.has(id)).length,
+          topics: topicRows.filter(topic => topic.subject_id === subject.id).length,
+        };
+      });
+      if (active) {
+        setDashboardData({
+          pendingReviews: dueQuestionIds.size,
+          accuracy: recentAnswers.length ? Math.round(correctAnswers / recentAnswers.length * 100) : null,
+          studyMinutes: Math.round(studyMs / 60000),
+          subjects: subjectsData,
+          chart,
+        });
+        setDashboardLoading(false);
+      }
+    };
+    void loadDashboard().catch(error => {
+      if (active) {
+        setDashboardError(error instanceof Error ? error.message : "Falha ao consultar o banco.");
+        setDashboardLoading(false);
+      }
+    });
+    return () => { active = false; };
   }, []);
 
   const notify = (message: string) => {
@@ -148,7 +227,10 @@ function App({ onSignOut }: { onSignOut: () => Promise<void> }) {
   const sessionPool = filteredQuestions.filter(question => sessionType === "Todos" || (sessionType === "Flashcards" ? question.kind === "Flashcard" : question.kind === "Múltipla escolha"));
   const chosenQuestionCount = Math.min(sessionPool.length, sessionLimit === "Sem limite" ? questions.length : Number(sessionLimit));
   const pageTitle = page === "Questões" ? "Perguntas e respostas" : page;
-  const allDays = Array.from({ length: monthView ? 31 : 7 }, (_, index) => monthView ? index + 1 : Math.min(28, Math.max(1, selectedDay - 3)) + index);
+  const daysInMonth = new Date(currentTime.getFullYear(), currentTime.getMonth() + 1, 0).getDate();
+  const allDays = Array.from({ length: monthView ? daysInMonth : 7 }, (_, index) => monthView ? index + 1 : Math.min(daysInMonth - 6, Math.max(1, selectedDay - 3)) + index);
+  const dashboardSubjects = dashboardData?.subjects ?? [];
+  const chartData = dashboardData?.chart ?? [];
   const hour = String(Math.floor(secondsLeft / 3600)).padStart(2, "0");
   const minute = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, "0");
   const second = String(secondsLeft % 60).padStart(2, "0");
@@ -171,7 +253,7 @@ function App({ onSignOut }: { onSignOut: () => Promise<void> }) {
         {navGroups.find(group => group.title === activeGroup)?.items.map(item => { const ItemIcon = item.icon; return <button key={item.name} className={"ss-nav-item " + (page === item.name ? "is-active" : "")} onClick={() => navigate(item.name as Page)}><ItemIcon size={15} strokeWidth={1.8} /><span>{item.name}</span>{item.name === "Meu dia" && <span className="ss-nav-count">18</span>}{item.name === "Caderno de erros" && <span className="ss-nav-count">14</span>}</button>; })}
       </nav>
       <div className="ss-subject-block"><div className="ss-subject-heading"><span>SUAS MATÉRIAS</span><button onClick={() => notify("Cadastro de matéria será conectado ao módulo de conteúdo.")} aria-label="Adicionar matéria"><RiAddLine size={16} /></button></div>
-        {subjects.map(subject => <button className="ss-subject-item" key={subject.name} onClick={() => { navigate("Matérias"); notify(subject.name + " selecionada."); }}><i style={{ background: subject.color }} /><span>{subject.name}</span><small>{subject.due}</small></button>)}
+        {dashboardSubjects.map(subject => <button className="ss-subject-item" key={subject.id} onClick={() => { navigate("Matérias"); notify(subject.name + " selecionada."); }}><i style={{ background: subject.color }} /><span>{subject.name}</span><small>{subject.due}</small></button>)}{!dashboardLoading && dashboardSubjects.length === 0 && <small className="ss-empty-day">Nenhuma matéria cadastrada.</small>}
       </div>
       
     </div>
@@ -183,9 +265,9 @@ function App({ onSignOut }: { onSignOut: () => Promise<void> }) {
   const dashboard = <>
     {pageHeader("PAINEL · " + greeting.toLocaleUpperCase("pt-BR"), greeting + ", estudante.", "Este é o seu espaço de estudo. Acompanhe suas revisões, organize a rotina e veja seu progresso.", <div className="ss-heading-actions"><button className="ss-outline-button" onClick={() => setSearchOpen(true)}><RiSearchLine size={16} />Buscar <kbd>Ctrl K</kbd></button><button className="ss-outline-button" onClick={() => navigate("Meu dia")}><RiTargetLine size={16} />Meta: 12/30</button><button className="ss-outline-button" onClick={() => notify("Você está em dia com as notificações.")}><RiNotification3Line size={16} />1</button><ActionButton onPress={() => navigate("Questões")}><RiAddLine size={16} />Nova pergunta</ActionButton></div>)}
     <section className="ss-metrics-grid ss-dashboard-kpis">
-      <article className="ss-metric-card metric-hot"><span>Revisões pendentes</span><b>18</b><small>Itens previstos para hoje</small></article>
-      <article className="ss-metric-card"><span>Taxa de acerto</span><b>76%</b><small>Desempenho recente</small></article>
-      <article className="ss-metric-card"><span>Tempo estudado hoje</span><b>34 min</b><small>Em 2 sessões de estudo</small></article>
+      <article className="ss-metric-card metric-hot"><span>Revisões pendentes</span><b>{dashboardLoading ? "…" : dashboardData?.pendingReviews ?? "—"}</b><small>Cartões vencidos ou previstos para agora</small></article>
+      <article className="ss-metric-card"><span>Taxa de acerto</span><b>{dashboardLoading ? "…" : dashboardData?.accuracy == null ? "—" : `${dashboardData.accuracy}%`}</b><small>Respostas dos últimos 30 dias</small></article>
+      <article className="ss-metric-card"><span>Tempo estudado hoje</span><b>{dashboardLoading ? "…" : `${dashboardData?.studyMinutes ?? 0} min`}</b><small>Tempo registrado nas sessões de hoje</small></article>
     </section>
     <div className="ss-dashboard-quick">
       <button onClick={() => navigate("Questões")}><RiAddLine size={16} />Nova pergunta</button>
@@ -195,26 +277,26 @@ function App({ onSignOut }: { onSignOut: () => Promise<void> }) {
     </div>
     <div className="ss-dashboard-grid">
       <section className="ss-surface ss-agenda-card">
-        <div className="ss-section-heading"><div><h3>Agenda de estudo</h3><p>Dezembro de 2026</p></div><button className="ss-text-button" onClick={() => setMonthView(value => !value)}>{monthView ? "Ver semana" : "Ver mês"}</button></div>
-        <div className={"ss-calendar " + (monthView ? "is-month" : "")}>{monthView && ["D","S","T","Q","Q","S","S"].map((day,index) => <span className="ss-weekday" key={index}>{day}</span>)}{allDays.map(day => <button key={day} onClick={() => setSelectedDay(day)} className={"ss-calendar-day " + (selectedDay === day ? "is-selected" : "") + (day >= 25 ? " has-activity" : "")}><small>{monthView ? "" : ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"][(day + 1) % 7]}</small><b>{day}</b></button>)}</div>
+        <div className="ss-section-heading"><div><h3>Agenda de estudo</h3><p>{currentTime.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}</p></div><button className="ss-text-button" onClick={() => setMonthView(value => !value)}>{monthView ? "Ver semana" : "Ver mês"}</button></div>
+        <div className={"ss-calendar " + (monthView ? "is-month" : "")}>{monthView && ["D","S","T","Q","Q","S","S"].map((day,index) => <span className="ss-weekday" key={index}>{day}</span>)}{allDays.map(day => <button key={day} onClick={() => setSelectedDay(day)} className={"ss-calendar-day " + (selectedDay === day ? "is-selected" : "") + (savedEvents.some(event => event.day === day) ? " has-activity" : "")}><small>{monthView ? "" : ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"][(day + 1) % 7]}</small><b>{day}</b></button>)}</div>
         <div className="ss-agenda-divider"><div><h4>Agenda e revisões · dia {selectedDay}</h4></div><button className="ss-add-event" onClick={() => setEventOpen(true)}><RiAddLine size={16} />Evento</button></div>
         <div className="ss-timeline">
-          {selectedDay === 25 && <><div className="ss-timeline-item"><i className="timeline-violet" /><div><small>14:00 — 16:00 · PROVA</small><b>Prova de Bioquímica</b><span>Metabolismo energético · 24 questões</span></div><button onClick={() => navigate("Meu dia")} aria-label="Abrir sessão"><RiArrowRightLine /></button></div><div className="ss-timeline-item"><i className="timeline-amber" /><div><small>REVISÃO FSRS</small><b>Nutrição Clínica</b><span>DRIs e recomendações nutricionais</span></div><button onClick={() => navigate("Meu dia")} aria-label="Abrir sessão"><RiArrowRightLine /></button></div></>}
+          
           {savedEvents.filter(event => event.day === selectedDay).map(event => <div className="ss-timeline-item" key={event.id}><i className="timeline-amber" /><div><small>{event.time} · {event.type.toUpperCase()}</small><b>{event.title}</b><span>Compromisso adicionado por você</span></div><button onClick={() => setSavedEvents(current => current.filter(item => item.id !== event.id))} aria-label="Remover evento"><RiCloseLine /></button></div>)}
-          {selectedDay !== 25 && savedEvents.every(event => event.day !== selectedDay) && <p className="ss-empty-day">Nenhuma atividade planejada para este dia.</p>}
+          {savedEvents.every(event => event.day !== selectedDay) && <p className="ss-empty-day">Nenhuma atividade planejada para este dia.</p>}
         </div>
       </section>
       <div className="ss-dashboard-side">
         <section className="ss-surface ss-chart-card">
-          <div className="ss-section-heading"><div><h3>Carga de estudo</h3><p>Novas questões e revisões por mês</p></div><div className="ss-chart-tabs" role="tablist" aria-label="Visualização da carga de estudo"><button type="button" role="tab" aria-selected={chartView === "chart"} className={chartView === "chart" ? "is-active" : ""} onClick={() => setChartView("chart")}>Gráfico</button><button type="button" role="tab" aria-selected={chartView === "table"} className={chartView === "table" ? "is-active" : ""} onClick={() => setChartView("table")}>Tabela</button></div></div>
+          <div className="ss-section-heading"><div><h3>Carga de estudo</h3><p>Questões cadastradas e revisões FSRS por mês</p></div><div className="ss-chart-tabs" role="tablist" aria-label="Visualização da carga de estudo"><button type="button" role="tab" aria-selected={chartView === "chart"} className={chartView === "chart" ? "is-active" : ""} onClick={() => setChartView("chart")}>Gráfico</button><button type="button" role="tab" aria-selected={chartView === "table"} className={chartView === "table" ? "is-active" : ""} onClick={() => setChartView("table")}>Tabela</button></div></div>
           {chartView === "chart" ? <>
             <div className="ss-chart-legend"><span><i className="legend-main" />Revisões FSRS</span><span><i className="legend-soft" />Novas questões</span></div>
-            <div className="ss-chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData} margin={{ top: 8, right: 4, left: -24, bottom: 0 }}><defs><linearGradient id="reviewFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--ss-accent)" stopOpacity={0.18} /><stop offset="100%" stopColor="var(--ss-accent)" stopOpacity={0.01} /></linearGradient></defs><CartesianGrid strokeDasharray="3 5" vertical={false} stroke="var(--ss-border)" /><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "var(--ss-muted)", fontSize: 10 }} /><YAxis axisLine={false} tickLine={false} tick={{ fill: "var(--ss-muted)", fontSize: 10 }} /><RechartsTooltip contentStyle={{ borderRadius: 10, border: "1px solid var(--ss-border)", background: "var(--ss-card)", color: "var(--ss-text)", fontSize: 12 }} /><Area type="monotone" dataKey="revisoes" name="Revisões FSRS" stroke="var(--ss-accent)" strokeWidth={2.5} fill="url(#reviewFill)" /><Area type="monotone" dataKey="novas" name="Novas questões" stroke="var(--ss-chart-secondary)" strokeWidth={2} fill="transparent" strokeDasharray="5 4" /></AreaChart></ResponsiveContainer></div>
+            {dashboardError ? <p className="ss-empty-day">Não foi possível carregar o histórico: {dashboardError}</p> : dashboardLoading ? <p className="ss-empty-day">Carregando histórico...</p> : chartData.every(row => row.revisoes === 0 && row.novas === 0) ? <p className="ss-empty-day">Ainda não há atividade registrada para exibir.</p> : <div className="ss-chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData} margin={{ top: 8, right: 4, left: -24, bottom: 0 }}><defs><linearGradient id="reviewFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--ss-accent)" stopOpacity={0.18} /><stop offset="100%" stopColor="var(--ss-accent)" stopOpacity={0.01} /></linearGradient></defs><CartesianGrid strokeDasharray="3 5" vertical={false} stroke="var(--ss-border)" /><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "var(--ss-muted)", fontSize: 10 }} /><YAxis axisLine={false} tickLine={false} tick={{ fill: "var(--ss-muted)", fontSize: 10 }} /><RechartsTooltip contentStyle={{ borderRadius: 10, border: "1px solid var(--ss-border)", background: "var(--ss-card)", color: "var(--ss-text)", fontSize: 12 }} /><Area type="monotone" dataKey="revisoes" name="Revisões FSRS" stroke="var(--ss-accent)" strokeWidth={2.5} fill="url(#reviewFill)" /><Area type="monotone" dataKey="novas" name="Novas questões" stroke="var(--ss-chart-secondary)" strokeWidth={2} fill="transparent" strokeDasharray="5 4" /></AreaChart></ResponsiveContainer></div>}
           </> : <div className="ss-chart-table-wrap"><table className="ss-data-table"><thead><tr><th>Mês</th><th>Revisões FSRS</th><th>Novas questões</th></tr></thead><tbody>{chartData.map(row => <tr key={row.month}><th scope="row">{row.month}</th><td>{row.revisoes}</td><td>{row.novas}</td></tr>)}</tbody></table></div>}
         </section>
         <section className="ss-surface ss-subject-card">
           <div className="ss-section-heading"><div><h3>Distribuição por matéria</h3></div><button className="ss-more-button" onClick={() => navigate("Matérias")}><RiMore2Fill /></button></div>
-          {subjects.map(subject => <button key={subject.name} className="ss-subject-row" onClick={() => { setSelectedSubjects([subject.name]); navigate("Meu dia"); }}><i style={{ background: subject.color }} /><span><b>{subject.name}</b><small>{subject.count} questões · {subject.topics.length} assuntos</small></span><span className="ss-subject-due">{subject.count}<small>questões</small></span><RiArrowRightSLine /></button>)}
+          {dashboardSubjects.map(subject => <button key={subject.id} className="ss-subject-row" onClick={() => { setSelectedSubjects([subject.name]); navigate("Meu dia"); }}><i style={{ background: subject.color }} /><span><b>{subject.name}</b><small>{subject.count} questões · {subject.topics} assuntos</small></span><span className="ss-subject-due">{subject.due}<small>pendentes</small></span><RiArrowRightSLine /></button>)}{!dashboardLoading && dashboardSubjects.length === 0 && <p className="ss-empty-day">Cadastre uma matéria para visualizar a distribuição.</p>}
         </section>
       </div>
     </div>
