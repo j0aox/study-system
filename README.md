@@ -62,4 +62,23 @@ Não usar os resets ou temas prontos das bibliotecas como identidade visual glob
 
 ## Segurança e dados
 
-A branch de reconstrução mantém o código da branch principal intacto. A interface inicial usa dados demonstrativos e ainda não se conecta ao Supabase nem altera dados reais.
+A branch de reconstrução mantém o código da branch principal intacto. A aplicação usa Supabase Auth e PostgreSQL. A sessão é persistida no navegador e o acesso é validado pela função `public.is_authorized()`; não existe fluxo público de cadastro no aplicativo.
+
+### Configuração do Supabase
+
+1. Crie um projeto Supabase e aplique, nesta ordem, os arquivos `supabase/migrations/0001_schema.sql` e `supabase/migrations/0002_security_functions.sql` pelo SQL Editor.
+2. Antes de criar o usuário, autorize o e-mail no SQL Editor:
+
+   ```sql
+   insert into public.allowed_emails (email)
+   values (lower('seu-email@exemplo.com'))
+   on conflict (email) do nothing;
+   ```
+
+3. No painel do Supabase, crie manualmente o usuário em **Authentication → Users → Add user**. Mantenha desabilitado o cadastro público.
+4. Copie `.env.example` para `.env.local` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` com os valores do projeto. Use a publishable key atual ou a anon public key legada.
+5. Reinicie o Vite com `npm run dev` e entre com o e-mail e a senha cadastrados.
+
+Use somente a chave pública no navegador. Nunca coloque a chave `service_role` no `.env.local`, no GitHub ou no código frontend. As tabelas continuam protegidas por RLS e pela verificação de autorização do banco.
+
+O painel visual ainda contém indicadores demonstrativos nesta etapa. A conexão dos indicadores e das consultas de estudo com os dados reais será feita depois de validar a autenticação.
