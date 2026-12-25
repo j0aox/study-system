@@ -2734,3 +2734,57 @@ body {background:var(--ss-bg);padding:0}
 @media(prefers-reduced-motion:reduce) {
   .ss-app *, .ss-app *::before, .ss-app *::after {transition:none!important;animation:none!important}
 }
+
+
+/* Importação: seleção em lote, exclusão da prévia e ações */
+.ss-import-selection-toolbar {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:12px 0 8px;
+  padding:10px 12px;
+  border:1px solid var(--ss-border);
+  border-radius:12px;
+  background:var(--ss-soft);
+  color:var(--ss-muted);
+  font-size:11px;
+}
+.ss-import-selection-toolbar label {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  color:var(--ss-text);
+  font-weight:600;
+  cursor:pointer;
+}
+.ss-import-selection-toolbar label input,
+.ss-import-row > input[type="checkbox"],
+.ss-import-row label input[type="checkbox"] {
+  accent-color:var(--ss-accent);
+}
+.ss-import-selection-toolbar > span { margin-right:auto; }
+.ss-import-selection-toolbar button,
+.ss-import-actions button { display:inline-flex; align-items:center; justify-content:center; gap:7px; }
+.ss-import-row {
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+}
+.ss-import-row > input[type="checkbox"] { flex:0 0 auto; margin:15px 0 0 2px; }
+.ss-import-row > label { flex:1 1 auto; min-width:0; }
+.ss-import-actions {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:16px;
+}
+@media(max-width:680px) {
+  .ss-import-selection-toolbar { align-items:flex-start; }
+  .ss-import-selection-toolbar > span { width:100%; margin:0; }
+  .ss-import-selection-toolbar button { width:100%; }
+  .ss-import-actions { flex-direction:column-reverse; }
+  .ss-import-actions button { width:100%; }
+}
