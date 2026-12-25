@@ -167,7 +167,7 @@ function App() {
       <div className="ss-subject-block"><div className="ss-subject-heading"><span>SUAS MATÉRIAS</span><button onClick={() => notify("Cadastro de matéria será conectado ao módulo de conteúdo.")} aria-label="Adicionar matéria"><RiAddLine size={16} /></button></div>
         {subjects.map(subject => <button className="ss-subject-item" key={subject.name} onClick={() => { navigate("Matérias"); notify(subject.name + " selecionada."); }}><i style={{ background: subject.color }} /><span>{subject.name}</span><small>{subject.due}</small></button>)}
       </div>
-      <div className="ss-account" aria-label="Perfil do espaço de estudos"><span className="ss-avatar" aria-hidden="true">SS</span><span className="ss-account-copy"><span className="ss-account-label">PERFIL</span><b>Meu espaço</b><small>Estudos pessoais</small></span></div>
+      <div className="ss-account"><span className="ss-avatar">SS</span><span className="ss-account-copy"><b>Área pessoal</b><small>Study System</small></span></div>
     </div>
     <button className="ss-scrim" aria-label="Fechar menu" onClick={() => setMobileOpen(false)} />
   </aside>;
