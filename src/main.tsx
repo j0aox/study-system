@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import { ConfigProvider } from "antd";
 import ptBR from "antd/locale/pt_BR";
 import App from "./App";
+import AuthGate from "./components/auth-gate";
 import "./styles/globals.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
@@ -19,7 +20,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         },
       }}
     >
-      <App />
+      <AuthGate>{(signOut) => <App onSignOut={signOut} />}</AuthGate>
     </ConfigProvider>
   </React.StrictMode>,
 );
