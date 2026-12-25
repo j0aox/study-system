@@ -8,7 +8,7 @@ import {
   RiHome5Line, RiMenuLine, RiPlayFill,
   RiSearchLine,
   RiTimeLine, RiBookmarkLine, RiCheckDoubleLine,
-  RiLogoutBoxRLine, RiNotification3Line, RiSparkling2Line, RiStackLine
+  RiLogoutBoxRLine, RiNotification3Line, RiSparkling2Line
 } from "@remixicon/react";
 import { ActionButton } from "./components/ui/action-button";
 import { supabase } from "./lib/supabase";
