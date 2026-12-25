@@ -31,15 +31,12 @@ jobs:
           done
           cat /tmp/study-system.log
           exit 1
-      - name: Capture public screens at desktop, tablet and mobile sizes
+      - name: Capture login at desktop, tablet and mobile sizes
         run: |
           mkdir -p visual-review
           npx --yes playwright@1.58.2 screenshot --browser chromium --viewport-size="1440,1000" --full-page http://127.0.0.1:3000/login visual-review/login-desktop.png
           npx --yes playwright@1.58.2 screenshot --browser chromium --viewport-size="1024,900" --full-page http://127.0.0.1:3000/login visual-review/login-tablet.png
           npx --yes playwright@1.58.2 screenshot --browser chromium --viewport-size="390,844" --full-page http://127.0.0.1:3000/login visual-review/login-mobile.png
-          npx --yes playwright@1.58.2 screenshot --browser chromium --viewport-size="1440,1000" --full-page http://127.0.0.1:3000/reset visual-review/reset-desktop.png
-          npx --yes playwright@1.58.2 screenshot --browser chromium --viewport-size="1024,900" --full-page http://127.0.0.1:3000/reset visual-review/reset-tablet.png
-          npx --yes playwright@1.58.2 screenshot --browser chromium --viewport-size="390,844" --full-page http://127.0.0.1:3000/reset visual-review/reset-mobile.png
       - uses: actions/upload-artifact@v4
         with:
           name: study-system-visual-review
