@@ -159,9 +159,22 @@ function App() {
   const dashboard = <>
     {pageHeader("SEXTA-FEIRA, 25 DE DEZEMBRO", "Seu estudo, com intenção.", "Um passo consistente hoje vale mais do que uma maratona ocasional.", <div className="ss-heading-actions"><span className="ss-live-pill badge badge-outline"><i />DADOS DE EXEMPLO</span><button className="ss-outline-button" onClick={() => setSearchOpen(true)}><RiSearchLine size={16} />Buscar <kbd>Ctrl K</kbd></button></div>)}
     <section className="ss-focus-banner">
-      <div className="ss-focus-copy"><span className="ss-focus-kicker"><RiSparkling2Line size={14} />SEU FOCO DE HOJE</span><h2>Transforme revisão em domínio.</h2><p>Você tem 18 revisões pendentes. Comece pelo que está mais próximo do esquecimento.</p><div className="ss-focus-progress"><div><span>Progresso diário</span><b>12 de 30 cartões</b></div><div className="ss-progress-track"><i style={{ width: "40%" }} /></div></div><button onClick={() => navigate("Meu dia")} className="ss-banner-link">Montar minha sessão <RiArrowRightLine size={16} /></button></div>
-      <div className="ss-focus-art" aria-hidden="true"><div className="ss-art-orbit ss-orbit-one" /><div className="ss-art-orbit ss-orbit-two" /><div className="ss-art-core"><RiBookOpenLine size={54} /></div><span className="ss-art-star star-one">✳</span><span className="ss-art-star star-two">✦</span><span className="ss-art-star star-three">·</span></div>
-      <div className="ss-banner-index">01 <span>/ 04</span></div>
+      <div className="ss-focus-copy">
+        <span className="ss-focus-kicker"><RiTimeLine size={14} /> FILA DE REVISÃO · HOJE</span>
+        <h2>18 revisões aguardam sua atenção.</h2>
+        <p>Retome os conteúdos programados para hoje. A prioridade é consolidar o que você já estudou antes de avançar para novos assuntos.</p>
+        <div className="ss-focus-progress">
+          <div><span>Meta diária de revisões</span><b>12 de 30 concluídas</b></div>
+          <div className="ss-progress-track"><i style={{ width: "40%" }} /></div>
+        </div>
+        <button onClick={() => navigate("Meu dia")} className="ss-banner-link">Iniciar revisões <RiArrowRightLine size={16} /></button>
+      </div>
+      <div className="ss-focus-summary" aria-label="Resumo da fila de revisão">
+        <div className="ss-focus-total"><strong>18</strong><span>pendentes</span></div>
+        <div className="ss-focus-summary-divider" />
+        <div className="ss-focus-detail"><span>Distribuídas em</span><b>2 matérias</b></div>
+        <div className="ss-focus-detail"><span>Meta diária</span><b>30 cartões</b></div>
+      </div>
     </section>
     <section className="ss-metrics-grid">
       <article className="ss-metric-card metric-purple"><div className="ss-metric-top"><span>Revisões pendentes</span><span className="ss-metric-icon"><RiTimeLine /></span></div><b>18</b><small><i className="ss-trend-neutral">Fila FSRS</i> para hoje</small></article>
