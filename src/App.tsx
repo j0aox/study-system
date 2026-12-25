@@ -13,7 +13,7 @@ import {
 import { ActionButton } from "./components/ui/action-button";
 
 type Page = "Painel" | "Meu dia" | "Simulados" | "Calendário" | "Matérias" | "Questões" | "Biblioteca" | "Importar" | "Estatísticas" | "Caderno de erros" | "Metas";
-type Theme = "lavanda" | "petroleo" | "orquidea" | "ardosia";
+type Theme = "light" | "dark";
 type Question = { subject: string; topic: string; kind: "Múltipla escolha" | "Flashcard"; prompt: string; options?: string[]; answer: number; explanation: string; front?: string; back?: string };
 const subjects = [
   { name: "Bioquímica", color: "#6B8290", count: 82, due: 9, topics: ["Metabolismo energético", "Enzimas", "Vitaminas"] },
@@ -42,7 +42,7 @@ const navGroups = [
 function App() {
   const [page, setPage] = useState<Page>("Painel");
   const [activeGroup, setActiveGroup] = useState("Estudar");
-  const [theme, setTheme] = useState<Theme>("lavanda");
+  const [theme, setTheme] = useState<Theme>("light");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -154,7 +154,7 @@ function App() {
       {navGroups.map(group => { const GroupIcon = group.icon; return <Tooltip key={group.title} title={group.title} placement="right"><button className={"ss-rail-button " + (activeGroup === group.title ? "is-active" : "")} onClick={() => { setActiveGroup(group.title); setPage(group.items[0].name as Page); setMobileOpen(false); }} aria-label={group.title}><GroupIcon size={19} /></button></Tooltip>; })}
       <div className="ss-rail-spacer" />
       <Tooltip title="Configurações" placement="right"><button className="ss-rail-button" onClick={() => notify("Configurações: preferências de aparência e estudo serão reunidas aqui.")}><RiSettings3Line size={19} /></button></Tooltip>
-      <Tooltip title={"Tema atual: " + ({lavanda:"Mineral",orquidea:"Papel",petroleo:"Petróleo",ardosia:"Ardósia"} as Record<Theme,string>)[theme] + " · clique para alternar"} placement="right"><button className="ss-rail-button" aria-label={"Tema atual: " + theme + ". Alternar tema"} onClick={() => setTheme(current => current === "lavanda" ? "orquidea" : current === "orquidea" ? "petroleo" : current === "petroleo" ? "ardosia" : "lavanda")}>{theme === "petroleo" || theme === "ardosia" ? <RiSunLine size={19} /> : <RiMoonLine size={19} />}</button></Tooltip>
+      <Tooltip title={theme === "light" ? "Tema claro · alternar para escuro" : "Tema escuro · alternar para claro"} placement="right"><button className="ss-rail-button" aria-label={theme === "light" ? "Ativar tema escuro" : "Ativar tema claro"} onClick={() => setTheme(current => current === "light" ? "dark" : "light")}>{theme === "light" ? <RiMoonLine size={19} /> : <RiSunLine size={19} />}</button></Tooltip>
     </div>
     <div className="ss-nav-panel">
       <div className="ss-nav-heading"><span className="ss-overline">ESPAÇO DE ESTUDO</span><h2>{activeGroup}</h2><button className="ss-mobile-close" onClick={() => setMobileOpen(false)}><RiCloseLine /></button></div>
