@@ -498,7 +498,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       (question.options ?? []).map(option => option.text).join(" | "), question.correct_option ?? "",
       question.explanation, (question.tags ?? []).join(" | "), question.difficulty, question.source,
     ].map(cell).join(","))].join("\r\n");
-    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob); const link = document.createElement("a");
     link.href = url; link.download = "study-system-" + subject.name.toLowerCase().replace(/[^a-z0-9]+/g,"-") + ".csv";
     document.body.appendChild(link); link.click(); link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -516,7 +516,11 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
         if (topicResult.error) { await supabase.from("subjects").delete().eq("id", created.data.id); throw new Error(topicResult.error.message); }
         for (const oldTopic of sourceTopics) { const copy = topicResult.data?.find(topic => topic.name === oldTopic.name); if (copy) topicMap.set(oldTopic.id, copy.id); }
       }
-      const sourceQuestions = workspaceQuestions.filter(question => question.subject_id === subject.id);
+      const sourceResult = await supabase.from("questions")
+        .select("id,type,statement,back,options,correct_option,explanation,notes,subject_id,topic_id,tags,difficulty,source,favorite,dedupe_key")
+        .eq("subject_id", subject.id).is("deleted_at", null).limit(10000);
+      if (sourceResult.error) { await supabase.from("subjects").delete().eq("id", created.data.id); throw new Error(sourceResult.error.message); }
+      const sourceQuestions = sourceResult.data ?? [];
       if (sourceQuestions.length) {
         const rows = sourceQuestions.map(question => ({
           type: question.type, statement: question.statement, back: question.back, options: question.options,
@@ -525,8 +529,10 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
           tags: question.tags, difficulty: question.difficulty, source: "Duplicado de " + subject.name,
           favorite: false, dedupe_key: question.dedupe_key + "::copy::" + crypto.randomUUID(),
         }));
-        const copied = await supabase.from("questions").insert(rows);
-        if (copied.error) { await supabase.from("subjects").delete().eq("id", created.data.id); throw new Error(copied.error.message); }
+        for (let index = 0; index < rows.length; index += 100) {
+          const copied = await supabase.from("questions").insert(rows.slice(index, index + 100));
+          if (copied.error) { await supabase.from("subjects").delete().eq("id", created.data.id); throw new Error(copied.error.message); }
+        }
       }
       await refreshWorkspaceQuestions(); await refreshWorkspaceTopics(); setDashboardRefresh(value => value + 1);
       setSelectedSubjectName(subject.name + " (cópia)"); notify("Matéria duplicada com " + sourceQuestions.length + " questões.");
