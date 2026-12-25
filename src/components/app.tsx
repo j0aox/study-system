@@ -50,9 +50,13 @@ export const LoadState = ({ error, retry }: { error: string; retry: () => void }
 
 export function applyLook(p: Prefs) {
   const el = document.documentElement;
-  el.classList.toggle("dark", p.theme === "dark" || (p.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches));
+  const ocean = p.theme === "ocean";
+  const dark = ocean || p.theme === "dark" || (p.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+  el.classList.toggle("dark", dark);
+  el.classList.toggle("theme-sepia", p.theme === "sepia");
+  el.classList.toggle("theme-ocean", ocean);
   el.classList.toggle("no-anim", !p.animations);
-  // MONO: identidade fixa em escala de cinza; mantém o campo legado por compatibilidade.
+  // As paletas são aplicadas por classes; o campo legado continua apenas para compatibilidade.
   el.style.removeProperty("--primary");
   el.style.removeProperty("--on-primary");
   try { localStorage.setItem("look", JSON.stringify({ theme: p.theme })); } catch { /* opcional */ }
