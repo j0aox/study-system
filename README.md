@@ -89,3 +89,8 @@ requer PostgreSQL 15+ no computador, Linux/macOS).
 ## Identidade visual MONO
 
 A interface utiliza uma base monocromática: preto, branco e escala de cinza. Não há cor de marca configurável. Verde, vermelho e âmbar são reservados a estados semânticos (sucesso, erro e atenção). Os temas claro, escuro e automático permanecem disponíveis. O campo legado `color` é mantido no modelo de preferências apenas para compatibilidade com backups anteriores; não altera mais a identidade visual.
+
+
+## Referências para o redesign de interfaces
+
+As referências técnicas e os critérios para aproveitar Coss UI, AlignUI, daisyUI, HeroUI e Ant Design estão documentados em [docs/ui-reference-systems.md](docs/ui-reference-systems.md). O projeto mantém o Design System MONO próprio e não instala essas bibliotecas em conjunto.
