@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { BookOpen, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
@@ -23,6 +23,7 @@ export default function AuthGate({ children }: AuthGateProps) {
   const [session, setSession] = useState<Session | null>(null);
   const [status, setStatus] = useState<AuthStatus>("loading");
   const [hasAuthorizedSession, setHasAuthorizedSession] = useState(false);
+  const hasAuthorizedSessionRef = useRef(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -61,12 +62,13 @@ export default function AuthGate({ children }: AuthGateProps) {
       // Token refreshes happen when a tab regains focus. Keep the authorized
       // app mounted so its current page, theme and in-progress UI are preserved.
       if (event === "SIGNED_OUT") {
+        hasAuthorizedSessionRef.current = false;
         setHasAuthorizedSession(false);
         setStatus("signed-out");
       } else if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
         // Do not unmount an already authorized app while Supabase refreshes
         // or revalidates the current session after tab focus.
-        if (!hasAuthorizedSession) setStatus(nextSession ? "checking" : "signed-out");
+        if (!hasAuthorizedSessionRef.current) setStatus(nextSession ? "checking" : "signed-out");
       }
       setError("");
     });
@@ -75,7 +77,7 @@ export default function AuthGate({ children }: AuthGateProps) {
       alive = false;
       listener.subscription.unsubscribe();
     };
-  }, [hasAuthorizedSession]);
+  }, []);
 
   useEffect(() => {
     if (!supabase || !session) return;
@@ -94,6 +96,7 @@ export default function AuthGate({ children }: AuthGateProps) {
           : "Esta conta não está autorizada a acessar o Study System. Solicite a liberação do e-mail no Supabase.");
         return;
       }
+      hasAuthorizedSessionRef.current = true;
       setHasAuthorizedSession(true);
       setStatus("authorized");
       setError("");
