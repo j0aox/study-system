@@ -107,7 +107,9 @@ const viewports=[{name:"desktop",width:1440,height:1000},{name:"tablet",width:10
 const errors=[];
 for(const viewport of viewports){
   const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1});
-  const session={access_token:"visual-review-token",refresh_token:"visual-review-refresh",expires_in:315360000,expires_at:Math.floor(Date.now()/1000)+315360000,token_type:"bearer",user};
+  const expiry = Math.floor(Date.now()/1000) + 315360000;
+  const jwt = [JSON.stringify({alg:"HS256",typ:"JWT"}), JSON.stringify({sub:user.id,aud:"authenticated",role:"authenticated",exp:expiry}), "visual-review-signature"].map((part) => Buffer.from(part).toString("base64url")).join(".");
+  const session={access_token:jwt,refresh_token:"visual-review-refresh",expires_in:315360000,expires_at:expiry,token_type:"bearer",user};
   const encoded=Buffer.from(JSON.stringify(session)).toString("base64url");
   await context.addCookies([{name:"sb-localhost-auth-token",value:"base64-"+encoded,url:"http://localhost:3000",sameSite:"Lax"}]);
   const page=await context.newPage();
