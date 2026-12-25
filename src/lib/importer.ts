@@ -6,21 +6,22 @@ export const MAX_ITEMS = 5000;
 
 export type Raw = Record<string, unknown>;
 export type Item = {
-  type: QType; statement: string; back: string; options: Option[]; correct_option: string | null;
+  type: QType; statement: string; back: string; topic: string; options: Option[]; correct_option: string | null;
   explanation: string; tags: string[]; difficulty: number; errors: string[];
 };
-export type Field = "statement" | "back" | "options" | "answer" | "explanation" | "tags" | "difficulty"
+export type Field = "statement" | "back" | "topic" | "options" | "answer" | "explanation" | "tags" | "difficulty"
   | "optA" | "optB" | "optC" | "optD" | "optE";
 export type Mapping = Partial<Record<Field, string>>;
 
 export const FIELD_LABELS: Record<Field, string> = {
-  statement: "Enunciado / frente", back: "Verso (flashcard)", options: "Lista de alternativas",
+  statement: "Enunciado / frente", back: "Verso (flashcard)", topic: "Assunto / tema", options: "Lista de alternativas",
   answer: "Resposta correta", explanation: "Explicação", tags: "Etiquetas", difficulty: "Dificuldade",
   optA: "Alternativa A", optB: "Alternativa B", optC: "Alternativa C", optD: "Alternativa D", optE: "Alternativa E",
 };
 
 const ALIASES: Record<Field, string[]> = {
   statement: ["question", "pergunta", "enunciado", "statement", "front", "frente", "f", "termo", "term", "prompt"],
+  topic: ["topic", "assunto", "tema", "thema", "topico", "topicos", "subjecttopic"],
   back: ["back", "verso", "b", "definition", "definicao"],
   options: ["answeroptions", "options", "alternativas", "choices", "alternatives", "opcoes"],
   answer: ["answer", "correct", "resposta", "correctanswer", "gabarito", "respostacorreta", "correctindex", "correctoption"],
@@ -119,6 +120,7 @@ export function convert(record: Raw, map: Mapping): Item {
   const get = (f: Field) => (map[f] ? record[map[f]!] : undefined);
   const errors: string[] = [];
   const statement = clean(get("statement"));
+  const topic = clean(get("topic")).slice(0, 160);
   let explanation = clean(get("explanation"));
   const rawTags = get("tags");
   const tags = (Array.isArray(rawTags) ? rawTags : String(rawTags ?? "").split(/[;,|]/))
@@ -177,7 +179,7 @@ export function convert(record: Raw, map: Mapping): Item {
     back ||= clean(get("answer"));
     if (!back && !/\{\{c\d+::/.test(statement)) errors.push("Flashcard sem verso");
   }
-  return { type, statement, back, options, correct_option: correct, explanation, tags, difficulty, errors };
+  return { type, statement, back, topic, options, correct_option: correct, explanation, tags, difficulty, errors };
 }
 
 export function revalidate(it: Item): Item {
