@@ -53,34 +53,32 @@ export default function Subjects() {
           const list = topics.filter((t) => t.subject_id === s.id);
           const a = agg((x) => x.subject_id === s.id);
           const rate = a.t ? pct(a.h, a.t) : 0;
+          const SubjectIcon = ICONS[s.icon as keyof typeof ICONS] ?? Book;
           return (
-            <Card key={s.id} className="flex flex-col justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2.5">
-                  <span className="size-3 rounded-full shrink-0 bg-neutral-400 dark:bg-neutral-500" />
-                  <Link href={`/library?subject=${s.id}`} className="flex-1 min-w-0 truncate text-sm font-semibold hover:underline">{s.name}</Link>
-                  <span className="text-xs font-bold tabular-nums">{rate}%</span>
-                  <button aria-label={`Editar ${s.name}`} onClick={() => setEdit(s)} className="p-1 text-muted"><Pencil size={14} /></button>
+            <Card key={s.id} className="group !p-0 overflow-hidden flex flex-col">
+              <div className="p-5 md:p-6 flex-1">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0"><span className="grid size-12 place-items-center rounded-2xl bg-fg text-bg shrink-0"><SubjectIcon size={21} /></span>
+                    <div className="min-w-0"><p className="text-[10px] uppercase tracking-[.16em] text-muted">MATÉRIA</p><Link href={`/library?subject=${s.id}`} className="block truncate text-base font-semibold hover:underline">{s.name}</Link></div></div>
+                  <button aria-label={`Editar ${s.name}`} onClick={() => setEdit(s)} className="grid size-9 place-items-center rounded-full text-muted hover:bg-subtle hover:text-fg"><Pencil size={15} /></button>
                 </div>
-                <p className="text-xs text-muted mt-2">{list.length} assuntos · {a.q} cards</p>
-                <div className="mt-2.5"><Progress label={`Acerto em ${s.name}`} percent={rate} /></div>
-                <ul className="mt-3 pt-3 border-t border-line space-y-1.5">{list.slice(0, 3).map((t) =>
-                  <li key={t.id} className="flex justify-between gap-2 text-xs text-muted"><span className="truncate">• {t.name}</span><span className="tabular-nums">{agg((x) => x.topic_id === t.id).q}</span></li>)}
-                  {list.length > 3 && <li className="text-xs text-muted">+{list.length - 3} assunto(s)</li>}</ul>
-              </div>
-              <div className="space-y-2">
-                <button onClick={() => setAdding(s.id)} className="w-full rounded-full border border-dashed border-line py-2 text-xs font-semibold text-primary hover:border-primary">+ Adicionar assunto</button>
-                <div className="flex gap-2">
-                  <Button className="flex-1" onClick={async () => {
-                    const r = await db.from("question_overview").select("id").eq("subject_id", s.id).limit(1000);
-                    if (r.error) return fail(new Error(r.error.message));
-                    const ids = shuffle(((r.data ?? []) as { id: string }[]).map((x) => x.id));
-                    if (!ids.length) return fail(new Error("Esta matéria ainda não tem questões."));
-                    createSession("subject", ids, prefs).catch(fail);
-                  }}>Estudar</Button>
-                  <Link href="/editor/new" className={button("outline", "flex-1")}>+ Pergunta</Link>
+                <div className="mt-7 grid grid-cols-3 gap-3">
+                  <div><b className="block text-2xl tabular-nums">{a.q}</b><span className="text-[11px] text-muted">questões</span></div>
+                  <div><b className="block text-2xl tabular-nums">{list.length}</b><span className="text-[11px] text-muted">assuntos</span></div>
+                  <div><b className="block text-2xl tabular-nums">{a.t ? `${rate}%` : "—"}</b><span className="text-[11px] text-muted">precisão</span></div>
+                </div>
+                <div className="mt-5"><div className="flex justify-between text-xs mb-2"><span className="text-muted">Desempenho</span><span className="font-semibold tabular-nums">{a.t ? `${a.h} de ${a.t}` : "Sem respostas"}</span></div><Progress label={`Acerto em ${s.name}`} percent={rate} /></div>
+                <div className="mt-5 border-t border-line pt-4"><div className="flex items-center justify-between mb-2"><span className="text-xs font-semibold">Assuntos</span><button onClick={() => setAdding(s.id)} className="text-xs font-medium underline underline-offset-4">Adicionar +</button></div>
+                  {!list.length ? <p className="text-xs text-muted py-2">Nenhum assunto cadastrado.</p> : <div className="flex flex-wrap gap-1.5">{list.slice(0,4).map((t)=><Link key={t.id} href={`/library?subject=${s.id}&topic=${t.id}`} className="max-w-full truncate rounded-lg bg-subtle px-2.5 py-1.5 text-xs hover:bg-line">{t.name}<span className="ml-1 text-muted">{agg((x)=>x.topic_id===t.id).q}</span></Link>)}{list.length>4&&<span className="rounded-lg px-2 py-1.5 text-xs text-muted">+{list.length-4}</span>}</div>}
                 </div>
               </div>
+              <div className="flex gap-2 border-t border-line bg-subtle/50 p-3"><Button className="flex-1" onClick={async () => {
+                const r = await db.from("question_overview").select("id").eq("subject_id", s.id).limit(1000);
+                if (r.error) return fail(new Error(r.error.message));
+                const ids = shuffle(((r.data ?? []) as { id: string }[]).map((x) => x.id));
+                if (!ids.length) return fail(new Error("Esta matéria ainda não tem questões."));
+                createSession("subject", ids, prefs).catch(fail);
+              }}>Estudar matéria</Button><Link href="/editor/new" className={button("outline", "flex-1")}>Nova questão</Link></div>
             </Card>);
         })}
       </div>
