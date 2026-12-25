@@ -11,7 +11,7 @@ import {
   RiLogoutBoxRLine, RiNotification3Line, RiSparkling2Line
 } from "@remixicon/react";
 import { ActionButton } from "./components/ui/action-button";
-import { dedupeKey, parseFile, guessMapping, fieldNames, convert, FIELD_LABELS, MAX_FILE_BYTES, revalidate, type Field, type Mapping, type Raw, type Item } from "./lib/importer";
+import { dedupeKey, parseFile, guessMapping, fieldNames, convert, FIELD_LABELS, MAX_FILE_BYTES, type Field, type Mapping, type Raw, type Item } from "./lib/importer";
 import { supabase } from "./lib/supabase";
 import { Activity, BookOpen, BookMarked, CalendarDays, ChartNoAxesColumn, CircleHelp, FileQuestion, FolderOpen, LayoutDashboard, Settings2, Sun, Moon, Upload, Flag, Target } from "lucide-react";
 
@@ -137,6 +137,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [importData, setImportData] = useState<{ name: string; format: "json" | "csv"; records: Raw[] } | null>(null);
   const [importMapping, setImportMapping] = useState<Mapping>({});
   const [importRows, setImportRows] = useState<ImportRow[]>([]);
+  const [importExisting, setImportExisting] = useState<Set<string>>(new Set());
   const [importSubject, setImportSubject] = useState("");
   const [importTopic, setImportTopic] = useState("");
   const [importBusy, setImportBusy] = useState(false);
@@ -438,6 +439,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       const known = new Set((data ?? []).map(row => dedupeKey(row.statement)));
       const mapping = guessMapping(parsed.records);
       setImportData({ name: file.name, ...parsed });
+      setImportExisting(known);
       setImportMapping(mapping);
       rebuildImportRows(parsed.records, mapping, known);
       setImportFileName(file.name);
@@ -456,8 +458,26 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     if (!ready.length) return notify("Não há questões válidas selecionadas para importar.");
     setImportBusy(true);
     try {
+      const topicNames = [...new Set(ready.map(row => row.topic.trim()).filter(Boolean))];
+      const topicIds = new Map<string, string>();
+      if (topicNames.length) {
+        const { data: existingTopics, error: topicsError } = await supabase.from("topics").select("id,name").eq("subject_id", importSubject);
+        if (topicsError) throw new Error(topicsError.message);
+        for (const name of topicNames) {
+          const key = name.toLocaleLowerCase("pt-BR");
+          let found = (existingTopics ?? []).find(topic => topic.name.trim().toLocaleLowerCase("pt-BR") === key);
+          if (!found) {
+            const created = await supabase.from("topics").insert({ subject_id: importSubject, name }).select("id,name").single();
+            if (created.error) throw new Error(created.error.message);
+            found = created.data;
+            existingTopics?.push(found);
+          }
+          topicIds.set(key, found.id);
+        }
+      }
       const items = ready.map(({ errors, skip, duplicate, ...item }) => ({
-        ...item, subject_id: importSubject, topic_id: importTopic || null,
+        ...item, subject_id: importSubject,
+        topic_id: item.topic.trim() ? topicIds.get(item.topic.trim().toLocaleLowerCase("pt-BR")) ?? null : importTopic || null,
         source: importData.name, dedupe_key: dedupeKey(item.statement),
       }));
       const report = importRows.flatMap((row, index) => row.skip || row.errors.length
@@ -469,7 +489,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       if (error) throw new Error(error.message);
       await refreshWorkspaceQuestions();
       notify(`${items.length} questões importadas com sucesso.`);
-      setImportData(null); setImportRows([]); setImportPreview(null); setImportFileName("");
+      setImportData(null); setImportRows([]); setImportExisting(new Set()); setImportPreview(null); setImportFileName("");
     } catch (error) {
       notify(error instanceof Error ? error.message : "Falha ao importar as questões.");
     } finally { setImportBusy(false); }
@@ -793,7 +813,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
             <label>Matéria de destino<select value={importSubject} onChange={event => { setImportSubject(event.target.value); setImportTopic(""); }}><option value="">Selecione uma matéria</option>{dashboardSubjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}</select></label>
             <label>Assunto<select value={importTopic} onChange={event => setImportTopic(event.target.value)}><option value="">Sem assunto</option>{Array.from(new Map(workspaceQuestions.filter(question => question.subject_id === importSubject && question.topic_id && question.topics?.name).map(question => [question.topic_id!, question.topics!.name])).entries()).map(([id,name]) => <option key={id} value={id}>{name}</option>)}</select></label>
           </div>
-          <details className="ss-import-mapping"><summary>Mapeamento de campos</summary><div className="ss-import-mapping-grid">{(Object.keys(FIELD_LABELS) as Field[]).map(field => <label key={field}>{FIELD_LABELS[field]}<select value={importMapping[field] ?? ""} onChange={event => { const next = { ...importMapping, [field]: event.target.value || undefined }; setImportMapping(next); rebuildImportRows(importData.records, next, new Set()); }}><option value="">Não mapear</option>{fieldNames(importData.records).map(name => <option key={name} value={name}>{name}</option>)}</select></label>)}</div><p>Se alterar o mapeamento, confira novamente as duplicatas antes de importar.</p></details>
+          <details className="ss-import-mapping"><summary>Mapeamento de campos</summary><div className="ss-import-mapping-grid">{(Object.keys(FIELD_LABELS) as Field[]).map(field => <label key={field}>{FIELD_LABELS[field]}<select value={importMapping[field] ?? ""} onChange={event => { const next = { ...importMapping, [field]: event.target.value || undefined }; setImportMapping(next); rebuildImportRows(importData.records, next, importExisting); }}><option value="">Não mapear</option>{fieldNames(importData.records).map(name => <option key={name} value={name}>{name}</option>)}</select></label>)}</div><p>Se alterar o mapeamento, confira novamente as duplicatas antes de importar.</p></details>
           <div className="ss-import-summary"><span>{importRows.filter(row => row.errors.length).length} com erro</span><span>{importRows.filter(row => row.duplicate).length} possíveis duplicatas</span><span>{importRows.filter(row => row.skip && !row.errors.length).length} ignoradas</span></div>
           <div className="ss-import-rows">{importRows.map((row,index) => <article key={index} className="ss-import-row"><label><input type="checkbox" checked={!row.skip && !row.errors.length} disabled={!!row.errors.length} onChange={event => setImportRows(current => current.map((item,i) => i === index ? { ...item, skip: !event.target.checked } : item))} /><span><b>{index+1}. {row.statement || "Enunciado vazio"}</b><small>{row.type === "mcq" ? row.options.map((option,i) => (option.id === row.correct_option ? "✓ " : "") + option.text).join(" · ") : row.back}</small>{row.errors.map(error => <em key={error}>{error}</em>)}{row.duplicate && <i>Possível duplicata</i>}</span></label></article>)}</div>
           <button className="ss-primary-button" disabled={importBusy || !importSubject || !importRows.some(row => !row.skip && !row.errors.length)} onClick={() => void runImport()}>{importBusy ? "Importando…" : `Importar ${importRows.filter(row => !row.skip && !row.errors.length).length} questões`}</button>
