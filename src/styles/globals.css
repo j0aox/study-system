@@ -413,3 +413,49 @@ button:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 35%, 
   .sidebar-rail { flex-basis: 58px; padding-inline: 7px; }
   .sidebar-panel { padding-inline: 12px; }
 }
+
+
+/* Fidelidade à referência: Study System — Conjunto A, Versão 3 */
+:root { font-family:"Manrope",system-ui,sans-serif; --font-display:"Manrope",system-ui,sans-serif; }
+body { font-family:"Manrope",system-ui,sans-serif; }
+.sidebar-shell { width:272px; background:var(--surface); border-right:1px solid var(--border); }
+.sidebar-rail { flex:0 0 64px; width:64px; gap:8px; padding:14px 0; align-items:center; background:#171615; color:#fff; border-right:0; }
+.rail-brand { width:38px; height:38px; margin:0 0 12px; border-radius:12px; display:grid; place-items:center; background:var(--accent); color:#fff; font:800 17px/1 "Manrope",sans-serif; }
+.rail-button { width:42px; height:42px; border-radius:14px; color:#bdbbbc; background:transparent; }
+.rail-button:hover { background:#302e2d; color:#fff; }
+.rail-button.rail-active { background:#fff; color:#171615; }
+.rail-spacer { flex:1; }
+.sidebar-panel { width:208px; flex:0 0 208px; min-width:208px; padding:18px 10px; overflow-y:auto; background:var(--surface); border-right:1px solid var(--border); }
+.sidebar-panel-heading { min-height:34px; display:flex; align-items:flex-start; justify-content:space-between; padding:0 10px 12px; }
+.sidebar-panel-heading h2 { margin:0; color:var(--text); font:800 18px/1.35 "Manrope",sans-serif; letter-spacing:-.45px; }
+.sidebar-panel .nav-list { display:grid; gap:2px; }
+.sidebar-panel .nav-item { display:flex; align-items:center; gap:10px; width:100%; min-height:38px; padding:9px 10px; border:0; border-radius:12px; background:transparent; color:var(--text-secondary); font:600 12px/1.35 "Manrope",sans-serif; text-align:left; }
+.sidebar-panel .nav-item:hover { background:var(--surface-subtle); color:var(--text); }
+.sidebar-panel .nav-item.nav-active { background:var(--text); color:var(--surface); }
+.sidebar-panel .nav-item.nav-active svg { color:inherit; }
+.sidebar-panel .nav-count { margin-left:auto; padding:2px 7px; border-radius:7px; background:color-mix(in srgb,currentColor 12%,transparent); font-size:10px; }
+.sidebar-subjects { margin-top:25px; padding-top:17px; border-top:1px solid var(--border); }
+.sidebar-subjects-heading { padding:0 10px 8px; color:var(--text-muted); font-size:10px; font-weight:800; letter-spacing:.8px; }
+.subject-nav-item,.subject-add { display:flex; align-items:center; gap:9px; width:100%; min-height:35px; padding:7px 10px; border:0; border-radius:10px; background:transparent; color:var(--text-secondary); font:600 11px/1.35 "Manrope",sans-serif; text-align:left; }
+.subject-nav-item:hover,.subject-add:hover { background:var(--surface-subtle); color:var(--text); }
+.subject-nav-dot { width:8px; height:8px; flex:none; border-radius:3px; background:#8c63bd; }
+.subject-dot-blue { background:#6487c4; } .subject-dot-green { background:#5e9b7b; }
+.subject-add { margin-top:3px; color:var(--text-muted); }
+.sidebar-account { display:flex; align-items:center; gap:9px; margin-top:auto; padding:16px 4px 0; border-top:1px solid var(--border); }
+.sidebar-account .profile-avatar { width:34px; height:34px; border-radius:50%; background:var(--surface-subtle); color:var(--text); font:800 11px "Manrope",sans-serif; }
+.sidebar-account .profile-copy { flex:1; min-width:0; display:grid; gap:2px; }
+.sidebar-account .profile-copy strong { color:var(--text); font:700 11px "Manrope",sans-serif; }
+.sidebar-account .profile-copy span { color:var(--text-muted); font:500 10px "Manrope",sans-serif; }
+.account-logout { width:30px; height:30px; display:grid; place-items:center; border:0; border-radius:9px; background:transparent; color:var(--text-muted); }
+.account-logout:hover { background:var(--surface-subtle); color:var(--text); }
+.sidebar-shell .sidebar-close { display:none; }
+.main-area { margin-left:272px; }
+@media(max-width:1100px) { .sidebar-shell{width:272px}.main-area{margin-left:272px} }
+@media(max-width:700px) {
+ .sidebar-shell{width:min(272px,92vw);transform:translateX(-105%)}
+ .sidebar-shell.sidebar-open{transform:translateX(0)}
+ .sidebar-rail{flex-basis:58px;width:58px}
+ .sidebar-panel{width:calc(min(272px,92vw) - 58px);min-width:0;flex:1}
+ .sidebar-shell .sidebar-close{display:grid}
+ .sidebar-panel-heading{padding-right:2px}
+}
