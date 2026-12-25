@@ -1176,3 +1176,76 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
   border-color:#625e60!important;
   color:#ffffff!important;
 }
+
+
+/* Correção estrutural definitiva do sidebar recolhido */
+.ss-expand-button{display:none}
+@media (min-width:901px){
+  .ss-sidebar{
+    border-right:0!important;
+    box-shadow:none!important;
+  }
+  .ss-sidebar.is-collapsed{
+    width:64px!important;
+    min-width:64px!important;
+    border:0!important;
+    box-shadow:none!important;
+    overflow:visible;
+  }
+  .ss-sidebar.is-collapsed .ss-rail{
+    width:64px!important;
+    min-width:64px!important;
+    height:100vh;
+    border:0!important;
+    outline:0!important;
+    box-shadow:none!important;
+    background:#171615!important;
+  }
+  .ss-sidebar.is-collapsed .ss-nav-panel{
+    display:none!important;
+    width:0!important;
+    min-width:0!important;
+    border:0!important;
+  }
+  .ss-sidebar.is-collapsed .ss-expand-button{display:grid}
+  .ss-sidebar.is-collapsed .ss-rail::before,
+  .ss-sidebar.is-collapsed .ss-rail::after,
+  .ss-sidebar.is-collapsed .ss-rail-button::before,
+  .ss-sidebar.is-collapsed .ss-rail-button::after{
+    content:none!important;
+    display:none!important;
+  }
+  .ss-main{margin-left:272px}
+  .ss-sidebar.is-collapsed~.ss-main{margin-left:64px!important}
+}
+@media (max-width:900px){
+  .ss-expand-button{display:none!important}
+}
+
+/* No tema escuro, os estados de interação usam branco, sem brilho colorido */
+.ss-app[data-theme="dark"] .ss-rail-button:hover,
+.ss-app[data-theme="dark"] .ss-rail-button:focus-visible,
+.ss-app[data-theme="dark"] .ss-expand-button:hover{
+  background:#ffffff!important;
+  color:#141314!important;
+  outline-color:#ffffff!important;
+  box-shadow:none!important;
+}
+.ss-app[data-theme="dark"] .ss-nav-item:hover,
+.ss-app[data-theme="dark"] .ss-nav-item:focus-visible,
+.ss-app[data-theme="dark"] .ss-collapse-button:hover,
+.ss-app[data-theme="dark"] .ss-collapse-button:focus-visible{
+  background:#ffffff!important;
+  color:#141314!important;
+  outline-color:#ffffff!important;
+  box-shadow:none!important;
+}
+.ss-app[data-theme="dark"] .ss-nav-item.is-active{
+  background:#f7f6f5!important;
+  color:#141314!important;
+}
+.ss-app[data-theme="dark"] .ss-nav-item.is-active::before{display:none!important;content:none!important}
+.ss-app[data-theme="dark"] button:not(:disabled):focus-visible{
+  outline:2px solid #ffffff!important;
+  outline-offset:2px;
+}
