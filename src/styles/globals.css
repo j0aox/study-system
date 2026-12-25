@@ -1498,3 +1498,39 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
   letter-spacing:.04em!important;
   line-height:1!important;
 }
+
+
+/* Botão de perfil alinhado aos botões da navegação lateral */
+.ss-account .ss-account-button{
+  appearance:none!important;
+  display:grid!important;
+  place-items:center!important;
+  width:34px!important;
+  height:34px!important;
+  min-width:34px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:9px!important;
+  background:#191817!important;
+  color:#ffffff!important;
+  font:700 11px/1 inherit!important;
+  letter-spacing:.04em!important;
+  cursor:pointer!important;
+  transition:background .16s ease,color .16s ease,transform .16s ease!important;
+}
+.ss-account .ss-account-button:hover,
+.ss-account .ss-account-button:focus-visible{
+  background:#343233!important;
+  color:#ffffff!important;
+}
+.ss-account .ss-account-button:active{transform:scale(.97)}
+.ss-app[data-theme="dark"] .ss-account .ss-account-button{
+  background:#191817!important;
+  color:#ffffff!important;
+}
+.ss-app[data-theme="dark"] .ss-account .ss-account-button:hover,
+.ss-app[data-theme="dark"] .ss-account .ss-account-button:focus-visible{
+  background:#343233!important;
+  color:#ffffff!important;
+}
