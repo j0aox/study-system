@@ -76,7 +76,6 @@ export default function Stats() {
     <div className="mx-auto max-w-[1440px] space-y-5">
       <section className="mb-5"><p className="eyebrow mb-2">ACOMPANHAMENTO</p><h2 className="text-3xl font-semibold tracking-tight">Estatísticas</h2><p className="text-sm text-muted mt-2">Transforme seu histórico em decisões melhores de estudo.</p></section>
 
-      <Title>Estatísticas</Title>
       {tabs}
 
       {tab === "Visão geral" && <>
