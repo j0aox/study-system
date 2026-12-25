@@ -83,7 +83,7 @@ export default function Settings() {
         {tab === "Aparência" && <>
           <Select label="Tema" value={prefs.theme} onChange={(e) => savePrefs({ theme: e.target.value as typeof prefs.theme })}>
             <option value="system">Seguir o dispositivo</option><option value="light">Claro</option><option value="dark">Escuro</option></Select>
-          <Input label="Cor principal" type="color" value={prefs.color} onChange={(e) => savePrefs({ color: e.target.value })} />
+          <div className="rounded-xl border border-line bg-subtle p-3 text-sm"><p className="font-medium">Identidade MONO</p><p className="mt-1 text-muted">A interface utiliza preto, branco e tons de cinza. Verde, vermelho e âmbar ficam reservados a estados semânticos, como sucesso, erro e atenção.</p></div>
           {num("Tamanho da fonte no modo foco", prefs.fontScale, 0.85, 1.6, (n) => savePrefs({ fontScale: n }), 0.05)}
           <Check label="Animações discretas" checked={prefs.animations} onChange={(e) => savePrefs({ animations: e.target.checked })} />
         </>}

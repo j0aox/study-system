@@ -2,7 +2,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase/client";
-import { onColor } from "@/lib/color";
 import { mergePrefs, type Prefs } from "@/lib/prefs";
 import type { Subject, Topic } from "@/lib/types";
 import { Button, Loading, Modal, Input } from "./ui";
@@ -53,9 +52,10 @@ export function applyLook(p: Prefs) {
   const el = document.documentElement;
   el.classList.toggle("dark", p.theme === "dark" || (p.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches));
   el.classList.toggle("no-anim", !p.animations);
-  if (["#3b5bfd", "#4f46e5"].includes(p.color)) { el.style.removeProperty("--primary"); el.style.removeProperty("--on-primary"); }
-  else { el.style.setProperty("--primary", p.color); el.style.setProperty("--on-primary", onColor(p.color)); }
-  try { localStorage.setItem("look", JSON.stringify({ theme: p.theme, color: p.color, on: onColor(p.color) })); } catch { /* opcional */ }
+  // MONO: identidade fixa em escala de cinza; mantém o campo legado por compatibilidade.
+  el.style.removeProperty("--primary");
+  el.style.removeProperty("--on-primary");
+  try { localStorage.setItem("look", JSON.stringify({ theme: p.theme })); } catch { /* opcional */ }
 }
 
 export function AppProvider({ children }: { children: React.ReactNode }) {

@@ -84,3 +84,8 @@ requer PostgreSQL 15+ no computador, Linux/macOS).
 - Um cartão com várias lacunas cloze oculta todas de uma vez.
 - Parâmetros FSRS podem ser informados, mas o sistema não os otimiza a partir do histórico.
 - Duplicatas: mesmo enunciado ignorando acentos, caixa e pontuação (não detecta paráfrases).
+
+
+## Identidade visual MONO
+
+A interface utiliza uma base monocromática: preto, branco e escala de cinza. Não há cor de marca configurável. Verde, vermelho e âmbar são reservados a estados semânticos (sucesso, erro e atenção). Os temas claro, escuro e automático permanecem disponíveis. O campo legado `color` é mantido no modelo de preferências apenas para compatibilidade com backups anteriores; não altera mais a identidade visual.

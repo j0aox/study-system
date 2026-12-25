@@ -107,3 +107,27 @@ aside.side a[aria-current=page] { box-shadow:inset 3px 0 0 var(--primary); }
 
 /* texto na cor principal usa o tom legível sobre o fundo */
 .text-primary { color:var(--primary-text); }
+
+
+/* MONO — identidade monocromática; cores reservadas a estados semânticos. */
+:root {
+  color-scheme: light; --primary:#171717; --on-primary:#fff; --primary-text:#171717;
+  --bg:#fafafa; --card:#fff; --subtle:#f2f2f2; --fg:#171717; --muted:#737373;
+  --line:#e5e5e5; --card-line:#e5e5e5; --side-flat:#fff; --side-fg:#171717;
+  --side-muted:#737373; --side-hover:#f5f5f5; --side-active:#eee; --side-active-fg:#171717;
+  --side-line:#e5e5e5; --chart-1:#171717; --chart-2:#737373; --chart-3:#d4d4d4;
+  --ink:#171717; --track:#e5e5e5; --shadow:0 1px 2px rgb(0 0 0 / .035);
+}
+.dark {
+  color-scheme:dark; --primary:#f5f5f5; --on-primary:#171717; --primary-text:#f5f5f5;
+  --bg:#111; --card:#1b1b1b; --subtle:#252525; --fg:#f5f5f5; --muted:#a3a3a3;
+  --line:#333; --card-line:#333; --side-flat:#171717; --side-fg:#f5f5f5;
+  --side-muted:#a3a3a3; --side-hover:#252525; --side-active:#303030;
+  --side-active-fg:#fff; --side-line:#303030; --chart-1:#f5f5f5;
+  --chart-2:#a3a3a3; --chart-3:#525252; --ink:#f5f5f5; --track:#383838; --shadow:none;
+}
+.hero { background:var(--fg); color:var(--bg); }
+aside.side a[aria-current=page] { box-shadow:inset 2px 0 0 var(--fg); }
+.text-primary,.md a { color:var(--fg); }
+::selection { background:#d4d4d4; color:#171717; }
+.dark ::selection { background:#525252; color:#fff; }
