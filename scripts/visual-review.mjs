@@ -75,7 +75,7 @@ const server=http.createServer((req,res)=>{
   res.setHeader("Access-Control-Allow-Origin","*");res.setHeader("Access-Control-Allow-Headers","authorization,apikey,content-type,prefer,range,accept-profile");res.setHeader("Access-Control-Allow-Methods","GET,POST,PATCH,DELETE,OPTIONS");res.setHeader("Access-Control-Expose-Headers","content-range");
   if(req.method==="OPTIONS"){res.writeHead(204);return res.end();}
   const send=(code,data,extra={})=>{res.writeHead(code,{"content-type":"application/json",...extra});res.end(JSON.stringify(data));};
-  if(url.pathname==="/auth/v1/user") return send(200,user);
+  if(url.pathname==="/auth/v1/user") { console.log("MOCK_AUTH_USER", req.headers.authorization ?? "no-auth", req.headers.cookie ?? "no-cookie"); return send(200,user); }
   if(url.pathname.startsWith("/auth/v1/")) return send(200,{user,session:null});
   if(url.pathname.startsWith("/rest/v1/rpc/")) {
     const fn=url.pathname.split("/").pop();
