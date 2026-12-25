@@ -40,7 +40,12 @@ export default function Subjects() {
   }
 
   return (
-    <>
+    <div className="mx-auto max-w-[1440px] space-y-5">
+      <section className="flex flex-wrap items-end justify-between gap-4 mb-5">
+        <div><p className="eyebrow mb-2">ORGANIZAÇÃO DO CONTEÚDO</p><h2 className="text-3xl font-semibold tracking-tight">Matérias</h2><p className="text-sm text-muted mt-2">Estruture seus estudos por áreas e assuntos.</p></div>
+        <Link href="/subjects/new" className={button()}>＋ Nova matéria</Link>
+      </section>
+
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <p className="text-xs text-muted"><b className="text-fg">{subjects.length}</b> matérias cadastradas</p>
         <Link href="/subjects/new" className={button()}>+ Nova matéria</Link>
@@ -121,6 +126,6 @@ export default function Subjects() {
           </div>}
         </Modal>
       )}
-    </>
+    </div>
   );
 }
