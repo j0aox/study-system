@@ -35,7 +35,7 @@ type WorkspaceQuestion = { id: string; type: "mcq" | "flashcard"; statement: str
 type WorkspaceTopic = { id: string; subject_id: string; name: string; position: number };
 type TrashQuestion = { id: string; type: "mcq" | "flashcard"; statement: string; deleted_at: string; subjects?: { name: string } | null };
 type QuestionDraft = { id?: string; type: "mcq" | "flashcard"; statement: string; back: string; options: string[]; correctIndex: number; explanation: string; subject_id: string; topic_id: string; tags: string; difficulty: number; source: string };
-type ImportRow = Item & { skip: boolean; duplicate: boolean };
+type ImportRow = Item & { skip: boolean; duplicate: boolean; sourceLine: number };
 type ImportHistoryRow = { id: string; filename: string; format: string; total: number; imported: number; errors: unknown[]; status: string; created_at: string };
 const emptyQuestionDraft = (): QuestionDraft => ({ type: "mcq", statement: "", back: "", options: ["", "", "", ""], correctIndex: 0, explanation: "", subject_id: "", topic_id: "", tags: "", difficulty: 2, source: "manual" });
 type WorkspaceError = { question_id: string; answered_at: string; questions: { statement: string; subject_id: string; topic_id: string | null; subjects?: { name: string } | null; topics?: { name: string } | null } | null };
@@ -642,7 +642,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       const key = dedupeKey(item.statement);
       const duplicate = Boolean(key && (known.has(key) || seen.has(key)));
       seen.add(key);
-      return { ...item, duplicate, skip: duplicate || item.errors.length > 0 };
+      return { ...item, duplicate, skip: duplicate || item.errors.length > 0, sourceLine: seen.size };
     }));
   };
   const chooseImportFile = async (file: File) => {
@@ -718,13 +718,13 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
           topicIds.set(key, found.id);
         }
       }
-      const items = ready.map(({ errors, skip, duplicate, ...item }) => ({
+      const items = ready.map(({ errors, skip, duplicate, sourceLine, ...item }) => ({
         ...item, subject_id: importSubject,
         topic_id: item.topic.trim() ? topicIds.get(item.topic.trim().toLocaleLowerCase("pt-BR")) ?? null : importTopic || null,
         source: importData.name, dedupe_key: dedupeKey(item.statement),
       }));
       const report = importRows.flatMap((row, index) => row.skip || row.errors.length
-        ? [{ line: index + 1, errors: row.errors.length ? row.errors : [row.duplicate ? "Duplicata ignorada" : "Desmarcada"] }]
+        ? [{ line: row.sourceLine, errors: row.errors.length ? row.errors : [row.duplicate ? "Duplicata ignorada" : "Desmarcada"] }]
         : []);
       const { error } = await supabase.rpc("import_questions", {
         p_filename: importData.name, p_format: importData.format, p_items: items, p_errors: report,
