@@ -369,7 +369,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
         };
       });
       if (active) {
-        setSelectedSubjects(subjectRows.map(subject => subject.name));
+        setSelectedSubjects(current => current.length ? current.filter(name => subjectRows.some(subject => subject.name === name)) : subjectRows.map(subject => subject.name));
         setDashboardData({
           pendingReviews: dueQuestionIds.size,
           accuracy: recentAnswers.length ? Math.round(correctAnswers / recentAnswers.length * 100) : null,
@@ -416,6 +416,14 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     const { data, error } = await supabase.from("topics").select("id,subject_id,name,position").order("position");
     if (error) throw new Error(error.message);
     setWorkspaceTopics((data ?? []) as WorkspaceTopic[]);
+  };
+  const refreshWorkspaceErrors = async () => {
+    if (!supabase) return;
+    const { data, error } = await supabase.from("answers")
+      .select("question_id,answered_at,questions!inner(statement,subject_id,topic_id,subjects(name),topics(name))")
+      .eq("correct", false).order("answered_at", { ascending: false }).limit(100);
+    if (error) throw new Error(error.message);
+    setWorkspaceErrors((data ?? []) as unknown as WorkspaceError[]);
   };
   const saveSubject = async () => {
     if (!supabase || !subjectEditor) return;
@@ -506,7 +514,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     if (!supabase || !window.confirm("Mover esta questão para a lixeira? O histórico de respostas será preservado.")) return;
     const { error } = await supabase.from("questions").update({ deleted_at: new Date().toISOString() }).eq("id", question.id);
     if (error) notify(error.message);
-    else { setWorkspaceQuestions(current => current.filter(item => item.id !== question.id)); notify("Questão movida para a lixeira."); }
+    else { setWorkspaceQuestions(current => current.filter(item => item.id !== question.id)); setDashboardRefresh(value => value + 1); notify("Questão movida para a lixeira."); }
   };
   const rebuildImportRows = (records: Raw[], mapping: Mapping, known: Set<string>) => {
     const seen = new Set<string>();
@@ -657,6 +665,8 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
         throw new Error(completed.error.message);
       }
       setExamSavedId(created.data.id);
+      await refreshWorkspaceErrors();
+      setDashboardRefresh(value => value + 1);
       setExamMode("result");
       notify("Simulado salvo no histórico da sua conta.");
     } catch (error) {
@@ -690,7 +700,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
           status: "finished", ended_at: new Date().toISOString(), position: sessionQuestions.length,
           active_ms: Math.max(0, Date.now() - sessionStartedAt.current),
         }).eq("id", activeSessionId);
-        setSession(false); setSessionIndex(0); setActiveSessionId(null); notify("Sessão concluída. Respostas e agendamentos salvos.");
+        setSession(false); setSessionIndex(0); setActiveSessionId(null); setDashboardRefresh(value => value + 1); notify("Sessão concluída. Respostas e agendamentos salvos.");
       } else {
         setSessionIndex(index => index + 1); sessionQuestionStartedAt.current = Date.now();
         setRevealed(false); setSelectedAnswer(null); setConfirmed(false); setSessionRating(null);
@@ -773,6 +783,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       expected_reps: scheduling?.expectedReps ?? 0, card: scheduling?.card ?? null, log: scheduling?.log ?? null,
     }});
     if (error) return notify("Não foi possível registrar a resposta: " + error.message);
+    if (!correct) void refreshWorkspaceErrors();
     await supabase.from("study_sessions").update({ position: sessionIndex + 1, active_ms: Math.max(0, Date.now() - sessionStartedAt.current) }).eq("id", activeSessionId);
     setSessionRating(ratingLabel);
   };
