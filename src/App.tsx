@@ -375,6 +375,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
         };
       });
       if (active) {
+        setSelectedSubjects(subjectRows.map(subject => subject.name));
         setDashboardData({
           pendingReviews: dueQuestionIds.size,
           accuracy: recentAnswers.length ? Math.round(correctAnswers / recentAnswers.length * 100) : null,
@@ -749,9 +750,12 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     setExamAnswers({}); setExamMarked([]); setExamIndex(0); setExamSavedId(null); setSecondsLeft(Number(examDuration) * 60); setExamMode("running");
   };
   const toggleSubject = (name: string) => setSelectedSubjects(current => current.includes(name) ? current.filter(item => item !== name) : [...current, name]);
-  const filteredQuestions = questions.filter(question => selectedSubjects.includes(question.subject) && (!selectedTopics.length || selectedTopics.includes(question.topic)));
-  const sessionPool = filteredQuestions.filter(question => sessionType === "Todos" || (sessionType === "Flashcards" ? question.kind === "Flashcard" : question.kind === "Múltipla escolha"));
-  const chosenQuestionCount = Math.min(sessionPool.length, sessionLimit === "Sem limite" ? questions.length : Number(sessionLimit));
+  const filteredQuestions = workspaceQuestions.filter(question =>
+    selectedSubjects.includes(question.subjects?.name ?? "") &&
+    (!selectedTopics.length || selectedTopics.includes(question.topics?.name ?? ""))
+  );
+  const sessionPool = filteredQuestions.filter(question => sessionType === "Todos" || (sessionType === "Flashcards" ? question.type === "flashcard" : question.type === "mcq"));
+  const chosenQuestionCount = Math.min(sessionPool.length, sessionLimit === "Sem limite" ? sessionPool.length : Number(sessionLimit));
   const pageTitle = page === "Questões" ? "Perguntas e respostas" : page;
   const agendaMonth = new Date(agendaDate + "T12:00:00");
   const agendaYear = agendaMonth.getFullYear();
