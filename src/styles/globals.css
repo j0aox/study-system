@@ -1556,3 +1556,18 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
   box-shadow:none!important;
 }
 
+/* Item selecionado no menu contextual: branco no tema escuro */
+.ss-app[data-theme="dark"] .ss-nav-item.is-active{
+  background:#f7f6f5!important;
+  color:#141314!important;
+}
+.ss-app[data-theme="dark"] .ss-nav-item.is-active > svg,
+.ss-app[data-theme="dark"] .ss-nav-item.is-active > span{
+  color:#141314!important;
+  stroke:#141314!important;
+}
+.ss-app[data-theme="dark"] .ss-nav-item.is-active .ss-nav-count{
+  color:#141314!important;
+  background:transparent!important;
+}
+
