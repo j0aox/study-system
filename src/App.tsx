@@ -106,6 +106,13 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   }, []);
 
   useEffect(() => {
+    if (window.localStorage.getItem("study-system:dashboard-layout-v2") === "true") return;
+    setDashboardVisible(current => Array.from(new Set([...current, "weekly"])));
+    setDashboardOrder(current => current.includes("weekly") ? current : [...current.slice(0, 4), "weekly", ...current.slice(4)]);
+    window.localStorage.setItem("study-system:dashboard-layout-v2", "true");
+  }, []);
+
+  useEffect(() => {
     window.localStorage.setItem("study-system:dashboard-visible", JSON.stringify(dashboardVisible));
   }, [dashboardVisible]);
 
