@@ -2,7 +2,7 @@
 import { Gauge } from "@/components/ui";
 import { useState } from "react";
 import { LoadState, must, useApp, useLoad } from "@/components/app";
-import { Bar, Button, Card, Input, PageHeader, Progress, Select, Title } from "@/components/ui";
+import { Bar, Button, Card, Input, PageHeader, Progress, Select } from "@/components/ui";
 import { supabase } from "@/lib/supabase/client";
 import { achievements, dayKey, goalProgress, streak, suggestDaily, type AnswerDay } from "@/lib/stats";
 import type { Goal } from "@/lib/types";
