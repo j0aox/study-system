@@ -39,13 +39,14 @@ export default function AuthGate({ children }: AuthGateProps) {
   })();
 
   useEffect(() => {
-    if (!supabase) {
+    const client = supabase;
+    if (!client) {
       setStatus("signed-out");
       return;
     }
 
     let alive = true;
-    supabase.auth.getSession().then(({ data, error: sessionError }) => {
+    client.auth.getSession().then(({ data, error: sessionError }) => {
       if (!alive) return;
       if (sessionError) {
         setError(readableError(sessionError.message));
@@ -56,7 +57,7 @@ export default function AuthGate({ children }: AuthGateProps) {
       setStatus(data.session ? "checking" : "signed-out");
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
+    const { data: listener } = client.auth.onAuthStateChange((event, nextSession) => {
       if (!alive) return;
       setSession(nextSession);
       // Token refreshes happen when a tab regains focus. Keep the authorized
@@ -80,13 +81,14 @@ export default function AuthGate({ children }: AuthGateProps) {
   }, []);
 
   useEffect(() => {
-    if (!supabase || !session) return;
+    const client = supabase;
+    if (!client || !session) return;
     let alive = true;
 
-    supabase.rpc("is_authorized").then(async ({ data, error: permissionError }) => {
+    client.rpc("is_authorized").then(async ({ data, error: permissionError }) => {
       if (!alive) return;
       if (permissionError || data !== true) {
-        await supabase.auth.signOut();
+        await client.auth.signOut();
         if (!alive) return;
         setSession(null);
         setHasAuthorizedSession(false);
