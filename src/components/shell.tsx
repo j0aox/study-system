@@ -121,6 +121,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-dvh md:flex bg-bg">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-card focus:px-4 focus:py-3 focus:font-medium focus:shadow-lg">Pular para o conteúdo</a>
       <aside className={cx("side border-r border-line hidden md:flex flex-col shrink-0 p-3 sticky top-0 h-dvh", collapsed ? "w-18" : "w-64")}>
         <div className={cx("flex items-center gap-2 mb-3", collapsed && "justify-center")}>
           {!collapsed && <><span aria-hidden className="grid place-items-center size-8 rounded-lg bg-primary text-on-primary font-bold">{APP_NAME[0]}</span>
@@ -143,7 +144,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <div className="flex-1 min-w-0">
         <div className="min-h-full">
           <header className="flex items-center justify-between gap-2 border-b border-line bg-bg/85 px-4 md:px-6 py-2.5 sticky top-0 z-30 backdrop-blur">
-            <div className="min-w-0"><p className="text-base font-bold truncate">{path === "/" ? "Dashboard" : current?.[1] ?? "Perguntas e Respostas"}</p>
+            <div className="min-w-0"><h1 className="text-base font-bold truncate">{path === "/" ? "Painel" : current?.[1] ?? "Perguntas e Respostas"}</h1>
               <p className="text-xs text-muted truncate max-sm:hidden">{SUB[current?.[0] ?? ""]}</p></div>
             <div className="flex items-center gap-2">
               <form role="search" className="hidden lg:flex items-center gap-2 rounded-full border border-(--card-line) bg-card px-3" onSubmit={(e) => { e.preventDefault(); router.push(`/library?q=${encodeURIComponent(String(new FormData(e.currentTarget).get("q")).trim())}`); }}>
@@ -154,7 +155,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <Bell size={16} />{unread > 0 && <span className="text-xs text-primary font-bold">{unread}</span>}</Button>
             </div>
           </header>
-          <main className="p-4 md:p-5 pb-24 md:pb-8">{children}</main>
+          <main id="main-content" tabIndex={-1} className="p-4 md:p-5 pb-24 md:pb-8 outline-none">{children}</main>
         </div>
       </div>
       <nav aria-label="Atalhos" className="side md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 gap-1 p-1 border-t border-(--side-line)" style={{ background: "var(--side-flat)" }}>
