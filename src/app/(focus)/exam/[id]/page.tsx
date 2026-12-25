@@ -71,18 +71,21 @@ export default function ExamPage({ params }: { params: Promise<{ id: string }> }
       return [...m].map(([n, [a, b]]) => <li key={n} className="flex justify-between"><span>{n}</span><span>{a}/{b} ({pct(a, b)}%)</span></li>);
     };
     return (
-      <main className="mx-auto max-w-3xl p-4 space-y-4">
-        <Link href="/exams" className="underline text-sm">← Simulados</Link>
-        <h1 className="text-2xl font-semibold">{exam.title}</h1>
-        <Card className="text-primary"><Gauge value={hits} max={items.length} label="Aproveitamento" /></Card>
-        <Card className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {[["Total", items.length], ["Acertos", hits], ["Erros", items.length - hits - blank], ["Em branco", blank], ["Aproveitamento", pct(hits, items.length) + "%"], ["Tempo", clock(exam.elapsed_s)]].map(([l, v]) =>
-            <div key={l}><p className="text-sm text-muted">{l}</p><p className="text-2xl font-semibold">{v}</p></div>)}
-        </Card>
-        <Card className="grid sm:grid-cols-2 gap-4 text-sm">
-          <div><h2 className="font-medium mb-1">Por matéria</h2><ul>{group((q) => q.subject_id, subjects)}</ul></div>
-          <div><h2 className="font-medium mb-1">Por assunto</h2><ul>{group((q) => q.topic_id, topics)}</ul></div>
-        </Card>
+      <main className="mx-auto max-w-5xl p-4 md:p-8 space-y-5">
+        <Link href="/exams" className="inline-flex text-sm text-muted underline underline-offset-4">← Voltar aos simulados</Link>
+        <section className="relative overflow-hidden rounded-[1.75rem] bg-fg text-bg p-6 md:p-9 grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
+          <div className="absolute -right-20 -top-24 size-64 rounded-full border border-bg/10"/>
+          <div className="relative"><p className="text-xs uppercase tracking-[.2em] opacity-60">AVALIAÇÃO CONCLUÍDA</p><h1 className="mt-3 text-3xl md:text-4xl font-semibold tracking-tight">{exam.title}</h1><p className="mt-2 text-sm opacity-65">Confira seu resultado e identifique os assuntos que merecem uma nova rodada de estudo.</p></div>
+          <div className="relative min-w-40 text-center"><b className="block text-5xl md:text-6xl font-semibold tabular-nums">{pct(hits,items.length)}%</b><span className="text-xs opacity-65">aproveitamento</span><div className="mt-2 text-sm opacity-80">{hits} de {items.length} acertos</div></div>
+        </section>
+        <section className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2">
+          {[["Questões",items.length],["Acertos",hits],["Erros",items.length-hits-blank],["Em branco",blank],["Aproveitamento",pct(hits,items.length)+"%"],["Tempo",clock(exam.elapsed_s)]].map(([l,v])=><Card key={l} className="!p-4"><p className="text-[10px] uppercase tracking-wider text-muted">{l}</p><p className="mt-2 text-xl md:text-2xl font-semibold tabular-nums">{v}</p></Card>)}
+        </section>
+        <section className="grid gap-4 md:grid-cols-2">
+          <Card className="!p-5"><p className="eyebrow">DESEMPENHO</p><h2 className="mt-1 font-semibold">Por matéria</h2><ul className="mt-4 space-y-2 text-sm">{group((q) => q.subject_id, subjects)}</ul></Card>
+          <Card className="!p-5"><p className="eyebrow">PONTOS DE ATENÇÃO</p><h2 className="mt-1 font-semibold">Por assunto</h2><ul className="mt-4 space-y-2 text-sm">{group((q) => q.topic_id, topics)}</ul></Card>
+        </section>
+        <div className="flex items-center justify-between gap-3"><div><p className="eyebrow">REVISÃO DETALHADA</p><h2 className="text-xl font-semibold mt-1">Questão por questão</h2></div><span className="text-xs text-muted">{items.length} itens</span></div>
         {items.map((x, n) => (
           <Card key={x.question_id} className="space-y-2">
             <p className="text-sm font-medium">{n + 1} · {x.correct ? "✓ Acertou" : x.selected ? "✗ Errou" : "— Em branco"}</p>
