@@ -186,6 +186,10 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   }, [dailyGoal, weeklyGoal, goalPreferences, goalPreferencesLoaded]);
 
   useEffect(() => {
+    void refreshExamHistory().catch(error => { setExamHistoryLoading(false); notify(error instanceof Error ? error.message : "Não foi possível carregar o histórico de simulados."); });
+  }, []);
+
+  useEffect(() => {
     if (!supabase) return;
     let active = true;
     void supabase.from("events").select("id,date,title,start_time,type").order("date").order("start_time")
@@ -706,6 +710,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       }
       setExamSavedId(created.data.id);
       await refreshWorkspaceErrors();
+      await refreshExamHistory();
       setDashboardRefresh(value => value + 1);
       setExamMode("result");
       notify("Simulado salvo no histórico da sua conta.");
