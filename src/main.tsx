@@ -6,6 +6,7 @@ import App from "./App";
 import AuthGate from "./components/auth-gate";
 import "./styles/globals.css";
 import "./styles/design-system.css";
+import "./styles/activity-heatmap.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
