@@ -95,11 +95,15 @@ function Library() {
 
   return (
     <>
-      <Title actions={<>
-        <Button variant="outline" onClick={findDupes}>Duplicatas</Button>
-        <Button variant="outline" onClick={() => { setTrash(!trash); setPage(0); setPicked(new Set()); }}>{trash ? "Voltar" : "Lixeira"}</Button>
-        <Link href="/editor/new" className={button()}>Nova questão</Link>
-      </div>\n      </section>
+      <div className="mx-auto max-w-[1440px] space-y-5">
+        <section className="flex flex-wrap items-end justify-between gap-4">
+          <div><p className="eyebrow mb-2">ACERVO DE APRENDIZAGEM</p><h2 className="text-3xl font-semibold tracking-tight">{trash ? "Lixeira" : "Biblioteca"}</h2><p className="text-sm text-muted mt-2">Encontre, revise e organize seu conhecimento em um só lugar.</p></div>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={findDupes}>Duplicatas</Button>
+            <Button variant="outline" onClick={() => { setTrash(!trash); setPage(0); setPicked(new Set()); }}>{trash ? "Voltar" : "Lixeira"}</Button>
+            <Link href="/editor/new" className={button()}>Nova questão</Link>
+          </div>
+        </section>
 
       {!trash && subjects.length > 0 && <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-5">{subjects.map((s) =>
         <button key={s.id} aria-pressed={f.subject === s.id} onClick={() => set({ subject: f.subject === s.id ? "" : s.id, topic: "" })} className="text-left">
@@ -186,6 +190,7 @@ function Library() {
         {!dupes.length ? <p className="text-sm">Nenhuma duplicata encontrada.</p> : dupes.map((g) => <ul key={g.key} className="border-b border-line py-2 space-y-1">
           {g.items.map((i) => <li key={i.id}><Link className="text-sm underline line-clamp-1" href={`/editor/${i.id}`}>{i.statement}</Link></li>)}</ul>)}
       </Modal>}
+      </div>
     </>
   );
 }
