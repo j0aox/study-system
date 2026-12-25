@@ -1468,3 +1468,6 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 .ss-goal-week b{color:var(--ss-text);font-size:16px}
 @media(max-width:900px){.ss-workspace-subject-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-workspace-grid,.ss-import-layout{grid-template-columns:minmax(0,1fr)}.ss-stats-grid{grid-template-columns:1fr}}
 @media(max-width:640px){.ss-workspace-card{padding:15px!important}.ss-workspace-toolbar{align-items:stretch;flex-wrap:wrap}.ss-workspace-subject-grid,.ss-library-grid,.ss-goals-grid{grid-template-columns:minmax(0,1fr)}.ss-workspace-stats,.ss-stats-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-calendar-full .ss-calendar-day{min-height:48px}.ss-calendar-weekdays{font-size:8px}.ss-question-row{gap:8px}.ss-type-pill{display:none}.ss-stat-subject-row{grid-template-columns:minmax(0,1fr) auto}.ss-stat-subject-row>span:nth-child(3){display:none}.ss-goal-week{gap:4px}.ss-goal-week>div{padding:10px 2px}.ss-goal-week b{font-size:13px}}
+
+.ss-page-wrap:has(.ss-workspace-card){font-family:Inter,system-ui,sans-serif}
+.ss-page-wrap:has(.ss-workspace-card) h1,.ss-page-wrap:has(.ss-workspace-card) h2,.ss-page-wrap:has(.ss-workspace-card) h3{font-family:Inter,system-ui,sans-serif}
