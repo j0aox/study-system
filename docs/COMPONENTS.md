@@ -1,35 +1,35 @@
-# Componentes de interface
+# Componentes e bibliotecas — Study System
 
-## Coss UI
+A interface usa uma camada visual própria. As bibliotecas entram onde resolvem um problema específico, sem deixar que cada uma imponha uma identidade diferente.
 
-A integração é feita por componentes de código-fonte via registry. O projeto tem `components.json`, aliases e dependências-base configurados.
+## Componentes efetivamente utilizados
 
-Para adicionar o Button oficial do Coss UI:
+| Biblioteca | Onde está no código | Uso na interface |
+|---|---|---|
+| HeroUI 3 | \`src/components/ui/action-button.tsx\` | Botões de ação primária e ações de fluxo; o wrapper adapta variantes e cores aos tokens do Study System. |
+| class-variance-authority (CVA) | \`src/components/ui/action-button.tsx\` | Variantes primária, secundária e discreta do botão. |
+| clsx + tailwind-merge | \`src/lib/utils.ts\` e wrapper de botão | Composição segura de classes e resolução de conflitos. |
+| Ant Design | \`src/App.tsx\` | \`Segmented\` na configuração de sessão, \`Progress\` nas metas e no fluxo de estudo, \`Tooltip\` nos controles compactos. |
+| Recharts | \`src/App.tsx\` | Gráfico de carga de estudo no Painel, com séries de revisões e novas questões. |
+| Remix Icon | \`src/App.tsx\` | Ícones da navegação, ações, agenda e estados. |
+| daisyUI | \`src/App.tsx\` + \`src/styles/globals.css\` | Badges de status/contagem e utilitários pontuais, sem controlar o tema global. |
+| Tailwind CSS 4 | \`src/styles/globals.css\` | Base de estilos e integração do plugin daisyUI. |
 
-```bash
-npx shadcn@latest add @coss/button
-```
+## Coss UI e AlignUI
 
-Para adicionar outros componentes, use o comando indicado na página de cada componente em https://coss.com/ui/docs/components.
+Coss UI e AlignUI são referências source-first/registry: seus componentes são incorporados ao código-fonte, não usados como um único pacote React que se importa em qualquer tela.
 
-## AlignUI
+Nesta etapa, foram aproveitados padrões de composição, densidade, estados, hierarquia de informação, superfícies e navegação. Os componentes atuais continuam sob os tokens e a identidade visual do Study System. Os próximos componentes Coss/AlignUI devem ser adicionados individualmente ao diretório \`src/components\`, após revisão de acessibilidade, dependências e compatibilidade com os quatro temas.
 
-O AlignUI disponibiliza tokens e componentes como código-fonte. Antes de gerar tokens, salve-os em arquivo separado; não execute o CLI apontando para `src/styles/globals.css`, pois ele substitui o arquivo escolhido.
+## Direção visual aplicada
 
-```bash
-npx @alignui/cli tailwind
-```
+- Navegação em duas camadas: rail escuro de ícones e painel contextual de páginas/matérias.
+- Hierarquia editorial: títulos Manrope, textos DM Sans, overlines e microcopy.
+- Painel com banner de foco, métricas, agenda, gráfico e lista de matérias.
+- Sessão de estudo em foco, com cartão central, confirmação antes de revelar a alternativa correta e avaliação de dificuldade.
+- Simulado com configuração, cronômetro, mapa de questões, marcação para revisar e relatório.
+- Quatro temas preservados: Lavanda, Petróleo, Orquídea e Ardósia.
 
-Selecione o arquivo `src/styles/alignui.tokens.css` quando o CLI solicitar. Depois revise os tokens e importe apenas os necessários em `globals.css`. Não importar um segundo reset global nem sobrescrever os quatro temas do produto.
+## Limites desta etapa
 
-Os componentes individuais devem ser incorporados a `src/components`, adaptando classes e tokens ao Study System. Documentação: https://alignui.com/docs/v1.2/introduction.
-
-## Demais bibliotecas
-
-- daisyUI: plugin já habilitado no CSS global.
-- HeroUI 3: dependências instaladas e estilos importados em `globals.css`.
-- Ant Design: Provider configurado em `main.tsx`, com locale pt-BR e tokens próprios.
-
-## Regra visual
-
-A aplicação deve continuar com uma única linguagem visual. Não misturar estilos default de Coss, AlignUI, HeroUI, daisyUI e Ant Design na mesma tela sem adaptação. Os quatro temas definidos no Study System são a fonte de verdade.
+O conteúdo ainda é demonstrativo. Não há conexão com Supabase, persistência real, algoritmo FSRS ativo, importação NotebookLM nem salvamento de respostas/eventos. As páginas que ainda não foram implementadas exibem um estado de área futura em vez de simular que já funcionam.
