@@ -46,10 +46,7 @@ export default function Subjects() {
         <Link href="/subjects/new" className={button()}>＋ Nova matéria</Link>
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <p className="text-xs text-muted"><b className="text-fg">{subjects.length}</b> matérias cadastradas</p>
-        <Link href="/subjects/new" className={button()}>+ Nova matéria</Link>
-      </div>
+      <p className="text-xs text-muted"><b className="text-fg">{subjects.length}</b> matérias cadastradas</p>
       {!subjects.length && <Empty title="Nenhuma matéria cadastrada.">Crie a primeira para organizar assuntos e questões.</Empty>}
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
         {subjects.map((s) => {
