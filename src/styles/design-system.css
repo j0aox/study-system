@@ -867,3 +867,24 @@ body { margin:0!important; padding:0!important; background:#e9e9e9!important; }
 @media(prefers-reduced-motion:reduce) {
   .ss-sidebar-v2 { transition:none!important; }
 }
+
+/* 2026-12-25: remove o deslocamento horizontal do conteúdo */
+@media(min-width:1025px) {
+  .ss-main {
+    min-width:0!important;
+    width:100%!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  .ss-page-wrap {
+    width:100%!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:28px clamp(20px,2vw,32px) 56px!important;
+  }
+  .ss-topbar {
+    width:100%!important;
+    margin:0!important;
+    padding-inline:clamp(20px,2vw,32px)!important;
+  }
+}
