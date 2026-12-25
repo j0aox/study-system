@@ -2513,3 +2513,22 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
   .ss-app .ss-nav-panel {width:auto!important;min-width:0!important;flex:1 1 auto!important}
   .ss-dashboard-redesign .ss-dashboard-welcome-copy h1 {font-size:27px!important}
 }
+
+
+/* Correção de especificidade para o modo Painel */
+.ss-dashboard-page > .ss-dashboard-sidebar > .ss-rail .ss-brand {
+  background:var(--ss-accent)!important;color:#fff!important;border-color:transparent!important;
+  box-shadow:0 4px 12px #c2410c30!important;
+}
+.ss-dashboard-page > .ss-dashboard-sidebar > .ss-rail .ss-rail-button.is-active {
+  background:var(--ss-accent)!important;color:#fff!important;
+}
+.ss-dashboard-page > .ss-dashboard-sidebar .ss-nav-item.is-active {
+  background:var(--ss-accent-soft)!important;color:var(--ss-accent-strong)!important;
+  box-shadow:inset 2px 0 var(--ss-accent)!important;
+}
+.ss-dashboard-page > .ss-dashboard-sidebar .ss-nav-item.is-active svg,
+.ss-dashboard-page > .ss-dashboard-sidebar .ss-nav-item.is-active span {color:inherit!important}
+.ss-app.ss-dashboard-page[data-theme="dark"] > .ss-dashboard-sidebar .ss-nav-item.is-active {
+  background:var(--ss-accent-soft)!important;color:var(--ss-accent-strong)!important;
+}
