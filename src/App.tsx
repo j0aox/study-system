@@ -156,6 +156,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [importSubject, setImportSubject] = useState("");
   const [importTopic, setImportTopic] = useState("");
   const [importBusy, setImportBusy] = useState(false);
+  const [selectedImportRows, setSelectedImportRows] = useState<Set<number>>(new Set());
   const [workspaceQuestions, setWorkspaceQuestions] = useState<WorkspaceQuestion[]>([]);
   const [workspaceTopics, setWorkspaceTopics] = useState<WorkspaceTopic[]>([]);
   const [trashQuestions, setTrashQuestions] = useState<TrashQuestion[]>([]);
@@ -653,6 +654,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       if (error) throw new Error(error.message);
       const known = new Set((data ?? []).map(row => dedupeKey(row.statement)));
       const mapping = guessMapping(parsed.records);
+      setSelectedImportRows(new Set());
       setImportData({ name: file.name, ...parsed });
       setImportExisting(known);
       setImportMapping(mapping);
@@ -662,9 +664,36 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       setImportTopic("");
       setImportPreview({ count: parsed.records.length, error: "" });
     } catch (error) {
-      setImportData(null); setImportRows([]);
+      setImportData(null); setImportRows([]); setSelectedImportRows(new Set());
       setImportPreview({ count: 0, error: error instanceof Error ? error.message : "Falha ao interpretar o arquivo." });
     }
+  };
+  const cancelImport = () => {
+    if (importBusy) return;
+    setImportData(null);
+    setImportFileName("");
+    setImportPreview(null);
+    setImportRows([]);
+    setImportExisting(new Set());
+    setImportMapping({});
+    setImportSubject("");
+    setImportTopic("");
+    setSelectedImportRows(new Set());
+    notify("Importação cancelada. Nenhuma questão desta prévia foi salva.");
+  };
+  const deleteSelectedImportRows = () => {
+    if (importBusy || selectedImportRows.size === 0) return;
+    const count = selectedImportRows.size;
+    if (!window.confirm(`Excluir ${count} registro(s) selecionado(s) desta prévia? Eles serão removidos apenas da lista e não serão importados.`)) return;
+    setImportRows(current => current.filter((_, index) => !selectedImportRows.has(index)));
+    setImportPreview(current => current ? { ...current, count: Math.max(0, current.count - count) } : current);
+    setSelectedImportRows(new Set());
+    notify(`${count} registro(s) removido(s) da prévia.`);
+  };
+  const toggleAllImportRows = () => {
+    setSelectedImportRows(current => current.size === importRows.length
+      ? new Set()
+      : new Set(importRows.map((_, index) => index)));
   };
   const runImport = async () => {
     if (!supabase || !importData) return;
@@ -706,7 +735,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       await refreshImportHistory();
       setDashboardRefresh(value => value + 1);
       notify(`${items.length} questões importadas com sucesso.`);
-      setImportData(null); setImportRows([]); setImportExisting(new Set()); setImportPreview(null); setImportFileName("");
+      setImportData(null); setImportRows([]); setImportExisting(new Set()); setImportPreview(null); setImportFileName(""); setSelectedImportRows(new Set());
     } catch (error) {
       notify(error instanceof Error ? error.message : "Falha ao importar as questões.");
     } finally { setImportBusy(false); }
@@ -1170,8 +1199,16 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
           </div>
           <details className="ss-import-mapping"><summary>Mapeamento de campos</summary><div className="ss-import-mapping-grid">{(Object.keys(FIELD_LABELS) as Field[]).map(field => <label key={field}>{FIELD_LABELS[field]}<select value={importMapping[field] ?? ""} onChange={event => { const next = { ...importMapping, [field]: event.target.value || undefined }; setImportMapping(next); rebuildImportRows(importData.records, next, importExisting); }}><option value="">Não mapear</option>{fieldNames(importData.records).map(name => <option key={name} value={name}>{name}</option>)}</select></label>)}</div><p>Se alterar o mapeamento, confira novamente as duplicatas antes de importar.</p></details>
           <div className="ss-import-summary"><span>{importRows.filter(row => row.errors.length).length} com erro</span><span>{importRows.filter(row => row.duplicate).length} possíveis duplicatas</span><span>{importRows.filter(row => row.skip && !row.errors.length).length} ignoradas</span></div>
-          <div className="ss-import-rows">{importRows.map((row,index) => <article key={index} className="ss-import-row"><label><input type="checkbox" checked={!row.skip && !row.errors.length} disabled={!!row.errors.length} onChange={event => setImportRows(current => current.map((item,i) => i === index ? { ...item, skip: !event.target.checked } : item))} /><span><b>{index+1}. {row.statement || "Enunciado vazio"}</b><small>{row.topic ? "Assunto: " + row.topic + " · " : ""}{row.type === "mcq" ? row.options.map(option => (option.id === row.correct_option ? "✓ " : "") + option.text).join(" · ") : row.back}</small>{row.errors.map(error => <em key={error}>{error}</em>)}{row.duplicate && <i>Possível duplicata</i>}</span></label></article>)}</div>
-          <button className="ss-primary-button" disabled={importBusy || !importSubject || !importRows.some(row => !row.skip && !row.errors.length)} onClick={() => void runImport()}>{importBusy ? "Importando…" : `Importar ${importRows.filter(row => !row.skip && !row.errors.length).length} questões`}</button>
+           <div className="ss-import-selection-toolbar">
+             <label><input type="checkbox" checked={importRows.length > 0 && selectedImportRows.size === importRows.length} onChange={toggleAllImportRows} disabled={importBusy || !importRows.length} /> Selecionar todos</label>
+             <span>{selectedImportRows.size} selecionado(s)</span>
+             <button className="ss-outline-button" style={{ color: "var(--ss-bad)", borderColor: "var(--ss-bad)" }} disabled={importBusy || selectedImportRows.size === 0} onClick={deleteSelectedImportRows}><Trash2 size={14} /> Excluir selecionadas</button>
+           </div>
+           <div className="ss-import-rows">{importRows.map((row,index) => <article key={index} className="ss-import-row"><input aria-label={`Selecionar registro ${index + 1} para excluir`} type="checkbox" checked={selectedImportRows.has(index)} disabled={importBusy} onChange={event => setSelectedImportRows(current => { const next = new Set(current); if (event.target.checked) next.add(index); else next.delete(index); return next; })} /><label><input type="checkbox" checked={!row.skip && !row.errors.length} disabled={!!row.errors.length || importBusy} onChange={event => setImportRows(current => current.map((item,i) => i === index ? { ...item, skip: !event.target.checked } : item))} /><span><b>{index+1}. {row.statement || "Enunciado vazio"}</b><small>{row.topic ? "Assunto: " + row.topic + " · " : ""}{row.type === "mcq" ? row.options.map(option => (option.id === row.correct_option ? "✓ " : "") + option.text).join(" · ") : row.back}</small>{row.errors.map(error => <em key={error}>{error}</em>)}{row.duplicate && <i>Possível duplicata</i>}</span></label></article>)}</div>
+           <div className="ss-import-actions">
+             <button className="ss-outline-button" disabled={importBusy} onClick={cancelImport}>Cancelar importação</button>
+             <button className="ss-primary-button" disabled={importBusy || !importSubject || !importRows.some(row => !row.skip && !row.errors.length)} onClick={() => void runImport()}>{importBusy ? "Importando…" : `Importar ${importRows.filter(row => !row.skip && !row.errors.length).length} questões`}</button>
+           </div>
         </>}
       </section>
       <aside className="ss-surface ss-workspace-card ss-import-guide"><span className="ss-overline">ANTES DE IMPORTAR</span><h3>Como preparar seu arquivo</h3><ol><li><b>Uma questão por registro</b><small>Informe enunciado e resposta, ou alternativas e gabarito.</small></li><li><b>Use temas como etiquetas</b><small>Campos como assunto, tema ou tags podem ser mapeados para etiquetas.</small></li><li><b>Revise duplicatas e erros</b><small>Registros inválidos ficam bloqueados até serem corrigidos no arquivo.</small></li></ol><button className="ss-outline-button" onClick={() => navigate("Matérias")}>Ver matérias de destino <RiArrowRightLine /></button></aside>
