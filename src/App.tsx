@@ -40,7 +40,7 @@ const navGroups = [
   { title: "Desempenho", icon: ChartNoAxesColumn, items: [{ name: "Estatísticas", icon: ChartNoAxesColumn }, { name: "Caderno de erros", icon: Flag }, { name: "Metas", icon: Target }] },
 ] as const;
 
-function App() {
+function App({ onSignOut }: { onSignOut: () => Promise<void> }) {
   const [page, setPage] = useState<Page>("Painel");
   const [currentTime, setCurrentTime] = useState(() => new Date());
   const [activeGroup, setActiveGroup] = useState("Estudar");
@@ -163,7 +163,7 @@ function App() {
       <div className="ss-rail-spacer" />
       <Tooltip title="Configurações" placement="right"><button className="ss-rail-button" onClick={() => notify("Configurações: preferências de aparência e estudo serão reunidas aqui.")}><Settings2 size={16} strokeWidth={1.8} /></button></Tooltip>
       <Tooltip title={theme === "light" ? "Tema claro · alternar para escuro" : "Tema escuro · alternar para claro"} placement="right"><button className="ss-rail-button" aria-label={theme === "light" ? "Ativar tema escuro" : "Ativar tema claro"} onClick={() => setTheme(current => current === "light" ? "dark" : "light")}>{theme === "light" ? <Moon size={16} strokeWidth={1.8} /> : <Sun size={16} strokeWidth={1.8} />}</button></Tooltip>
-      <Tooltip title="Sair" placement="right"><button className="ss-rail-button ss-logout-button" aria-label="Sair" onClick={() => notify("Sessão local de demonstração.")}><RiLogoutBoxRLine size={16} strokeWidth={1.8} /></button></Tooltip>
+      <Tooltip title="Sair" placement="right"><button className="ss-rail-button ss-logout-button" aria-label="Sair" onClick={() => { void onSignOut(); }}><RiLogoutBoxRLine size={16} strokeWidth={1.8} /></button></Tooltip>
     </div>
     <div className="ss-nav-panel">
       <div className="ss-nav-heading"><div><h2>{activeGroup}</h2></div><div className="ss-nav-heading-actions"><button className="ss-collapse-button" onClick={() => setSidebarCollapsed(true)} aria-label="Recolher painel de navegação" title="Recolher painel"><PanelLeftClose size={16} strokeWidth={1.8} /></button><button className="ss-mobile-close" onClick={() => setMobileOpen(false)} aria-label="Fechar menu"><RiCloseLine size={18} /></button></div></div>
