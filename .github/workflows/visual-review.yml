@@ -1,0 +1,47 @@
+name: Browser visual review
+on:
+  push:
+    branches: ["redesign/mono-system"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build application
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: example-anon-key
+      - name: Install Chromium
+        run: npx --yes playwright@1.58.2 install --with-deps chromium
+      - name: Start application
+        run: |
+          NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co NEXT_PUBLIC_SUPABASE_ANON_KEY=example-anon-key npm run start -- --hostname 127.0.0.1 > /tmp/study-system.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:3000/login > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/study-system.log
+          exit 1
+      - name: Capture public screens at desktop, tablet and mobile sizes
+        run: |
+          mkdir -p visual-review
+          npx --yes playwright@1.58.2 screenshot --browser chromium --viewport-size="1440,1000" --full-page http://127.0.0.1:3000/login visual-review/login-desktop.png
+          npx --yes playwright@1.58.2 screenshot --browser chromium --viewport-size="1024,900" --full-page http://127.0.0.1:3000/login visual-review/login-tablet.png
+          npx --yes playwright@1.58.2 screenshot --browser chromium --viewport-size="390,844" --full-page http://127.0.0.1:3000/login visual-review/login-mobile.png
+          npx --yes playwright@1.58.2 screenshot --browser chromium --viewport-size="1440,1000" --full-page http://127.0.0.1:3000/reset visual-review/reset-desktop.png
+          npx --yes playwright@1.58.2 screenshot --browser chromium --viewport-size="1024,900" --full-page http://127.0.0.1:3000/reset visual-review/reset-tablet.png
+          npx --yes playwright@1.58.2 screenshot --browser chromium --viewport-size="390,844" --full-page http://127.0.0.1:3000/reset visual-review/reset-mobile.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: study-system-visual-review
+          path: visual-review/
+          retention-days: 14
