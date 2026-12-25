@@ -142,7 +142,8 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
       const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
       const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1).toISOString();
-      const yearAgo = new Date(now.getTime() - 364 * 24 * 60 * 60 * 1000).toISOString();
+      const heatmapStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() - 52 * 7);
+      const yearAgo = heatmapStart.toISOString();
       const [subjectsResult, questionsResult, topicsResult, dueResult, answersResult, sessionsResult, reviewsResult] = await Promise.all([
         client.from("subjects").select("id,name,color").order("position"),
         client.from("questions").select("id,subject_id,created_at").is("deleted_at", null),
@@ -175,8 +176,8 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
         const key = dateKey(new Date(row.answered_at));
         activityCounts.set(key, (activityCounts.get(key) ?? 0) + 1);
       });
-      const activeDays = Array.from({ length: 364 }, (_, index) => {
-        const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (363 - index));
+      const activeDays = Array.from({ length: 371 }, (_, index) => {
+        const date = new Date(heatmapStart.getFullYear(), heatmapStart.getMonth(), heatmapStart.getDate() + index);
         const key = dateKey(date);
         return { date: key, count: activityCounts.get(key) ?? 0 };
       });
