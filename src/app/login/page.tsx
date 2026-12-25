@@ -37,7 +37,7 @@ export default function Login() {
       </section>
       <section className="rounded-[2rem] bg-card border border-line flex items-center justify-center p-6 md:p-10">
         <div className="w-full max-w-md">
-          <div className="mb-9"><p className="eyebrow uppercase tracking-[.2em]">ACESSO AO SISTEMA</p><h2 className="mt-3 text-3xl font-semibold tracking-tight">"Bem-vindo de volta."</h2><p className="mt-2 text-sm text-muted">"Entre para continuar de onde seus estudos pararam."</p></div>
+          <div className="mb-9"><p className="eyebrow uppercase tracking-[.2em]">ACESSO AO SISTEMA</p><h2 className="mt-3 text-3xl font-semibold tracking-tight">Bem-vindo de volta.</h2><p className="mt-2 text-sm text-muted">Entre para continuar de onde seus estudos pararam.</p></div>
           <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); submit(); }}>
             <Input label="E-mail" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
             <Input label="Senha" type="password" required  autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
