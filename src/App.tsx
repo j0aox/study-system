@@ -160,14 +160,14 @@ function App() {
     {pageHeader("SEXTA-FEIRA, 25 DE DEZEMBRO", "Seu estudo, com intenção.", "Um passo consistente hoje vale mais do que uma maratona ocasional.", <div className="ss-heading-actions"><span className="ss-live-pill badge badge-outline"><i />DADOS DE EXEMPLO</span><button className="ss-outline-button" onClick={() => setSearchOpen(true)}><RiSearchLine size={16} />Buscar <kbd>Ctrl K</kbd></button></div>)}
     <section className="ss-focus-banner">
       <div className="ss-focus-copy">
-        <span className="ss-focus-kicker"><RiTimeLine size={14} /> FILA DE REVISÃO · HOJE</span>
-        <h2>18 revisões aguardam sua atenção.</h2>
-        <p>Retome os conteúdos programados para hoje. A prioridade é consolidar o que você já estudou antes de avançar para novos assuntos.</p>
+        <span className="ss-focus-kicker"><RiTimeLine size={14} /> PLANO DE ESTUDOS · REVISÕES</span>
+        <h2>Revisões programadas para hoje</h2>
+        <p>Continue o ciclo de aprendizagem com os conteúdos previstos para esta data. Priorize a recuperação ativa e acompanhe seu progresso ao longo das sessões.</p>
         <div className="ss-focus-progress">
           <div><span>Meta diária de revisões</span><b>12 de 30 concluídas</b></div>
           <div className="ss-progress-track"><i style={{ width: "40%" }} /></div>
         </div>
-        <button onClick={() => navigate("Meu dia")} className="ss-banner-link">Iniciar revisões <RiArrowRightLine size={16} /></button>
+        <button onClick={() => navigate("Meu dia")} className="ss-banner-link">Acessar plano de revisão <RiArrowRightLine size={16} /></button>
       </div>
       <div className="ss-focus-summary" aria-label="Resumo da fila de revisão">
         <div className="ss-focus-total"><strong>18</strong><span>pendentes</span></div>
