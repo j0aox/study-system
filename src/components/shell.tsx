@@ -142,9 +142,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </aside>
       <div className="flex-1 min-w-0">
         <div className="min-h-full">
-          <header className="flex items-center justify-between gap-2 border-b border-line bg-bg/85 px-4 md:px-6 py-2.5 sticky top-0 z-30 backdrop-blur">
-            <div className="min-w-0"><h1 className="text-base font-bold truncate">{path === "/" ? "Painel" : current?.[1] ?? "Perguntas e Respostas"}</h1>
-              <p className="text-xs text-muted truncate max-sm:hidden">{SUB[current?.[0] ?? ""]}</p></div>
+          <header className="flex items-center justify-between gap-3 border-b border-line bg-card/90 px-4 md:px-7 py-3 sticky top-0 z-30 backdrop-blur">
+            <div className="min-w-0"><p className="hidden sm:block text-[10px] uppercase tracking-[.2em] text-muted mb-1">{group ?? "SISTEMA"} <span className="mx-1 opacity-40">/</span> {APP_NAME}</p><div className="flex items-baseline gap-3 min-w-0"><h1 className="text-lg font-semibold tracking-tight truncate">{path === "/" ? "Painel" : current?.[1] ?? "Perguntas e Respostas"}</h1>
+              <p className="text-xs text-muted truncate max-lg:hidden">{SUB[current?.[0] ?? ""]}</p></div></div>
             <div className="flex items-center gap-2">
               <form role="search" className="hidden md:flex items-center gap-2 rounded-full border border-(--card-line) bg-card px-3" onSubmit={(e) => { e.preventDefault(); router.push(`/library?q=${encodeURIComponent(String(new FormData(e.currentTarget).get("q")).trim())}`); }}>
                 <Search size={14} aria-hidden className="text-muted" /><input name="q" aria-label="Buscar questões" placeholder="Buscar questões..." className="w-40 min-h-9 bg-transparent text-xs" /></form>
