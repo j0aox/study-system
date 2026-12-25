@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { Subtopics } from "@/components/subtopics";
 import { Activity } from "@/components/activity";
 import { LoadState, fetchAll, must, useApp, useLoad } from "@/components/app";
-import { Card, Empty, PageHeader, Segmented, Stats as StatStrip, Title } from "@/components/ui";
+import { Card, Empty, Segmented, Stats as StatStrip, Title } from "@/components/ui";
 import { supabase } from "@/lib/supabase/client";
 import { retrievability } from "@/lib/fsrs";
 import { addDays, dayKey, duration, pct, streak, type AnswerDay, type ReviewDay, type TopicStat } from "@/lib/stats";
@@ -74,7 +74,11 @@ export default function Stats() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-5">
-      <PageHeader eyebrow="ACOMPANHAMENTO" title="Estatísticas" description="Transforme seu histórico em decisões melhores de estudo." />
+      <section className="relative overflow-hidden rounded-[1.75rem] bg-fg text-bg p-6 md:p-8 grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
+        <div className="absolute -right-20 -top-24 size-64 rounded-full border border-bg/10" />
+        <div className="relative"><p className="text-xs uppercase tracking-[.2em] opacity-60">ACOMPANHAMENTO · SEU HISTÓRICO</p><h2 className="mt-3 text-3xl md:text-4xl font-semibold tracking-tight">Entenda como você aprende.</h2><p className="mt-2 max-w-xl text-sm opacity-65">Mais do que contar respostas, acompanhe retenção, consistência e os assuntos que merecem atenção.</p></div>
+        <div className="relative flex items-end gap-5"><div><b className="block text-5xl md:text-6xl font-semibold tracking-tight tabular-nums">{rate}%</b><span className="text-xs opacity-65">taxa de acerto</span></div><div className="border-l border-bg/20 pl-5 pb-1"><b className="block text-xl font-semibold tabular-nums">{total}</b><span className="text-xs opacity-65">respostas registradas</span></div></div>
+      </section>
 
       {tabs}
 
