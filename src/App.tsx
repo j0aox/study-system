@@ -16,6 +16,14 @@ import { Activity, BookOpen, BookMarked, CalendarDays, ChartNoAxesColumn, Circle
 
 type Page = "Painel" | "Meu dia" | "Simulados" | "Calendário" | "Matérias" | "Questões" | "Biblioteca" | "Importar" | "Estatísticas" | "Caderno de erros" | "Metas";
 type Theme = "light" | "dark";
+type Accent = "laranja" | "lavanda" | "petroleo" | "orquidea" | "ardosia";
+const accentOptions: { id: Accent; label: string; color: string }[] = [
+  { id: "laranja", label: "Laranja", color: "#c2410c" },
+  { id: "lavanda", label: "Lavanda", color: "#6d4bd8" },
+  { id: "petroleo", label: "Petróleo", color: "#0f6b73" },
+  { id: "orquidea", label: "Orquídea", color: "#a3248f" },
+  { id: "ardosia", label: "Ardósia", color: "#475569" },
+];
 type Question = { subject: string; topic: string; kind: "Múltipla escolha" | "Flashcard"; prompt: string; options?: string[]; answer: number; explanation: string; front?: string; back?: string };
 type DashboardSubject = { id: string; name: string; color: string; count: number; due: number; topics: number; answered: number; correct: number; accuracy: number | null };
 type DashboardSnapshot = { pendingReviews: number; accuracy: number | null; studyMinutes: number; todayAnswered: number; activeDays: { date: string; count: number }[]; currentStreak: number; longestStreak: number; totalActiveDays: number; subjects: DashboardSubject[]; chart: { month: string; revisoes: number; novas: number; respostas: number }[] };
@@ -45,6 +53,10 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   });
   const [currentTime, setCurrentTime] = useState(() => new Date());
   const [theme, setTheme] = useState<Theme>(() => window.localStorage.getItem("study-system:theme") === "dark" ? "dark" : "light");
+  const [accent, setAccent] = useState<Accent>(() => {
+    const saved = window.localStorage.getItem("study-system:accent");
+    return accentOptions.some(option => option.id === saved) ? saved as Accent : "laranja";
+  });
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -109,6 +121,10 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   useEffect(() => {
     window.localStorage.setItem("study-system:theme", theme);
   }, [theme]);
+
+  useEffect(() => {
+    window.localStorage.setItem("study-system:accent", accent);
+  }, [accent]);
 
   useEffect(() => {
     window.localStorage.setItem("study-system:daily-goal", String(dailyGoal));
@@ -434,6 +450,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     {page === "Painel" && <section className="ss-sidebar-goal-v2"><div><span>META DE HOJE</span><b>{dashboardData?.todayAnswered ?? 0}<small> / {dailyGoal}</small></b></div><div className="ss-sidebar-goal-track"><i style={{width:Math.min(100,Math.round((dashboardData?.todayAnswered ?? 0)/Math.max(1,dailyGoal)*100))+"%"}} /></div><p>{(dashboardData?.todayAnswered ?? 0) >= dailyGoal ? "Meta concluída. Excelente trabalho!" : "Um pouco de cada vez. Continue avançando."}</p><button type="button" onClick={() => navigate("Meu dia")}>Abrir sessão <RiArrowRightLine size={14} /></button></section>}
     <div className="ss-sidebar-footer">
       <button type="button" className="ss-sidebar-utility" onClick={() => setTheme(current => current === "light" ? "dark" : "light")}><span>{theme === "light" ? <Moon size={17} /> : <Sun size={17} />}{theme === "light" ? "Tema escuro" : "Tema claro"}</span><small>{theme === "light" ? "Claro" : "Escuro"}</small></button>
+      <div className="ss-accent-picker" role="group" aria-label="Cor de destaque"><span className="ss-accent-picker-label">COR DE DESTAQUE</span><div className="ss-accent-options">{accentOptions.map(option => <button key={option.id} type="button" className={"ss-accent-swatch" + (accent === option.id ? " is-active" : "")} style={{ "--swatch-color": option.color } as React.CSSProperties} onClick={() => setAccent(option.id)} aria-label={`Usar cor ${option.label}`} aria-pressed={accent === option.id} title={option.label}><span /></button>)}</div><span className="ss-accent-current">{accentOptions.find(option => option.id === accent)?.label}</span></div>
       <div className="ss-sidebar-account"><span className="ss-sidebar-account-avatar">{displayName.trim().split(/\s+/).slice(0,2).map(part => part[0]).join("").toUpperCase()}</span><span className="ss-sidebar-account-copy"><b>{displayName}</b><small>Conta pessoal</small></span><button type="button" onClick={() => { void onSignOut(); }} aria-label="Sair da conta" title="Sair"><RiLogoutBoxRLine size={17} /></button></div>
     </div>
   </aside>;
@@ -544,7 +561,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
 
   const placeholderPage = <section className="ss-surface ss-placeholder"><div className="ss-placeholder-icon"><RiStackLine size={28} /></div><span className="ss-overline">ÁREA DE CONTEÚDO</span><h2>{pageTitle}</h2><p>Esta área faz parte da arquitetura do Study System e será implementada na próxima etapa. A navegação e a identidade visual já estão integradas.</p><button className="ss-outline-button" onClick={() => navigate("Painel")}><RiHome5Line />Voltar ao painel</button></section>;
 
-  return <div className={"ss-app " + (page === "Painel" ? "ss-dashboard-page" : "")} data-theme={theme}>
+  return <div className={"ss-app " + (page === "Painel" ? "ss-dashboard-page" : "")} data-theme={theme} data-accent={accent}>
     {sidebar}
     {mobileOpen && <button type="button" className="ss-scrim is-visible" aria-label="Fechar menu" onClick={() => setMobileOpen(false)} />}
     <main className="ss-main">
