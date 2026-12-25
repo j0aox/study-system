@@ -178,8 +178,10 @@ function App() {
     <button className="ss-scrim" aria-label="Fechar menu" onClick={() => setMobileOpen(false)} />
   </aside>;
 
+  const greetingHour = currentTime.getHours();
+  const greeting = greetingHour < 5 || greetingHour >= 18 ? "Boa noite" : greetingHour < 12 ? "Bom dia" : "Boa tarde";
   const dashboard = <>
-    {pageHeader("PAINEL · " + (currentTime.getHours() < 12 ? "BOM DIA" : currentTime.getHours() < 18 ? "BOA TARDE" : "BOA NOITE"), (currentTime.getHours() < 12 ? "Bom dia" : currentTime.getHours() < 18 ? "Boa tarde" : "Boa noite") + ", estudante.", "Este é o seu espaço de estudo. Acompanhe suas revisões, organize a rotina e veja seu progresso.", <div className="ss-heading-actions"><button className="ss-outline-button" onClick={() => setSearchOpen(true)}><RiSearchLine size={16} />Buscar <kbd>Ctrl K</kbd></button><button className="ss-outline-button" onClick={() => navigate("Meu dia")}><RiTargetLine size={16} />Meta: 12/30</button><button className="ss-outline-button" onClick={() => notify("Você está em dia com as notificações.")}><RiNotification3Line size={16} />1</button><ActionButton onPress={() => navigate("Questões")}><RiAddLine size={16} />Nova pergunta</ActionButton></div>)}
+    {pageHeader("PAINEL · " + greeting.toLocaleUpperCase("pt-BR"), greeting + ", estudante.", "Este é o seu espaço de estudo. Acompanhe suas revisões, organize a rotina e veja seu progresso.", <div className="ss-heading-actions"><button className="ss-outline-button" onClick={() => setSearchOpen(true)}><RiSearchLine size={16} />Buscar <kbd>Ctrl K</kbd></button><button className="ss-outline-button" onClick={() => navigate("Meu dia")}><RiTargetLine size={16} />Meta: 12/30</button><button className="ss-outline-button" onClick={() => notify("Você está em dia com as notificações.")}><RiNotification3Line size={16} />1</button><ActionButton onPress={() => navigate("Questões")}><RiAddLine size={16} />Nova pergunta</ActionButton></div>)}
     <section className="ss-metrics-grid ss-dashboard-kpis">
       <article className="ss-metric-card metric-hot"><span>Revisões pendentes</span><b>18</b><small>Itens previstos para hoje</small></article>
       <article className="ss-metric-card"><span>Taxa de acerto</span><b>76%</b><small>Desempenho recente</small></article>
