@@ -1519,3 +1519,14 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 .ss-topic-list>div>button:last-child:hover{background:var(--ss-soft);color:var(--ss-danger)}
 .ss-exam-saved-note{color:var(--ss-muted);font-size:12px}
 .ss-event-dialog input[type=color]{height:42px;width:100%;padding:4px;border:1px solid var(--ss-border);border-radius:10px;background:var(--ss-card)}
+
+
+.ss-page-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ss-exam-history{margin-top:18px;padding:22px}
+.ss-exam-history-list{display:grid;gap:0}
+.ss-exam-history-list article{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 2px;border-top:1px solid var(--ss-border)}
+.ss-exam-history-list article>div{display:grid;gap:5px;min-width:0}
+.ss-exam-history-list article b{font-size:13px;color:var(--ss-text)}
+.ss-exam-history-list article small{font-size:11px;color:var(--ss-muted)}
+.ss-exam-history-list article>strong{display:grid;text-align:right;font-size:16px;color:var(--ss-accent);font-variant-numeric:tabular-nums}
+.ss-exam-history-list article>strong small{font-size:10px;font-weight:500;color:var(--ss-muted)}
