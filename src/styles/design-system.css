@@ -487,7 +487,6 @@ body:has(.ss-app[data-theme="dark"]) { background:#0d0d0d!important; }
   background:var(--ss-card)!important;
   box-shadow:var(--ss-shadow)!important;
 }
-.ss-dashboard-customizer { padding:18px!important; }
 .ss-dashboard-blocks { display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;align-items:start!important; }
 .ss-dashboard-block { min-width:0!important;grid-column:span 1!important; }
 .ss-dashboard-redesign .ss-surface { min-width:0!important;padding:18px!important; }
@@ -1213,9 +1212,10 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   padding-top:48px!important;
   transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease;
 }
-.ss-metric-drag-handle {
+ .ss-metric-drag-handle {
+  display:none;
   position:absolute; z-index:6; top:9px; right:11px;
-  display:inline-flex; align-items:center; justify-content:center;
+  align-items:center; justify-content:center;
   width:32px; height:28px;
   border:1px solid var(--ss-border); border-radius:999px;
   background:var(--ss-soft); color:var(--ss-muted);
@@ -1229,3 +1229,5 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   transform:translateY(-2px);
 }
 .ss-dashboard-metrics.is-arranging .ss-metric-group.is-dragging { opacity:.48; }
+
+.ss-dashboard-metrics.is-arranging .ss-metric-drag-handle { display:inline-flex; }
