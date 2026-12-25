@@ -21,6 +21,11 @@ jobs:
         run: npm run typecheck
       - name: Unit tests
         run: npm test
+      - name: Database integration tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-16
+          npm run test:db
       - name: Production build
         run: npm run build
         env:
