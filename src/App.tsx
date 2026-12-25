@@ -37,20 +37,6 @@ type WorkspaceError = { question_id: string; answered_at: string; questions: { s
 
 type DashboardSubject = { id: string; name: string; color: string; count: number; due: number; topics: number; answered: number; correct: number; accuracy: number | null };
 type DashboardSnapshot = { pendingReviews: number; accuracy: number | null; studyMinutes: number; todayAnswered: number; activeDays: { date: string; count: number }[]; currentStreak: number; longestStreak: number; totalActiveDays: number; subjects: DashboardSubject[]; chart: { month: string; revisoes: number; novas: number; respostas: number }[] };
-const subjects = [
-  { name: "Bioquímica", color: "#6B8290", count: 82, due: 9, topics: ["Metabolismo energético", "Enzimas", "Vitaminas"] },
-  { name: "Nutrição Clínica", color: "#9A8063", count: 64, due: 6, topics: ["Avaliação nutricional", "Terapia nutricional", "DRIs"] },
-  { name: "Avaliação Nutricional", color: "#78877A", count: 48, due: 3, topics: ["Antropometria", "Composição corporal", "ASG-PPP"] },
-];
-const emptyQuestionDraft = (): QuestionDraft => ({ type: "mcq", statement: "", back: "", options: ["", "", "", ""], correctIndex: 0, explanation: "", subject_id: "", topic_id: "", tags: "", difficulty: 2, source: "manual" });
-const questions: Question[] = [
-  { subject: "Bioquímica", topic: "Metabolismo energético", kind: "Múltipla escolha", prompt: "Qual é o saldo líquido de ATP produzido na glicólise por molécula de glicose?", options: ["1 ATP", "2 ATP", "4 ATP", "36 ATP"], answer: 1, explanation: "A glicólise consome 2 ATP nas etapas iniciais e produz 4 ATP por fosforilação em nível de substrato. O saldo líquido é de 2 ATP." },
-  { subject: "Nutrição Clínica", topic: "DRIs", kind: "Flashcard", prompt: "O que representa a EAR (Estimated Average Requirement)?", answer: 0, explanation: "É o valor de ingestão estimado para atender à necessidade de 50% dos indivíduos saudáveis de determinado estágio de vida e sexo.", front: "Defina EAR nas Dietary Reference Intakes.", back: "Necessidade média estimada para atender 50% dos indivíduos saudáveis de um grupo." },
-  { subject: "Avaliação Nutricional", topic: "ASG-PPP", kind: "Múltipla escolha", prompt: "Na ASG-PPP, qual dimensão é investigada diretamente pelo relato do paciente?", options: ["Somente albumina sérica", "Mudança de peso, ingestão e sintomas", "Apenas IMC atual", "Somente diagnóstico médico"], answer: 1, explanation: "A avaliação subjetiva global produzida pelo próprio paciente inclui mudanças de peso, ingestão alimentar, sintomas de impacto nutricional e capacidade funcional, entre outros aspectos." },
-  { subject: "Bioquímica", topic: "Enzimas", kind: "Flashcard", prompt: "Qual é o efeito de um inibidor competitivo sobre Km aparente e Vmax?", answer: 0, explanation: "O Km aparente aumenta porque é necessária maior concentração de substrato para atingir metade da Vmax. A Vmax não se altera.", front: "Inibição competitiva: o que acontece com Km e Vmax?", back: "Km aparente aumenta; Vmax permanece inalterada." },
-  { subject: "Nutrição Clínica", topic: "DRIs", kind: "Múltipla escolha", prompt: "Qual valor de referência é utilizado para planejar a ingestão de nutrientes de quase todos os indivíduos saudáveis?", options: ["EAR", "RDA", "UL", "AMDR"], answer: 1, explanation: "A RDA é estabelecida para atender às necessidades de quase todos (97–98%) os indivíduos saudáveis de um grupo." },
-  { subject: "Avaliação Nutricional", topic: "Antropometria", kind: "Múltipla escolha", prompt: "Qual indicador relaciona o peso à estatura ao quadrado?", options: ["Circunferência da cintura", "Índice de massa corporal", "Relação cintura-estatura", "Dobra cutânea tricipital"], answer: 1, explanation: "O IMC é calculado dividindo o peso em quilogramas pela estatura em metros ao quadrado." },
-];
 const navGroups = [
   { title: "Estudar", icon: Activity, items: [{ name: "Painel", icon: LayoutDashboard }, { name: "Meu dia", icon: Sun }, { name: "Simulados", icon: FileQuestion }, { name: "Calendário", icon: CalendarDays }] },
   { title: "Conteúdo", icon: BookOpen, items: [{ name: "Matérias", icon: FolderOpen }, { name: "Questões", icon: CircleHelp }, { name: "Biblioteca", icon: BookMarked }, { name: "Importar", icon: Upload }] },
@@ -631,7 +617,8 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); setSearchOpen(true); }
       if (event.key === "Escape") { setSearchOpen(false); setEventOpen(false); setMobileOpen(false); if (session) void closeStudySession(); }
       if (session) {
-        const current = sessionQuestions[sessionIndex] ?? questions[0];
+        const current = sessionQuestions[sessionIndex];
+        if (!current) return;
         const target = event.target as HTMLElement;
         const isEditing = target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
         if (!isEditing) {
@@ -667,7 +654,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   }, [examMode]);
   useEffect(() => { if (secondsLeft === 0 && examMode === "running") finishExam(); }, [secondsLeft, examMode]);
 
-  const activeQuestion = sessionQuestions[sessionIndex] ?? questions[0];
+  const activeQuestion = sessionQuestions[sessionIndex] ?? { subject: "", topic: "", kind: "Flashcard" as const, prompt: "", options: [], answer: 0, explanation: "", front: "", back: "" };
   const examQuestions = useMemo<ExamQuestion[]>(() => workspaceQuestions
     .filter(question => question.type === "mcq" && !!question.correct_option && (question.options?.length ?? 0) >= 2 && (examSubject === "Todas as matérias" || question.subjects?.name === examSubject))
     .slice(0, Number(examCount))
@@ -692,7 +679,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     const ids = pool.map(question => question.id);
     const { data: states, error: statesError } = await supabase.from("card_states").select("question_id,due,stability,difficulty,elapsed_days,scheduled_days,learning_steps,reps,lapses,state,last_review").in("question_id", ids);
     if (statesError) return notify("Não foi possível consultar o agendamento FSRS: " + statesError.message);
-    const cardMap = new Map((states ?? []).map(row => [row.question_id, row as CardRow]));
+    const cardMap = new Map<string, CardRow>((states ?? []).map(row => [row.question_id, row as CardRow] as [string, CardRow]));
     if (sessionOrder === "Aleatória") {
       for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
     } else if (sessionOrder === "Urgência FSRS") {
