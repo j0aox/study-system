@@ -2743,8 +2743,6 @@ body {background:var(--ss-bg);padding:0}
   border:1px solid var(--ss-border); border-radius:12px;
   background:var(--ss-soft); color:var(--ss-muted); font-size:11px;
 }
-.ss-import-selection-toolbar label { display:inline-flex; align-items:center; gap:7px; color:var(--ss-text); font-weight:600; cursor:pointer; }
-.ss-import-selection-toolbar label input, .ss-import-row-controls input[type="checkbox"] { accent-color:var(--ss-accent); }
 .ss-import-selection-toolbar > span { margin-right:auto; }
 .ss-import-selection-toolbar button, .ss-import-actions button { display:inline-flex; align-items:center; justify-content:center; gap:7px; }
 .ss-import-row { display:flex; align-items:flex-start; gap:12px; }
