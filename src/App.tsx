@@ -341,7 +341,6 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       {page === "Painel" && <section className="ss-sidebar-goal"><div><span>META DE HOJE</span><b>{dashboardData?.todayAnswered ?? 0} <small>/ {dailyGoal}</small></b></div><div className="ss-sidebar-goal-track"><i style={{ width: Math.min(100, Math.round((dashboardData?.todayAnswered ?? 0) / Math.max(1, dailyGoal) * 100)) + "%" }} /></div><p>{(dashboardData?.todayAnswered ?? 0) >= dailyGoal ? "Meta concluída. Excelente trabalho!" : "Continue avançando no seu ritmo."}</p><button type="button" onClick={() => navigate("Meu dia")}>Ver minha sessão <RiArrowRightLine size={13} /></button></section>}
       {page === "Painel" && <div className="ss-account-card"><span className="ss-account-avatar">{displayName.trim().split(/\s+/).slice(0,2).map(part => part[0]).join("").toUpperCase()}</span><span className="ss-account-copy"><b>{displayName}</b><small>Conta pessoal</small></span><Tooltip title="Sair"><button type="button" onClick={() => { void onSignOut(); }} aria-label="Sair da conta"><RiLogoutBoxRLine size={17} /></button></Tooltip></div>}
     </div>
-    <button className="ss-scrim" aria-label="Fechar menu" onClick={() => setMobileOpen(false)} />
   </aside>;
 
   const greetingHour = currentTime.getHours();
@@ -428,6 +427,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
 
   return <div className={"ss-app " + (page === "Painel" ? "ss-dashboard-page" : "")} data-theme={theme}>
     {sidebar}
+    {mobileOpen && <button type="button" className="ss-scrim is-visible" aria-label="Fechar menu" onClick={() => setMobileOpen(false)} />}
     <main className="ss-main">
       <header className="ss-topbar"><button className="ss-mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Abrir navegação"><RiMenuLine /></button><div className="ss-breadcrumb"><span>STUDY SYSTEM</span><RiArrowRightSLine /><b>{pageTitle}</b></div><div className="ss-topbar-actions"><button className="ss-search-trigger" onClick={() => setSearchOpen(true)}><RiSearchLine size={16} /><span>Buscar em tudo</span><kbd>Ctrl K</kbd></button><IconButton label="Notificações" onPress={() => notify("Você está em dia com as notificações.")}><RiNotification3Line size={18} /></IconButton><span className="ss-top-avatar" title={displayName} aria-label={displayName}>{displayName.trim().split(/\s+/).slice(0,2).map(part => part[0]).join("").toUpperCase()}</span></div></header>
       <div className="ss-page-wrap">
