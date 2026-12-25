@@ -35,8 +35,8 @@ export default function Goals() {
   }
 
   return (
-    <>
-      <Title>Metas</Title>
+    <div className="mx-auto max-w-[1440px] space-y-5">
+      <section><p className="eyebrow mb-2">RITMO E CONSISTÊNCIA</p><h2 className="text-3xl font-semibold tracking-tight">Metas</h2><p className="text-sm text-muted mt-2">Defina um ritmo sustentável e acompanhe seu progresso.</p></section>
       <div className="grid md:grid-cols-3 gap-4 mb-4">{data.goals.map((g) => {
         const value = goalProgress(g, data.answers, data.today);
         const p = Math.min(100, Math.round((100 * value) / g.target));
@@ -71,6 +71,6 @@ export default function Goals() {
         return <Card key={a.key} className={got ? "" : "!border-line !bg-transparent"}><p className="font-medium">{a.title}</p><p className="text-sm text-muted">{a.desc}</p>
           <p className="text-xs">{got ? `Desbloqueada em ${new Date(got.unlocked_at).toLocaleDateString("pt-BR")}` : "Ainda não"}</p></Card>;
       })}</div>
-    </>
+    </div>
   );
 }
