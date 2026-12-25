@@ -1424,7 +1424,6 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
 }
 
 
-/* Avatar do perfil: acompanha as superfícies do sidebar em cada tema */
 .ss-account .ss-avatar{
   background:#fafaf9;
   color:#191817;
@@ -1432,4 +1431,16 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
 .ss-app[data-theme="dark"] .ss-account .ss-avatar{
   background:#151415;
   color:#f4f3f2;
+}
+
+
+/* Avatar do perfil: contraste explícito por tema */
+.ss-app[data-theme="light"] .ss-sidebar .ss-account .ss-avatar,
+.ss-app:not([data-theme="dark"]) .ss-sidebar .ss-account .ss-avatar{
+  background:#fafaf9!important;
+  color:#191817!important;
+}
+.ss-app[data-theme="dark"] .ss-sidebar .ss-account .ss-avatar{
+  background:#151415!important;
+  color:#f4f3f2!important;
 }
