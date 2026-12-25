@@ -157,6 +157,7 @@ function App() {
       <div className="ss-rail-spacer" />
       <Tooltip title="Configurações" placement="right"><button className="ss-rail-button" onClick={() => notify("Configurações: preferências de aparência e estudo serão reunidas aqui.")}><Settings2 size={16} strokeWidth={1.8} /></button></Tooltip>
       <Tooltip title={theme === "light" ? "Tema claro · alternar para escuro" : "Tema escuro · alternar para claro"} placement="right"><button className="ss-rail-button" aria-label={theme === "light" ? "Ativar tema escuro" : "Ativar tema claro"} onClick={() => setTheme(current => current === "light" ? "dark" : "light")}>{theme === "light" ? <Moon size={16} strokeWidth={1.8} /> : <Sun size={16} strokeWidth={1.8} />}</button></Tooltip>
+      <Tooltip title="Sair" placement="right"><button className="ss-rail-button ss-logout-button" aria-label="Sair" onClick={() => notify("Sessão local de demonstração.")}><RiLogoutBoxRLine size={16} strokeWidth={1.8} /></button></Tooltip>
     </div>
     <div className="ss-nav-panel">
       <div className="ss-nav-heading"><div><h2>{activeGroup}</h2></div><div className="ss-nav-heading-actions"><button className="ss-collapse-button" onClick={() => setSidebarCollapsed(true)} aria-label="Recolher painel de navegação" title="Recolher painel"><PanelLeftClose size={16} strokeWidth={1.8} /></button><button className="ss-mobile-close" onClick={() => setMobileOpen(false)} aria-label="Fechar menu"><RiCloseLine size={18} /></button></div></div>
@@ -166,7 +167,7 @@ function App() {
       <div className="ss-subject-block"><div className="ss-subject-heading"><span>SUAS MATÉRIAS</span><button onClick={() => notify("Cadastro de matéria será conectado ao módulo de conteúdo.")} aria-label="Adicionar matéria"><RiAddLine size={16} /></button></div>
         {subjects.map(subject => <button className="ss-subject-item" key={subject.name} onClick={() => { navigate("Matérias"); notify(subject.name + " selecionada."); }}><i style={{ background: subject.color }} /><span>{subject.name}</span><small>{subject.due}</small></button>)}
       </div>
-      <div className="ss-account"><span className="ss-avatar">SS</span><span className="ss-account-copy"><b>Área pessoal</b><small>Study System</small></span><button onClick={() => notify("Sessão local de demonstração.")} aria-label="Sair"><RiLogoutBoxRLine size={16} /></button></div>
+      <div className="ss-account"><span className="ss-avatar">SS</span><span className="ss-account-copy"><b>Área pessoal</b><small>Study System</small></span></div>
     </div>
     <button className="ss-scrim" aria-label="Fechar menu" onClick={() => setMobileOpen(false)} />
   </aside>;
