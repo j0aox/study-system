@@ -12,7 +12,7 @@ import {
 } from "@remixicon/react";
 import { ActionButton } from "./components/ui/action-button";
 import { supabase } from "./lib/supabase";
-import { Activity, BookOpen, BookMarked, CalendarDays, ChartNoAxesColumn, CircleHelp, FileQuestion, FolderOpen, LayoutDashboard, PanelLeftClose, Settings2, Sun, Moon, Upload, Flag, Target } from "lucide-react";
+import { Activity, BookOpen, BookMarked, CalendarDays, ChartNoAxesColumn, CircleHelp, FileQuestion, FolderOpen, LayoutDashboard, Settings2, Sun, Moon, Upload, Flag, Target } from "lucide-react";
 
 type Page = "Painel" | "Meu dia" | "Simulados" | "Calendário" | "Matérias" | "Questões" | "Biblioteca" | "Importar" | "Estatísticas" | "Caderno de erros" | "Metas";
 type Theme = "light" | "dark";
@@ -44,10 +44,8 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     return saved && navGroups.some(group => group.items.some(item => item.name === saved)) ? saved as Page : "Painel";
   });
   const [currentTime, setCurrentTime] = useState(() => new Date());
-  const [activeGroup, setActiveGroup] = useState("Estudar");
   const [theme, setTheme] = useState<Theme>(() => window.localStorage.getItem("study-system:theme") === "dark" ? "dark" : "light");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [eventOpen, setEventOpen] = useState(false);
@@ -121,8 +119,6 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
 
   useEffect(() => {
     window.localStorage.setItem("study-system:page", page);
-    const group = navGroups.find(item => item.items.some(entry => entry.name === page));
-    if (group) setActiveGroup(group.title);
   }, [page]);
 
   useEffect(() => {
@@ -251,7 +247,6 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   };
   const navigate = (next: Page) => {
     setPage(next);
-    setActiveGroup(navGroups.find(group => group.items.some(item => item.name === next))?.title ?? "Estudar");
     setMobileOpen(false);
     if (next !== "Simulados") setExamMode("setup");
   };
