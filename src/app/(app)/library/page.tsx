@@ -103,6 +103,15 @@ function Library() {
             <Button variant="outline" onClick={() => { setTrash(!trash); setPage(0); setPicked(new Set()); }}>{trash ? "Voltar" : "Lixeira"}</Button>
             <Link href="/editor/new" className={button()}>Nova questão</Link>
           </>} />
+        {!trash && <section className="grid gap-0 overflow-hidden rounded-[1.5rem] border border-line bg-card md:grid-cols-[1fr_auto]">
+          <div className="p-5 md:p-7"><p className="eyebrow uppercase tracking-[.2em]">VISÃO DO ACERVO</p><h3 className="mt-2 text-2xl md:text-3xl font-semibold tracking-tight">Conhecimento organizado.<br className="max-sm:hidden" /> Revisão no momento certo.</h3>
+            <p className="mt-2 max-w-xl text-sm text-muted">Encontre uma questão, retome um assunto ou transforme seus erros em uma nova sessão de estudo.</p>
+            <div className="mt-5 flex flex-wrap gap-2"><Link href="/today" className={button()}>Estudar agora</Link><Link href="/subjects" className={button("outline")}>Ver matérias</Link></div></div>
+          <div className="grid grid-cols-2 md:grid-cols-1 gap-px bg-line md:min-w-44">
+            <div className="bg-subtle p-5 flex flex-col justify-center"><span className="text-[10px] uppercase tracking-wider text-muted">Questões encontradas</span><b className="mt-1 text-3xl tabular-nums">{data?.count ?? "—"}</b></div>
+            <div className="bg-subtle p-5 flex flex-col justify-center"><span className="text-[10px] uppercase tracking-wider text-muted">Matérias</span><b className="mt-1 text-3xl tabular-nums">{subjects.length}</b></div>
+          </div>
+        </section>}
 
       {!trash && subjects.length > 0 && <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-5">{subjects.map((s) =>
         <button key={s.id} aria-pressed={f.subject === s.id} onClick={() => set({ subject: f.subject === s.id ? "" : s.id, topic: "" })} className="text-left">
@@ -113,20 +122,21 @@ function Library() {
               <span className="block text-xs font-medium text-primary mt-2">Abrir perguntas →</span></span>
           </Card></button>)}</div>}
 
-      <Card className="grid sm:grid-cols-3 gap-2 mb-4 !p-3">
-        <Input placeholder="Buscar palavra-chave" value={f.text} onChange={(e) => set({ text: e.target.value })} />
-        <Select aria-label="Matéria" value={f.subject} onChange={(e) => set({ subject: e.target.value, topic: "" })}>
-          <option value="">Todas as matérias</option>{subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select>
-        <Select aria-label="Assunto" value={f.topic} disabled={!f.subject} onChange={(e) => set({ topic: e.target.value })}>
-          <option value="">Todos os assuntos</option>{topics.filter((t) => t.subject_id === f.subject).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</Select>
-        <Select aria-label="Dificuldade" value={f.difficulty} onChange={(e) => set({ difficulty: e.target.value })}>
-          <option value="">Qualquer dificuldade</option>{[1, 2, 3].map((d) => <option key={d} value={d}>{DIFFICULTY[d]}</option>)}</Select>
-        <Input placeholder="Etiqueta exata" value={f.tag} onChange={(e) => set({ tag: e.target.value })} />
-        <Select aria-label="Situação" value={f.status} disabled={trash} onChange={(e) => set({ status: e.target.value })}>
-          <option value="">Todas as situações</option><option value="hit">Última resposta certa</option><option value="miss">Última resposta errada</option><option value="none">Não respondidas</option></Select>
-        <Check label="Somente favoritas" checked={f.favorite} onChange={(e) => set({ favorite: e.target.checked })} />
-        <Button variant="ghost" onClick={() => set(EMPTY)}>Limpar filtros</Button>
-      </Card>
+      <section className="rounded-2xl border border-line bg-card p-3 md:p-4">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center"><div className="flex-1"><Input placeholder="Buscar por pergunta, resposta ou explicação..." value={f.text} onChange={(e) => set({ text: e.target.value })} /></div>
+          <Button variant="outline" onClick={() => set(EMPTY)}>Limpar busca e filtros</Button></div>
+        <details className="group mt-3 border-t border-line pt-3">
+          <summary className="cursor-pointer list-none flex items-center justify-between gap-3 text-sm font-medium"><span>Refinar resultados</span><span className="text-xs text-muted group-open:hidden">Mostrar filtros</span><span className="text-xs text-muted hidden group-open:inline">Ocultar filtros</span></summary>
+          <div className="grid gap-3 pt-4 sm:grid-cols-2 xl:grid-cols-4">
+            <Select aria-label="Matéria" value={f.subject} onChange={(e) => set({ subject: e.target.value, topic: "" })}><option value="">Todas as matérias</option>{subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select>
+            <Select aria-label="Assunto" value={f.topic} disabled={!f.subject} onChange={(e) => set({ topic: e.target.value })}><option value="">Todos os assuntos</option>{topics.filter((t) => t.subject_id === f.subject).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</Select>
+            <Select aria-label="Dificuldade" value={f.difficulty} onChange={(e) => set({ difficulty: e.target.value })}><option value="">Qualquer dificuldade</option>{[1, 2, 3].map((d) => <option key={d} value={d}>{DIFFICULTY[d]}</option>)}</Select>
+            <Input placeholder="Etiqueta exata" value={f.tag} onChange={(e) => set({ tag: e.target.value })} />
+            <Select aria-label="Situação" value={f.status} disabled={trash} onChange={(e) => set({ status: e.target.value })}><option value="">Todas as situações</option><option value="hit">Última resposta certa</option><option value="miss">Última resposta errada</option><option value="none">Não respondidas</option></Select>
+            <div className="flex items-center"><Check label="Somente favoritas" checked={f.favorite} onChange={(e) => set({ favorite: e.target.checked })} /></div>
+          </div>
+        </details>
+      </section>
 
       {!data ? <LoadState error={error} retry={reload} /> : data.rows.length === 0 ? <Empty title={trash ? "A lixeira está vazia." : "Nenhuma questão encontrada."}>Ajuste os filtros, crie ou importe questões.</Empty> : (
         <>
