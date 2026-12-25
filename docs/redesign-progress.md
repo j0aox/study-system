@@ -4,7 +4,8 @@ Este documento registra o estado real do redesign. A branch permanece isolada de
 
 ## Direção de interface
 
-- Identidade MONO: preto, branco e cinzas; cores semânticas apenas para estados.
+- MONO permanece como identidade padrão; preto, branco e cinzas são a base, com cores semânticas para estados.
+- Temas opcionais adicionados: **Sépia** (papel quente e terracota) e **Oceano** (azul profundo e superfícies frias).
 - Layout responsivo com tablet e desktop como prioridades equivalentes; celular continua suportado.
 - Referências de composição e componentes: Coss UI e AlignUI principalmente; daisyUI, HeroUI e Ant Design como referências pontuais.
 - Não instalar múltiplos sistemas de componentes concorrentes. A implementação usa componentes próprios e padrões selecionados.
@@ -20,7 +21,7 @@ Este documento registra o estado real do redesign. A branch permanece isolada de
 - **Metas:** destaque para consistência, sequência e metas individuais.
 - **Estatísticas:** hero de desempenho e indicadores analíticos.
 - **Calendário:** navegação mensal dedicada e consulta de atividade/revisões.
-- **Configurações:** navegação lateral responsiva por seção.
+- **Configurações:** navegação lateral responsiva por seção, seletor de temas e prévias visuais de Sépia e Oceano.
 - **Editor de questões:** espaço de autoria em colunas, painel contextual e escolha visual de formato.
 - **Importação:** fluxo de três etapas com seleção, conferência e confirmação.
 - **Login:** composição dividida, editorial e responsiva.
@@ -28,6 +29,12 @@ Este documento registra o estado real do redesign. A branch permanece isolada de
 - **Simulado em execução:** tela de preparação e retomada com resumo da avaliação.
 - **Resultado do simulado:** relatório com aproveitamento, indicadores e análise por matéria/assunto.
 - **Recuperação de senha:** tela alinhada à nova experiência de conta.
+
+## Ajustes globais de apresentação
+
+- O conteúdo das páginas autenticadas agora fica dentro de uma área central com largura máxima de 1280 px; cabeçalho e conteúdo compartilham o mesmo eixo visual.
+- Páginas que já usam colunas mais estreitas mantêm seus limites próprios; a largura disponível continua fluida em tablets e celulares.
+- Os temas Sépia e Oceano são persistidos na preferência existente `theme`, sem alteração de banco ou migração.
 
 ## Funcionalidade preservada
 
@@ -37,7 +44,9 @@ As alterações são principalmente de apresentação e organização. Os fluxos
 
 - TypeScript, testes unitários e build de produção passaram em commits intermediários que incluem Painel, Meu dia, Simulados, Biblioteca, Matérias, Caderno de erros, Metas, Configurações, Login, Editor, Importação, modo de estudo, calendário, preparação e resultado de simulados.
 - A criação de matéria e a recuperação de senha estão na execução de validação mais recente.
-- Ainda não foi feita inspeção visual real em navegador nas viewports tablet/desktop nem foram geradas capturas comparativas. Não considerar o trabalho finalizado até essa etapa.
+- A automação Playwright foi adicionada para capturar login e recuperação de senha em desktop, tablet e celular; as capturas ainda precisam ser inspecionadas e a execução precisa concluir.
+- As telas autenticadas ainda exigem uma estratégia de teste com dados fictícios para validação visual completa.
+- Ainda não foram geradas capturas comparativas reais de antes/depois. Não considerar o trabalho finalizado até essa etapa.
 - O ZIP de entrega precisa ser gerado a partir do SHA final validado, não de artifacts anteriores.
 
 ## Próximas frentes
