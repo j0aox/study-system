@@ -130,6 +130,8 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [questionKindFilter, setQuestionKindFilter] = useState("Todas");
   const [librarySearch, setLibrarySearch] = useState("");
   const [weeklyGoal, setWeeklyGoal] = useState(() => Number(window.localStorage.getItem("study-system:weekly-goal")) || 120);
+  const [goalPreferences, setGoalPreferences] = useState<Record<string, unknown>>({});
+  const [goalPreferencesLoaded, setGoalPreferencesLoaded] = useState(false);
   const [importFileName, setImportFileName] = useState("");
   const [importPreview, setImportPreview] = useState<{ count: number; error: string } | null>(null);
   const [questionEditor, setQuestionEditor] = useState<QuestionDraft | null>(null);
@@ -148,6 +150,32 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
 
 
 
+
+  useEffect(() => {
+    if (!supabase) { setGoalPreferencesLoaded(true); return; }
+    let active = true;
+    void supabase.from("preferences").select("data").maybeSingle().then(({ data, error }) => {
+      if (!active) return;
+      if (error) notify("Não foi possível carregar suas metas sincronizadas: " + error.message);
+      const saved = (data?.data ?? {}) as Record<string, unknown>;
+      setGoalPreferences(saved);
+      if (typeof saved.daily_goal === "number" && saved.daily_goal > 0) setDailyGoal(saved.daily_goal);
+      if (typeof saved.weekly_goal === "number" && saved.weekly_goal > 0) setWeeklyGoal(saved.weekly_goal);
+      setGoalPreferencesLoaded(true);
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!supabase || !goalPreferencesLoaded) return;
+    const timer = window.setTimeout(() => {
+      void supabase.from("preferences").upsert({
+        data: { ...goalPreferences, daily_goal: dailyGoal, weekly_goal: weeklyGoal },
+        updated_at: new Date().toISOString(),
+      }).then(({ error }) => { if (error) notify("Não foi possível sincronizar suas metas: " + error.message); });
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [dailyGoal, weeklyGoal, goalPreferences, goalPreferencesLoaded]);
 
   useEffect(() => {
     if (!supabase) return;
