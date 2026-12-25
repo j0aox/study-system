@@ -1162,6 +1162,8 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
         {page === "Estatísticas" && statsPage}
         {page === "Caderno de erros" && errorsPage}
         {page === "Metas" && goalsPage}
+        {page === "Lixeira" && trashPage}
+        {page === "Configurações" && settingsPage}
       </div>
     </main>
     {searchOpen && <div className="ss-overlay" onMouseDown={() => setSearchOpen(false)}><section className="ss-command" onMouseDown={event => event.stopPropagation()}><div className="ss-command-input"><RiSearchLine /><input autoFocus value={searchQuery} onChange={event => setSearchQuery(event.target.value)} placeholder="Para onde você quer ir?" /><kbd>ESC</kbd><button onClick={() => setSearchOpen(false)}><RiCloseLine /></button></div><span className="ss-command-label">NAVEGAR</span>{(navGroups.map(group => group.items).flat() as { name: Page; icon: typeof RiHome5Line }[]).filter(item => item.name.toLowerCase().includes(searchQuery.toLowerCase())).map(item => { const ItemIcon = item.icon; return <button className="ss-command-item" key={item.name} onClick={() => { navigate(item.name as Page); setSearchOpen(false); setSearchQuery(""); }}><ItemIcon /><span>{item.name}</span><RiArrowRightSLine /></button>; })}<div className="ss-command-foot">Dica: use <kbd>Ctrl</kbd> + <kbd>K</kbd> em qualquer tela.</div></section></div>}
