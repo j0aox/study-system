@@ -142,17 +142,21 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </aside>
       <div className="flex-1 min-w-0">
         <div className="min-h-full">
-          <header className="flex items-center justify-between gap-3 border-b border-line bg-card/90 px-4 md:px-7 py-3 sticky top-0 z-30 backdrop-blur">
-            <div className="min-w-0"><p className="hidden sm:block text-[10px] uppercase tracking-[.2em] text-muted mb-1">{group ?? "SISTEMA"} <span className="mx-1 opacity-40">/</span> {APP_NAME}</p><div className="flex items-baseline gap-3 min-w-0"><h1 className="text-lg font-semibold tracking-tight truncate">{path === "/" ? "Painel" : current?.[1] ?? "Perguntas e Respostas"}</h1>
-              <p className="text-xs text-muted truncate max-lg:hidden">{SUB[current?.[0] ?? ""]}</p></div></div>
-            <div className="flex items-center gap-2">
-              <form role="search" className="hidden md:flex items-center gap-2 rounded-full border border-(--card-line) bg-card px-3" onSubmit={(e) => { e.preventDefault(); router.push(`/library?q=${encodeURIComponent(String(new FormData(e.currentTarget).get("q")).trim())}`); }}>
-                <Search size={14} aria-hidden className="text-muted" /><input name="q" aria-label="Buscar questões" placeholder="Buscar questões..." className="w-40 min-h-9 bg-transparent text-xs" /></form>
-              <Button variant="outline" aria-label={`Notificações (${unread} não lidas)`} onClick={openNotes}>
-                <Bell size={16} />{unread > 0 && <span className="text-xs text-primary font-bold">{unread}</span>}</Button>
+          <header className="sticky top-0 z-30 border-b border-line bg-card/90 px-4 py-3 backdrop-blur md:px-7">
+            <div className="mx-auto flex w-full max-w-[1280px] items-center justify-between gap-3">
+              <div className="min-w-0"><p className="hidden sm:block text-[10px] uppercase tracking-[.2em] text-muted mb-1">{group ?? "SISTEMA"} <span className="mx-1 opacity-40">/</span> {APP_NAME}</p><div className="flex items-baseline gap-3 min-w-0"><h1 className="text-lg font-semibold tracking-tight truncate">{path === "/" ? "Painel" : current?.[1] ?? "Perguntas e Respostas"}</h1>
+                <p className="text-xs text-muted truncate max-lg:hidden">{SUB[current?.[0] ?? ""]}</p></div></div>
+              <div className="flex items-center gap-2">
+                <form role="search" className="hidden md:flex items-center gap-2 rounded-full border border-(--card-line) bg-card px-3" onSubmit={(e) => { e.preventDefault(); router.push(`/library?q=${encodeURIComponent(String(new FormData(e.currentTarget).get("q")).trim())}`); }}>
+                  <Search size={14} aria-hidden className="text-muted" /><input name="q" aria-label="Buscar questões" placeholder="Buscar questões..." className="w-40 min-h-9 bg-transparent text-xs" /></form>
+                <Button variant="outline" aria-label={`Notificações (${unread} não lidas)`} onClick={openNotes}>
+                  <Bell size={16} />{unread > 0 && <span className="text-xs text-primary font-bold">{unread}</span>}</Button>
+              </div>
             </div>
           </header>
-          <main id="main-content" tabIndex={-1} className="p-4 md:p-5 pb-24 md:pb-8 outline-none">{children}</main>
+          <main id="main-content" tabIndex={-1} className="p-4 md:p-6 pb-24 md:pb-8 outline-none">
+            <div className="mx-auto w-full max-w-[1280px]">{children}</div>
+          </main>
         </div>
       </div>
       <nav aria-label="Atalhos" className="side md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 gap-1 p-1 border-t border-(--side-line)" style={{ background: "var(--side-flat)" }}>
