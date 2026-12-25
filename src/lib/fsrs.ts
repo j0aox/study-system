@@ -49,7 +49,7 @@ export function intervalLabel(row: CardRow | null | undefined, rating: number, c
  * Praticar um cartão antes do vencimento nunca muda a data dele.
  */
 export function affectsSchedule(kind: SessionKind, row: CardRow | null | undefined, now = new Date()) {
-  if (!row || row.state === 0) return kind === "review" || kind === "subject" || kind === "topic";
+  if (!row || row.state === 0) return kind === "review" || kind === "subject" || kind === "topic" || kind === "errors";
   // passos de (re)aprendizagem podem ser antecipados em até 20 minutos, dentro da própria sessão
   const ahead = row.state === 1 || row.state === 3 ? LEARN_AHEAD_MS : 0;
   return new Date(row.due).getTime() <= now.getTime() + ahead;
