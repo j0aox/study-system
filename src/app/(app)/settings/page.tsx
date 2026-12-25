@@ -156,7 +156,7 @@ export default function Settings() {
             }} />)}
           <Button variant="outline" onClick={() => savePrefs({ shortcuts: DEFAULT_PREFS.shortcuts })}>Restaurar atalhos</Button>
           <Button variant="outline" onClick={() => savePrefs({ dashboard: structuredClone(DEFAULT_PREFS.dashboard) })}>Restaurar layout do painel</Button>
-          <Link href="/subjects" className="underline text-sm text-primary">Configurações por matéria (cor, ícone, limite, prioridade)</Link>
+          <Link href="/subjects" className="underline text-sm text-primary">Configurações por matéria (ícone, limite e prioridade)</Link>
         </>}
       </Card></div>
     </div>
