@@ -22,6 +22,7 @@ function readableError(message: string) {
 export default function AuthGate({ children }: AuthGateProps) {
   const [session, setSession] = useState<Session | null>(null);
   const [status, setStatus] = useState<AuthStatus>("loading");
+  const [hasAuthorizedSession, setHasAuthorizedSession] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -59,9 +60,13 @@ export default function AuthGate({ children }: AuthGateProps) {
       setSession(nextSession);
       // Token refreshes happen when a tab regains focus. Keep the authorized
       // app mounted so its current page, theme and in-progress UI are preserved.
-      if (event === "SIGNED_OUT") setStatus("signed-out");
-      else if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
-        setStatus(nextSession ? "checking" : "signed-out");
+      if (event === "SIGNED_OUT") {
+        setHasAuthorizedSession(false);
+        setStatus("signed-out");
+      } else if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
+        // Do not unmount an already authorized app while Supabase refreshes
+        // or revalidates the current session after tab focus.
+        if (!hasAuthorizedSession) setStatus(nextSession ? "checking" : "signed-out");
       }
       setError("");
     });
@@ -70,7 +75,7 @@ export default function AuthGate({ children }: AuthGateProps) {
       alive = false;
       listener.subscription.unsubscribe();
     };
-  }, []);
+  }, [hasAuthorizedSession]);
 
   useEffect(() => {
     if (!supabase || !session) return;
@@ -82,12 +87,14 @@ export default function AuthGate({ children }: AuthGateProps) {
         await supabase.auth.signOut();
         if (!alive) return;
         setSession(null);
+        setHasAuthorizedSession(false);
         setStatus("denied");
         setError(permissionError
           ? "Não foi possível validar a autorização no banco. Confirme se as migrações 0001 e 0002 do Supabase foram aplicadas."
           : "Esta conta não está autorizada a acessar o Study System. Solicite a liberação do e-mail no Supabase.");
         return;
       }
+      setHasAuthorizedSession(true);
       setStatus("authorized");
       setError("");
     });
@@ -136,13 +143,15 @@ export default function AuthGate({ children }: AuthGateProps) {
     if (!supabase) return;
     await supabase.auth.signOut();
     setSession(null);
+    setHasAuthorizedSession(false);
     setStatus("signed-out");
   };
 
-  if (status === "loading" || status === "checking") {
+  if ((status === "loading" || status === "checking") && !hasAuthorizedSession) {
     return <div className="ss-auth-loading"><span className="ss-auth-spinner" /><p>{status === "checking" ? "Validando acesso..." : "Carregando Study System..."}</p></div>;
   }
 
+  if (hasAuthorizedSession && session) return <>{children(signOut, displayName)}</>;
   if (status === "authorized") return <>{children(signOut, displayName)}</>;
 
   return (
