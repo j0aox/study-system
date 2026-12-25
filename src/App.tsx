@@ -14,11 +14,11 @@ import { ActionButton } from "./components/ui/action-button";
 import { dedupeKey, parseFile, guessMapping, fieldNames, convert, FIELD_LABELS, MAX_FILE_BYTES, type Field, type Mapping, type Raw, type Item } from "./lib/importer";
 import { supabase } from "./lib/supabase";
 import { review as scheduleReview, affectsSchedule } from "./lib/fsrs";
-import { mergePrefs } from "./lib/prefs";
+import { mergePrefs, type Prefs } from "./lib/prefs";
 import type { CardRow, SessionKind } from "./lib/types";
 import { Activity, BookOpen, BookMarked, CalendarDays, ChartNoAxesColumn, CircleHelp, FileQuestion, FolderOpen, LayoutDashboard, Settings2, Sun, Moon, Upload, Flag, Target } from "lucide-react";
 
-type Page = "Painel" | "Meu dia" | "Simulados" | "Calendário" | "Matérias" | "Questões" | "Biblioteca" | "Importar" | "Estatísticas" | "Caderno de erros" | "Metas";
+type Page = "Painel" | "Meu dia" | "Simulados" | "Calendário" | "Matérias" | "Questões" | "Biblioteca" | "Importar" | "Estatísticas" | "Caderno de erros" | "Metas" | "Lixeira" | "Configurações";
 type Theme = "light" | "dark";
 type Accent = "laranja" | "lavanda" | "petroleo" | "orquidea" | "ardosia";
 const accentOptions: { id: Accent; label: string; color: string }[] = [
@@ -33,6 +33,7 @@ type ExamQuestion = Question & { id: string; optionIds: string[] };
 type ExamHistory = { id: string; title: string; started_at: string; elapsed_s: number; time_limit_s: number | null; items: { question_id: string; selected: string | null; correct: boolean | null; position: number; questions?: { statement: string; subjects?: { name: string } | null; topics?: { name: string } | null } | null }[] };
 type WorkspaceQuestion = { id: string; type: "mcq" | "flashcard"; statement: string; back: string; options: { id: string; text: string }[]; correct_option: string | null; explanation: string; notes: string; subject_id: string; topic_id: string | null; tags: string[]; difficulty: number; source: string; favorite: boolean; created_at: string; subjects?: { name: string } | null; topics?: { name: string } | null };
 type WorkspaceTopic = { id: string; subject_id: string; name: string; position: number };
+type TrashQuestion = { id: string; type: "mcq" | "flashcard"; statement: string; deleted_at: string; subjects?: { name: string } | null };
 type QuestionDraft = { id?: string; type: "mcq" | "flashcard"; statement: string; back: string; options: string[]; correctIndex: number; explanation: string; subject_id: string; topic_id: string; tags: string; difficulty: number; source: string };
 type ImportRow = Item & { skip: boolean; duplicate: boolean };
 const emptyQuestionDraft = (): QuestionDraft => ({ type: "mcq", statement: "", back: "", options: ["", "", "", ""], correctIndex: 0, explanation: "", subject_id: "", topic_id: "", tags: "", difficulty: 2, source: "manual" });
@@ -44,6 +45,7 @@ const navGroups = [
   { title: "Estudar", icon: Activity, items: [{ name: "Painel", icon: LayoutDashboard }, { name: "Meu dia", icon: Sun }, { name: "Simulados", icon: FileQuestion }, { name: "Calendário", icon: CalendarDays }] },
   { title: "Conteúdo", icon: BookOpen, items: [{ name: "Matérias", icon: FolderOpen }, { name: "Questões", icon: CircleHelp }, { name: "Biblioteca", icon: BookMarked }, { name: "Importar", icon: Upload }] },
   { title: "Desempenho", icon: ChartNoAxesColumn, items: [{ name: "Estatísticas", icon: ChartNoAxesColumn }, { name: "Caderno de erros", icon: Flag }, { name: "Metas", icon: Target }] },
+  { title: "Sistema", icon: Settings2, items: [{ name: "Lixeira", icon: RiCloseLine }, { name: "Configurações", icon: Settings2 }] },
 ] as const;
 
 function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displayName: string }) {
@@ -153,6 +155,8 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [importBusy, setImportBusy] = useState(false);
   const [workspaceQuestions, setWorkspaceQuestions] = useState<WorkspaceQuestion[]>([]);
   const [workspaceTopics, setWorkspaceTopics] = useState<WorkspaceTopic[]>([]);
+  const [trashQuestions, setTrashQuestions] = useState<TrashQuestion[]>([]);
+  const [trashLoading, setTrashLoading] = useState(true);
   const [workspaceQuestionsLoading, setWorkspaceQuestionsLoading] = useState(true);
   const [workspaceErrors, setWorkspaceErrors] = useState<WorkspaceError[]>([]);
   const [workspaceErrorsLoading, setWorkspaceErrorsLoading] = useState(true);
