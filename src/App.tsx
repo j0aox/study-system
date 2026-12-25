@@ -6,7 +6,7 @@ import {
   RiBarChartBoxLine, RiBookOpenLine, RiCheckLine, RiCloseLine,
   RiEyeLine, RiFileList3Line, RiFlashlightLine,
   RiHome5Line, RiMenuLine, RiPlayFill,
-  RiSearchLine, RiTargetLine,
+  RiSearchLine,
   RiTimeLine, RiBookmarkLine, RiCheckDoubleLine,
   RiLogoutBoxRLine, RiNotification3Line, RiSparkling2Line, RiStackLine
 } from "@remixicon/react";
