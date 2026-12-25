@@ -608,7 +608,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const filteredSubjects = dashboardSubjects.filter(subject => subject.name.toLowerCase().includes(subjectSearch.toLowerCase()));
   const activeSubject = dashboardSubjects.find(subject => subject.name === selectedSubjectName) ?? null;
   const filteredQuestionBank = workspaceQuestions.filter(question => (question.statement + " " + (question.subjects?.name ?? "") + " " + (question.topics?.name ?? "")).toLowerCase().includes(questionSearch.toLowerCase()) && (questionKindFilter === "Todas" || (questionKindFilter === "Flashcard" ? question.type === "flashcard" : question.type === "mcq")));
-  const librarySubjects = subjects.filter(subject => (subject.name + " " + subject.topics.join(" ")).toLowerCase().includes(librarySearch.toLowerCase()));
+  const librarySubjects = dashboardSubjects.map(subject => ({ name: subject.name, color: subject.color, count: subject.count, due: subject.due, topics: Array.from(new Set(workspaceQuestions.filter(question => question.subject_id === subject.id).map(question => question.topics?.name).filter((name): name is string => Boolean(name)))) })).filter(subject => (subject.name + " " + subject.topics.join(" ")).toLowerCase().includes(librarySearch.toLowerCase()));
   const calendarFirstDay = new Date(agendaYear, agendaMonthIndex, 1).getDay();
   const calendarDays = [...Array(calendarFirstDay).fill(null), ...Array.from({ length: daysInMonth }, (_, index) => index + 1)];
   const selectedDateKey = [agendaYear, String(agendaMonthIndex + 1).padStart(2, "0"), String(selectedDay).padStart(2, "0")].join("-");
