@@ -711,7 +711,31 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     sessionStartedAt.current = Date.now(); sessionQuestionStartedAt.current = Date.now();
     setSessionQuestions(mapped); setSession(true); setSessionIndex(0); setRevealed(false); setSelectedAnswer(null); setConfirmed(false); setSessionRating(null);
   };
-  const nextSessionQuestion = (rating: string) => setSessionRating(rating);
+  const nextSessionQuestion = async (ratingLabel: string) => {
+    const question = sessionQuestions[sessionIndex];
+    if (!supabase || !activeSessionId || !question?.id) return notify("Não foi possível identificar a questão da sessão.");
+    const rating = Math.max(1, ["Errei", "Difícil", "Bom", "Fácil"].indexOf(ratingLabel) + 1);
+    const now = new Date();
+    const card = question.cardState ?? null;
+    const scheduling = affectsSchedule(activeSessionKind, card, now) ? scheduleReview(card, rating, DEFAULT_PREFS.fsrs, now) : null;
+    const correct = question.kind === "Flashcard" ? rating > 1 : selectedAnswer === question.answer;
+    const { error } = await supabase.rpc("record_answer", { p: {
+      id: crypto.randomUUID(), question_id: question.id, session_id: activeSessionId,
+      correct, selected: question.kind === "Múltipla escolha" ? question.optionIds?.[selectedAnswer ?? -1] ?? null : null,
+      rating, duration_ms: Math.max(0, Date.now() - sessionQuestionStartedAt.current),
+      expected_reps: scheduling?.expectedReps ?? 0, card: scheduling?.card ?? null, log: scheduling?.log ?? null,
+    }});
+    if (error) return notify("Não foi possível registrar a resposta: " + error.message);
+    await supabase.from("study_sessions").update({ position: sessionIndex + 1, active_ms: Math.max(0, Date.now() - sessionStartedAt.current) }).eq("id", activeSessionId);
+    setSessionRating(ratingLabel);
+  };
+  const closeStudySession = async () => {
+    if (supabase && activeSessionId) await supabase.from("study_sessions").update({
+      status: "finished", ended_at: new Date().toISOString(), position: sessionIndex,
+      active_ms: Math.max(0, Date.now() - sessionStartedAt.current),
+    }).eq("id", activeSessionId);
+    setSession(false); setActiveSessionId(null); setSessionRating(null);
+  };
   const startExam = () => {
     if (!examQuestions.length) { notify("Nenhuma questão de múltipla escolha disponível para este filtro."); return; }
     setExamAnswers({}); setExamMarked([]); setExamIndex(0); setExamSavedId(null); setSecondsLeft(Number(examDuration) * 60); setExamMode("running");
