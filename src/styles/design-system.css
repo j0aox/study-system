@@ -1023,3 +1023,72 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
      As matérias continuam acessíveis pela seção Matérias. */
   .ss-sidebar-subjects { display:none !important; }
 }
+
+
+/* Painel expandido: indicadores adicionais e bloco de prioridades. */
+@media (min-width:1025px) {
+  .ss-dashboard-metrics {
+    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    align-items:stretch !important;
+  }
+  .ss-dashboard-metric {
+    min-width:0 !important;
+    min-height:88px !important;
+  }
+  .ss-dashboard-block.block-priorities {
+    grid-column:span 6 !important;
+  }
+}
+.ss-priorities-card { min-width:0 !important; }
+.ss-priority-list { display:grid !important; gap:13px !important; }
+.ss-priority-row {
+  display:grid !important;
+  grid-template-columns:8px minmax(0,1fr) 30px auto !important;
+  align-items:center !important;
+  gap:10px !important;
+  min-width:0 !important;
+}
+.ss-priority-dot { width:8px !important; height:8px !important; border-radius:50% !important; }
+.ss-priority-copy { display:grid !important; gap:7px !important; min-width:0 !important; }
+.ss-priority-copy>b { overflow:hidden !important; color:var(--ss-text) !important; font-size:11px !important; font-weight:600 !important; text-overflow:ellipsis !important; white-space:nowrap !important; }
+.ss-priority-track { height:6px !important; overflow:hidden !important; border-radius:99px !important; background:var(--ss-track) !important; }
+.ss-priority-track i { display:block !important; height:100% !important; border-radius:inherit !important; }
+.ss-priority-row>strong { color:var(--ss-text) !important; font-size:12px !important; text-align:right !important; font-variant-numeric:tabular-nums !important; }
+.ss-priority-row>button { min-height:28px !important; padding:0 10px !important; border:1px solid var(--ss-border) !important; border-radius:999px !important; background:var(--ss-card) !important; color:var(--ss-accent-strong) !important; font-size:9px !important; font-weight:650 !important; cursor:pointer !important; }
+.ss-priority-row>button:hover { border-color:var(--ss-accent) !important; background:var(--ss-accent-soft) !important; }
+
+/* Sidebar: rolagem interna funcional, sem trilho ou polegar visível. */
+@media (min-width:1025px) {
+  .ss-sidebar-v2 {
+    height:calc(100dvh - 36px) !important;
+    min-height:0 !important;
+    max-height:none !important;
+  }
+  .ss-sidebar-navigation {
+    display:block !important;
+    flex:1 1 auto !important;
+    min-height:0 !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    overscroll-behavior-y:contain !important;
+    scrollbar-width:none !important;
+    -ms-overflow-style:none !important;
+    touch-action:pan-y !important;
+  }
+  .ss-sidebar-navigation::-webkit-scrollbar {
+    display:none !important;
+    width:0 !important;
+    height:0 !important;
+  }
+  .ss-sidebar-subjects { display:grid !important; }
+}
+@media (min-width:1025px) and (max-width:1180px) {
+  .ss-dashboard-block.block-priorities { grid-column:1 / -1 !important; }
+}
+@media (max-width:1024px) {
+  .ss-dashboard-block.block-priorities { grid-column:1 / -1 !important; }
+}
+@media (max-width:760px) {
+  .ss-dashboard-block.block-priorities { grid-column:1 / -1 !important; }
+  .ss-priority-row { grid-template-columns:8px minmax(0,1fr) 26px auto !important; gap:7px !important; }
+}
