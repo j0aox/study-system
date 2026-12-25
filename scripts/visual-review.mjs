@@ -115,7 +115,10 @@ for(const viewport of viewports){
   for(const route of routes){
     try{
       await page.goto(`http://localhost:3000${route}`,{waitUntil:"domcontentloaded",timeout:15000});
-      await page.waitForTimeout(800);
+      await page.waitForTimeout(500);
+      if (route !== "/" && new URL(page.url()).pathname === "/login") errors.push("Authenticated route redirected to login: " + route);
+      const dims = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, width: window.innerWidth }));
+      if (dims.scroll > dims.width + 2) errors.push("Horizontal overflow: " + viewport.name + " " + route);
       const file=route==="/"?"dashboard":route.slice(1).replaceAll("/","-");
       await page.screenshot({path:`visual-review/${file}-${viewport.name}.png`,fullPage:true});
       if((await page.locator("body").innerText()).includes("Não foi possível carregar")) errors.push(`${viewport.name} ${route}: load error visible`);
