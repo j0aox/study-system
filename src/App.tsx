@@ -11,7 +11,7 @@ import {
   RiLogoutBoxRLine, RiNotification3Line, RiSparkling2Line, RiStackLine
 } from "@remixicon/react";
 import { ActionButton } from "./components/ui/action-button";
-import { Activity, BookOpen, BookMarked, CalendarDays, ChartNoAxesColumn, CircleHelp, Clock3, FileQuestion, FolderOpen, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Settings2, Sun, Moon, Upload, Flag, Target } from "lucide-react";
+import { Activity, BookOpen, BookMarked, CalendarDays, ChartNoAxesColumn, CircleHelp, FileQuestion, FolderOpen, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Settings2, Sun, Moon, Upload, Flag, Target } from "lucide-react";
 
 type Page = "Painel" | "Meu dia" | "Simulados" | "Calendário" | "Matérias" | "Questões" | "Biblioteca" | "Importar" | "Estatísticas" | "Caderno de erros" | "Metas";
 type Theme = "light" | "dark";
