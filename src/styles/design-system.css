@@ -723,6 +723,41 @@ body:has(.ss-app[data-theme="dark"]) { background:#0d0d0d!important; }
 }
 
 
+
+/* 2026-12-25: sidebar alinhado ao grid e rolagem sem barra visível */
+.ss-app {
+  grid-template-columns:252px minmax(0,1fr)!important;
+  column-gap:0!important;
+}
+.ss-sidebar-v2 {
+  width:252px!important;
+  min-width:252px!important;
+  max-width:252px!important;
+  margin:0!important;
+}
+.ss-sidebar-navigation {
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+}
+.ss-sidebar-navigation::-webkit-scrollbar {
+  display:none!important;
+  width:0!important;
+  height:0!important;
+}
+@media(max-width:1180px) and (min-width:1025px) {
+  .ss-app { grid-template-columns:224px minmax(0,1fr)!important; }
+  .ss-sidebar-v2 { width:224px!important;min-width:224px!important;max-width:224px!important; }
+}
+@media(max-width:1024px) {
+  .ss-sidebar-v2 {
+    width:min(300px,calc(100vw - 24px))!important;
+    min-width:0!important;
+    max-width:none!important;
+  }
+}
+
 /* 2026-12-25: viewport-first application canvas */
 :root { background:#e9e9e9; }
 html, body, #root { min-width:320px; min-height:100%; }
