@@ -1604,7 +1604,6 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
    A arquitetura visual segue os tokens, escala e estados do MONO.
    A paleta violeta/lavanda permanece como identidade do produto.
    ========================================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 .ss-app {
   --ss-bg: #f7f5f8;
