@@ -14,3 +14,26 @@
   height: 11px !important;
   border-radius: 3px !important;
 }
+
+/* No tema escuro, os níveis também derivam da cor de destaque ativa.
+   A especificidade explícita vence as antigas cores fixas do tema. */
+.ss-app[data-theme="dark"] .ss-activity-cell.level-0,
+.ss-app[data-theme="dark"] .ss-activity-legend i.level-0 {
+  background:var(--ss-track)!important;
+}
+.ss-app[data-theme="dark"] .ss-activity-cell.level-1,
+.ss-app[data-theme="dark"] .ss-activity-legend i.level-1 {
+  background:color-mix(in srgb,var(--ss-accent) 22%,var(--ss-card))!important;
+}
+.ss-app[data-theme="dark"] .ss-activity-cell.level-2,
+.ss-app[data-theme="dark"] .ss-activity-legend i.level-2 {
+  background:color-mix(in srgb,var(--ss-accent) 42%,var(--ss-card))!important;
+}
+.ss-app[data-theme="dark"] .ss-activity-cell.level-3,
+.ss-app[data-theme="dark"] .ss-activity-legend i.level-3 {
+  background:color-mix(in srgb,var(--ss-accent) 68%,var(--ss-card))!important;
+}
+.ss-app[data-theme="dark"] .ss-activity-cell.level-4,
+.ss-app[data-theme="dark"] .ss-activity-legend i.level-4 {
+  background:var(--ss-accent)!important;
+}
