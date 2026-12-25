@@ -58,18 +58,17 @@ export default function Errors() {
           <div className="space-y-4 min-w-0">
             <Stats items={[["Questões com erro", data.length], ["Total de erros", sum(data)], ["Ainda errando", byState[0][1]], ["Matéria mais errada", bySubject[0]?.[0] ?? "–"]]} />
             <div className="grid gap-4 md:grid-cols-2">{chart("Erros por matéria", bySubject)}{chart("Situação das questões", byState)}</div>
-            <Card className="!p-3">
-              <h2 className="font-medium px-2 pt-1 mb-3">Questões <span className="text-sm text-muted">{list.length}</span></h2>
-              <div className="overflow-x-auto"><table className="w-full text-sm">
-                <thead><tr><th>Data</th><th>Questão</th><th>Matéria</th><th>Erros</th><th>Acertos</th><th>%</th></tr></thead>
-                <tbody>{list.slice(0, limit).map((x) => <tr key={x.id} data-selected={x.id === q?.id || undefined}>
-                  <td className="tabular-nums">{day(x.last_answered)}</td>
-                  <td className="w-full max-w-0"><button aria-pressed={x.id === q?.id} onClick={() => setSelected(x.id)} className="block w-full truncate text-left">{x.statement}</button></td>
-                  <td className="whitespace-nowrap">{subjectName(x.subject_id)}</td><td>{x.misses}</td><td>{x.hits}</td><td>{pct(x)}%</td></tr>)}</tbody>
-              </table></div>
-              {!list.length && <p className="px-2 py-6 text-sm text-muted">Nenhuma questão com esses filtros.</p>}
-              {list.length > limit && <Button variant="ghost" className="mt-2" onClick={() => setLimit(limit + 30)}>Mostrar mais</Button>}
-            </Card>
+            <section className="space-y-3">
+              <div className="flex items-end justify-between gap-3"><div><p className="eyebrow">REVISÃO DIRECIONADA</p><h2 className="text-xl font-semibold mt-1">Questões para recuperar</h2></div><span className="text-xs text-muted tabular-nums">{list.length} itens</span></div>
+              {!list.length ? <Empty title="Nenhuma questão nesta seleção." /> : <div className="space-y-2">{list.slice(0,limit).map((x)=> <button key={x.id} type="button" aria-pressed={x.id===q?.id} onClick={()=>setSelected(x.id)} className={`w-full rounded-2xl border p-4 text-left transition ${x.id===q?.id?"border-fg bg-subtle ring-1 ring-fg":"border-line bg-card hover:bg-subtle"}`}>
+                <div className="flex items-start gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-fg text-bg text-xs font-semibold tabular-nums">{x.misses}</span>
+                  <span className="min-w-0 flex-1"><span className="block text-sm font-medium leading-snug line-clamp-2">{x.statement}</span><span className="mt-2 flex flex-wrap gap-x-2 gap-y-1 text-[11px] text-muted"><span>{subjectName(x.subject_id)}</span><span>·</span><span>{topicName(x.topic_id)}</span><span>·</span><span>{day(x.last_answered)}</span></span></span>
+                  <span className="hidden sm:block text-right"><b className="block text-sm tabular-nums">{pct(x)}%</b><span className="text-[10px] text-muted">precisão</span></span>
+                </div>
+                <div className="mt-3 flex items-center gap-2"><span className="h-1.5 flex-1 rounded-full bg-line overflow-hidden"><span className="block h-full rounded-full bg-fg" style={{width:`${pct(x)}%`}} /></span><span className="text-[10px] text-muted tabular-nums">{x.hits} acertos · {x.misses} erros</span></div>
+              </button>)}</div>}
+              {list.length>limit && <Button variant="outline" className="w-full" onClick={()=>setLimit(limit+30)}>Carregar mais questões</Button>}
+            </section>
           </div>
           <aside className="space-y-4">
             {q && <Card key={q.id} className="space-y-4">
