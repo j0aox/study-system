@@ -411,6 +411,46 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     if (error) throw new Error(error.message);
     setWorkspaceQuestions((data ?? []) as unknown as WorkspaceQuestion[]);
   };
+  const refreshWorkspaceTopics = async () => {
+    if (!supabase) return;
+    const { data, error } = await supabase.from("topics").select("id,subject_id,name,position").order("position");
+    if (error) throw new Error(error.message);
+    setWorkspaceTopics((data ?? []) as WorkspaceTopic[]);
+  };
+  const saveSubject = async () => {
+    if (!supabase || !subjectEditor) return;
+    const name = subjectEditor.name.trim();
+    if (!name) return notify("Informe o nome da matéria.");
+    setSubjectSaving(true);
+    try {
+      const result = subjectEditor.id
+        ? await supabase.from("subjects").update({ name, color: subjectEditor.color }).eq("id", subjectEditor.id)
+        : await supabase.from("subjects").insert({ name, color: subjectEditor.color, position: dashboardSubjects.length });
+      if (result.error) throw new Error(result.error.message);
+      setSubjectEditor(null); setSelectedSubjectName(name); setDashboardRefresh(value => value + 1);
+      notify(subjectEditor.id ? "Matéria atualizada." : "Matéria criada.");
+    } catch (error) { notify(error instanceof Error ? error.message : "Não foi possível salvar a matéria."); }
+    finally { setSubjectSaving(false); }
+  };
+  const saveTopic = async () => {
+    if (!supabase || !topicEditor) return;
+    const name = topicEditor.name.trim();
+    if (!name) return notify("Informe o nome do assunto.");
+    setTopicSaving(true);
+    try {
+      const result = await supabase.from("topics").insert({ subject_id: topicEditor.subject_id, name, position: workspaceTopics.filter(topic => topic.subject_id === topicEditor.subject_id).length });
+      if (result.error) throw new Error(result.error.message);
+      await refreshWorkspaceTopics(); setDashboardRefresh(value => value + 1); setTopicEditor(null);
+      notify("Assunto criado.");
+    } catch (error) { notify(error instanceof Error ? error.message : "Não foi possível criar o assunto."); }
+    finally { setTopicSaving(false); }
+  };
+  const removeTopic = async (topic: WorkspaceTopic) => {
+    if (!supabase || !window.confirm("Excluir este assunto? Assuntos vinculados a questões não podem ser removidos.")) return;
+    const { error } = await supabase.from("topics").delete().eq("id", topic.id);
+    if (error) notify("Não foi possível excluir: " + error.message);
+    else { await refreshWorkspaceTopics(); setDashboardRefresh(value => value + 1); notify("Assunto removido."); }
+  };
   const saveWorkspaceQuestion = async () => {
     if (!supabase || !questionEditor) return;
     const draft = questionEditor;
@@ -441,6 +481,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
         if (tagResult.error) throw new Error(tagResult.error.message);
       }
       await refreshWorkspaceQuestions();
+      setDashboardRefresh(value => value + 1);
       setQuestionEditor(null);
       notify(draft.id ? "Questão atualizada." : "Questão criada.");
     } catch (error) {
@@ -536,6 +577,8 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       });
       if (error) throw new Error(error.message);
       await refreshWorkspaceQuestions();
+      await refreshWorkspaceTopics();
+      setDashboardRefresh(value => value + 1);
       notify(`${items.length} questões importadas com sucesso.`);
       setImportData(null); setImportRows([]); setImportExisting(new Set()); setImportPreview(null); setImportFileName("");
     } catch (error) {
