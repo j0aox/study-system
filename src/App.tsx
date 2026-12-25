@@ -31,6 +31,7 @@ const accentOptions: { id: Accent; label: string; color: string }[] = [
 type Question = { subject: string; topic: string; kind: "Múltipla escolha" | "Flashcard"; prompt: string; options?: string[]; answer: number; explanation: string; front?: string; back?: string; id?: string; subject_id?: string; topic_id?: string | null; optionIds?: string[]; cardState?: CardRow | null };
 type ExamQuestion = Question & { id: string; optionIds: string[] };
 type WorkspaceQuestion = { id: string; type: "mcq" | "flashcard"; statement: string; back: string; options: { id: string; text: string }[]; correct_option: string | null; explanation: string; notes: string; subject_id: string; topic_id: string | null; tags: string[]; difficulty: number; source: string; favorite: boolean; created_at: string; subjects?: { name: string } | null; topics?: { name: string } | null };
+type WorkspaceTopic = { id: string; subject_id: string; name: string; position: number };
 type QuestionDraft = { id?: string; type: "mcq" | "flashcard"; statement: string; back: string; options: string[]; correctIndex: number; explanation: string; subject_id: string; topic_id: string; tags: string; difficulty: number; source: string };
 type ImportRow = Item & { skip: boolean; duplicate: boolean };
 type WorkspaceError = { question_id: string; answered_at: string; questions: { statement: string; subject_id: string; topic_id: string | null; subjects?: { name: string } | null; topics?: { name: string } | null } | null };
@@ -61,6 +62,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [toast, setToast] = useState("");
   const [dashboardData, setDashboardData] = useState<DashboardSnapshot | null>(null);
   const [dashboardLoading, setDashboardLoading] = useState(true);
+  const [dashboardRefresh, setDashboardRefresh] = useState(0);
   const [dashboardError, setDashboardError] = useState("");
   const [selectedDay, setSelectedDay] = useState(() => new Date().getDate());
   const [dailyGoal, setDailyGoal] = useState(() => Number(window.localStorage.getItem("study-system:daily-goal")) || 30);
@@ -123,6 +125,10 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [sessionType, setSessionType] = useState("Todos");
   const [subjectSearch, setSubjectSearch] = useState("");
   const [selectedSubjectName, setSelectedSubjectName] = useState<string | null>(null);
+  const [subjectEditor, setSubjectEditor] = useState<{ id?: string; name: string; color: string } | null>(null);
+  const [subjectSaving, setSubjectSaving] = useState(false);
+  const [topicEditor, setTopicEditor] = useState<{ subject_id: string; name: string } | null>(null);
+  const [topicSaving, setTopicSaving] = useState(false);
   const [questionSearch, setQuestionSearch] = useState("");
   const [questionKindFilter, setQuestionKindFilter] = useState("Todas");
   const [librarySearch, setLibrarySearch] = useState("");
@@ -141,6 +147,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [importTopic, setImportTopic] = useState("");
   const [importBusy, setImportBusy] = useState(false);
   const [workspaceQuestions, setWorkspaceQuestions] = useState<WorkspaceQuestion[]>([]);
+  const [workspaceTopics, setWorkspaceTopics] = useState<WorkspaceTopic[]>([]);
   const [workspaceQuestionsLoading, setWorkspaceQuestionsLoading] = useState(true);
   const [workspaceErrors, setWorkspaceErrors] = useState<WorkspaceError[]>([]);
   const [workspaceErrorsLoading, setWorkspaceErrorsLoading] = useState(true);
@@ -287,7 +294,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       const [subjectsResult, questionsResult, topicsResult, dueResult, answersResult, sessionsResult, reviewsResult] = await Promise.all([
         client.from("subjects").select("id,name,color").order("position"),
         client.from("questions").select("id,subject_id,created_at").is("deleted_at", null),
-        client.from("topics").select("id,subject_id"),
+        client.from("topics").select("id,subject_id,name,position").order("position"),
         client.from("card_states").select("question_id,due").lte("due", now.toISOString()),
         client.from("answers").select("question_id,correct,answered_at").gte("answered_at", yearAgo),
         client.from("study_sessions").select("active_ms,started_at").gte("started_at", todayStart),
@@ -301,6 +308,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       const subjectRows = subjectsResult.data ?? [];
       const questionRows = questionsResult.data ?? [];
       const topicRows = topicsResult.data ?? [];
+      setWorkspaceTopics(topicRows as WorkspaceTopic[]);
       const dueRows = dueResult.data ?? [];
       const answerRows = answersResult.data ?? [];
       const sessionRows = sessionsResult.data ?? [];
@@ -384,7 +392,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       }
     });
     return () => { active = false; };
-  }, []);
+  }, [dashboardRefresh]);
 
   useEffect(() => {
     const container = activityScrollRef.current;
