@@ -1,6 +1,8 @@
 import http from "node:http";
+import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
 
+mkdirSync("visual-review",{recursive:true});
 const now = new Date();
 const iso = (days = 0) => new Date(now.getTime() + days * 86400000).toISOString();
 const day = (days = 0) => iso(days).slice(0, 10);
