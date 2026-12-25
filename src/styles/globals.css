@@ -35,17 +35,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .ss-subject-block{margin-top:26px;padding-top:18px;border-top:1px solid var(--ss-border)}
 .ss-subject-heading{display:flex;justify-content:space-between;align-items:center;padding:0 9px 9px;color:var(--ss-muted);font-size:9px;font-weight:800;letter-spacing:1px}
 .ss-subject-heading button,.ss-account button{display:grid;place-items:center;width:26px;height:26px;border:0;border-radius:8px;background:transparent;color:var(--ss-muted)}
-.ss-subject-heading button:hover,.ss-account button:hover{background:var(--ss-accent-soft);color:var(--ss-accent)}
+.ss-subject-heading button:hover{background:var(--ss-accent-soft);color:var(--ss-accent)}
 .ss-subject-item{display:flex;align-items:center;gap:9px;width:100%;padding:8px 9px;border:0;border-radius:9px;background:transparent;color:var(--ss-text);text-align:left;font-size:11px}
 .ss-subject-item:hover{background:var(--ss-card)}
 .ss-subject-item i,.ss-subject-row>i{width:8px;height:8px;flex:none;border-radius:50%}
 .ss-subject-item span{flex:1}
 .ss-subject-item small{color:var(--ss-muted)}
-.ss-account{display:flex;align-items:center;gap:9px;margin-top:auto;padding:14px 4px 0;border-top:1px solid var(--ss-border)}
 .ss-avatar,.ss-top-avatar{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:12px;background:var(--ss-accent-soft);color:var(--ss-accent-strong);font-size:10px;font-weight:800}
-.ss-account-copy{display:grid;flex:1;gap:1px}
 .ss-account-copy b{font-size:11px}
-.ss-account-copy small{color:var(--ss-muted);font-size:10px}
 .ss-account button{margin-left:auto}
 .ss-mobile-close,.ss-scrim,.ss-mobile-menu{display:none}
 .ss-main{min-height:100vh;margin-left:282px}
@@ -635,7 +632,7 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
 .ss-collapse-button:hover{background:var(--ss-accent-soft);color:var(--ss-accent-strong);border-color:var(--ss-accent)}
 .ss-collapse-button svg{transform:rotate(180deg)}
 .ss-nav-item>svg{width:18px!important;height:18px!important;min-width:18px;flex:none}
-.ss-subject-heading button svg,.ss-account button svg{width:18px!important;height:18px!important}
+.ss-subject-heading button svg{width:18px!important;height:18px!important}
 .ss-sidebar.is-collapsed{width:58px}
 .ss-sidebar.is-collapsed .ss-nav-panel{display:none}
 .ss-sidebar.is-collapsed .ss-rail{width:58px;min-width:58px}
@@ -747,7 +744,7 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
 .ss-app svg{flex-shrink:0}
 .ss-rail-button svg,.ss-nav-item svg{width:18px!important;height:18px!important;stroke-width:1.8}
 .ss-icon-button svg,.ss-outline-button svg,.ss-search-trigger svg,.ss-action-button svg{width:18px;height:18px}
-.ss-subject-heading button svg,.ss-account button svg,.ss-more-button svg{width:17px;height:17px}
+.ss-subject-heading button svg, .ss-more-button svg{width:17px;height:17px}
 .ss-metric-icon{width:32px;height:32px;border-radius:10px}
 .ss-brand{width:38px;height:38px;border-radius:12px}
 .ss-brand-symbol svg{width:21px;height:21px;stroke-width:1.8}
@@ -1422,23 +1419,9 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
   background:#343233!important;
   color:#ffffff!important;
 }
-
-
-.ss-account .ss-avatar{
-  background:#fafaf9;
-  color:#191817;
-}
 .ss-app[data-theme="dark"] .ss-account .ss-avatar{
   background:#151415;
   color:#f4f3f2;
-}
-
-
-/* Avatar do perfil: contraste explícito por tema */
-.ss-app[data-theme="light"] .ss-sidebar .ss-account .ss-avatar,
-.ss-app:not([data-theme="dark"]) .ss-sidebar .ss-account .ss-avatar{
-  background:#fafaf9!important;
-  color:#191817!important;
 }
 .ss-app[data-theme="dark"] .ss-sidebar .ss-account .ss-avatar{
   background:#151415!important;
@@ -1470,19 +1453,12 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
   background:#fafaf9!important;
   color:#191817!important;
 }
-.ss-app[data-theme="dark"] .ss-account .ss-avatar{
-  background:#151415!important;
-  color:#f4f3f2!important;
-}
 
 
 /* Borda do ícone de perfil em contraste com o tema ativo */
 .ss-app .ss-account .ss-avatar{
   border:1px solid #191817!important;
   box-sizing:border-box;
-}
-.ss-app[data-theme="dark"] .ss-account .ss-avatar{
-  border-color:#f4f3f2!important;
 }
 
 
@@ -1498,40 +1474,13 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
   letter-spacing:.04em!important;
   line-height:1!important;
 }
-
-
-/* Botão de perfil alinhado aos botões da navegação lateral */
-.ss-account .ss-account-button{
-  appearance:none!important;
-  display:grid!important;
-  place-items:center!important;
-  width:34px!important;
-  height:34px!important;
-  min-width:34px!important;
-  margin:0!important;
-  padding:0!important;
-  border:0!important;
-  border-radius:9px!important;
-  background:#191817!important;
-  color:#ffffff!important;
-  font:700 11px/1 inherit!important;
-  letter-spacing:.04em!important;
-  cursor:pointer!important;
-  transition:background .16s ease,color .16s ease,transform .16s ease!important;
-}
 .ss-account .ss-account-button:hover,
 .ss-account .ss-account-button:focus-visible{
   background:#343233!important;
   color:#ffffff!important;
 }
-.ss-account .ss-account-button:active{transform:scale(.97)}
 .ss-app[data-theme="dark"] .ss-account .ss-account-button{
   background:#191817!important;
-  color:#ffffff!important;
-}
-.ss-app[data-theme="dark"] .ss-account .ss-account-button:hover,
-.ss-app[data-theme="dark"] .ss-account .ss-account-button:focus-visible{
-  background:#343233!important;
   color:#ffffff!important;
 }
 
