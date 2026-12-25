@@ -12,10 +12,10 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
       locale={ptBR}
       theme={{
         token: {
-          colorPrimary: "#934AC5",
-          colorInfo: "#934AC5",
+          colorPrimary: "#c2410c",
+          colorInfo: "#c2410c",
           borderRadius: 12,
-          fontFamily: '"DM Sans", sans-serif',
+          fontFamily: '"Inter", "DM Sans", sans-serif',
           controlHeight: 40,
         },
       }}
