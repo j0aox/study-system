@@ -614,6 +614,26 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     } finally { setImportBusy(false); }
   };
 
+  const exportBackup = async () => {
+    if (!supabase || backupBusy) return;
+    setBackupBusy(true);
+    try {
+      const tables = ["subjects","topics","questions","question_versions","card_states","review_logs","answers","study_sessions","exams","exam_items","events","goals","achievements","tags","imports","activity_log","preferences"] as const;
+      const results = await Promise.all(tables.map(table => supabase.from(table).select("*")));
+      const failed = results.find(result => result.error);
+      if (failed?.error) throw new Error(failed.error.message);
+      const data = Object.fromEntries(tables.map((table,index) => [table, results[index].data ?? []]));
+      const backup = { app: "Study System", version: 1, exported_at: new Date().toISOString(), data };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url; link.download = "study-system-backup-" + new Date().toISOString().slice(0,10) + ".json";
+      document.body.appendChild(link); link.click(); link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      notify("Backup completo exportado.");
+    } catch (error) { notify(error instanceof Error ? error.message : "Não foi possível exportar o backup."); }
+    finally { setBackupBusy(false); }
+  };
   const notify = (message: string) => {
     setToast(message);
     window.setTimeout(() => setToast(""), 2600);
