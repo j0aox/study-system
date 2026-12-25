@@ -70,7 +70,7 @@ export default function Exams() {
       <Card className="!p-0 overflow-hidden">
         <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-line">
           <h2 className="text-sm font-semibold">Provas e Simulados</h2>
-          <Button aria-expanded={setup} onClick={() => setSetup(!setup)}>{setup ? "Fechar" : "Iniciar Simulado"}</Button>
+          <span className="text-xs text-muted">{data?.exams.length ?? 0} avaliações registradas</span>
         </div>
         {!data?.exams.length ? <p className="px-5 py-8 text-sm text-muted text-center">Nenhum simulado ainda.</p> : <div className="overflow-x-auto"><table className="w-full text-xs">
           <thead><tr><th>Avaliação</th><th className="max-sm:hidden">Data</th><th>Nota</th><th>Status</th><th>Ação</th></tr></thead>
