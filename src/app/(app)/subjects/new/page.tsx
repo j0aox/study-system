@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/components/app";
-import { Button, Card, Input } from "@/components/ui";
+import { Button, Card, Input, PageHeader } from "@/components/ui";
 import { supabase } from "@/lib/supabase/client";
 
 
@@ -30,20 +30,23 @@ export default function NewSubject() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-4">
-      <Link href="/subjects" className="text-xs font-medium text-muted">← Voltar para matérias</Link>
-      <Card className="!p-6">
-        <h2 className="text-base font-semibold mb-4">Adicionar Nova Matéria</h2>
-        <form className="space-y-4" onSubmit={save}>
-          <Input label="Nome da matéria" required value={name} onChange={(e) => setName(e.target.value)} />
-          <div className="space-y-2">
-            <div className="flex justify-between"><span className="text-xs font-semibold">Primeiros assuntos</span><button type="button" className="text-xs font-semibold text-primary" onClick={() => setList([...list, ""])}>+ Assunto</button></div>
-            {list.map((v, i) => <div key={i} className="flex gap-2"><Input placeholder={`Assunto ${i + 1}`} value={v} onChange={(e) => setList(list.map((x, n) => (n === i ? e.target.value : x)))} />
-              <Button type="button" variant="ghost" aria-label="Remover assunto" disabled={list.length === 1} onClick={() => setList(list.filter((_, n) => n !== i))}>✕</Button></div>)}
-          </div>
-          <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={() => router.push("/subjects")}>Cancelar</Button><Button disabled={busy}>Criar matéria</Button></div>
-        </form>
-      </Card>
+    <div className="mx-auto max-w-5xl space-y-5">
+      <Link href="/subjects" className="inline-flex text-sm text-muted underline underline-offset-4">← Voltar para matérias</Link>
+      <PageHeader eyebrow="ORGANIZAÇÃO DO CONHECIMENTO" title="Nova matéria" description="Crie uma área de estudo e, se quiser, já comece organizando seus assuntos." />
+      <form className="grid gap-4 lg:grid-cols-[.85fr_1.15fr]" onSubmit={save}>
+        <Card className="!p-6 md:!p-7 space-y-5">
+          <div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-fg text-bg text-xs font-semibold">01</span><div><p className="eyebrow">IDENTIFICAÇÃO</p><h2 className="font-semibold mt-0.5">Área de estudo</h2></div></div>
+          <Input label="Nome da matéria" placeholder="Ex.: Fisiologia, Bioquímica..." required value={name} onChange={(e)=>setName(e.target.value)} />
+          <div className="rounded-xl bg-subtle p-4"><p className="text-sm font-medium">Uma estrutura simples</p><p className="mt-1 text-xs leading-relaxed text-muted">A matéria funciona como uma coleção. Os assuntos ajudam a filtrar questões e entender onde seu desempenho precisa melhorar.</p></div>
+        </Card>
+        <Card className="!p-6 md:!p-7 space-y-4">
+          <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-fg text-bg text-xs font-semibold">02</span><div><p className="eyebrow">ESTRUTURA INICIAL</p><h2 className="font-semibold mt-0.5">Assuntos</h2></div></div><span className="text-xs text-muted">{list.filter(x=>x.trim()).length} adicionados</span></div>
+          <p className="text-sm text-muted">Adicione os principais tópicos agora ou deixe para organizar depois.</p>
+          <div className="space-y-2">{list.map((v,i)=><div key={i} className="flex items-center gap-2 rounded-xl border border-line p-2"><span className="grid size-7 shrink-0 place-items-center rounded-lg bg-subtle text-xs font-semibold tabular-nums">{String(i+1).padStart(2,"0")}</span><Input aria-label={`Assunto ${i+1}`} placeholder={`Nome do assunto ${i+1}`} value={v} onChange={(e)=>setList(list.map((x,n)=>n===i?e.target.value:x))} className="border-0 bg-transparent shadow-none focus:border-0" /><Button type="button" variant="ghost" aria-label="Remover assunto" disabled={list.length===1} onClick={()=>setList(list.filter((_,n)=>n!==i))}>×</Button></div>)}</div>
+          <Button type="button" variant="outline" className="w-full" onClick={()=>setList([...list,""])}>+ Adicionar outro assunto</Button>
+        </Card>
+        <div className="lg:col-span-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-2"><Button type="button" variant="outline" onClick={()=>router.push("/subjects")}>Cancelar</Button><Button disabled={busy} className="sm:min-w-44">{busy?"Criando…":"Criar matéria"}</Button></div>
+      </form>
     </div>
   );
 }
