@@ -678,7 +678,6 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     setImportMapping({});
     setImportSubject("");
     setImportTopic("");
-    setSelectedImportRows(new Set());
     setImportSourceLines([]);
     notify("Importação cancelada. Nenhuma questão desta prévia foi salva.");
   };
