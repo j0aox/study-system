@@ -113,6 +113,13 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   }, []);
 
   useEffect(() => {
+    if (window.localStorage.getItem("study-system:dashboard-layout-v3") === "true") return;
+    setDashboardVisible(current => Array.from(new Set([...current, "priorities"])));
+    setDashboardOrder(current => current.includes("priorities") ? current : [...current, "priorities"]);
+    window.localStorage.setItem("study-system:dashboard-layout-v3", "true");
+  }, []);
+
+  useEffect(() => {
     window.localStorage.setItem("study-system:dashboard-visible", JSON.stringify(dashboardVisible));
   }, [dashboardVisible]);
 
