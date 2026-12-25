@@ -15,7 +15,7 @@ const RATINGS = [["again", "Errei"], ["hard", "Difícil"], ["good", "Bom"], ["ea
 
 export default function Study({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { prefs, savePrefs, fail } = useApp();
+  const { prefs, savePrefs, fail, subjects, topics } = useApp();
   const [session, setSession] = useState<Session>();
   const [index, setIndex] = useState(0);
   const [question, setQuestion] = useState<Question>();
@@ -162,10 +162,11 @@ export default function Study({ params }: { params: Promise<{ id: string }> }) {
           <Button variant="ghost" className="!px-3" aria-label="Tela cheia" onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()}><Maximize size={16} /></Button>
         </div>
       </header>
-      <main className="w-full max-w-5xl mx-auto flex-1 flex flex-col justify-center gap-5 p-4 sm:p-6 lg:p-8">
+      <main className="w-full max-w-6xl mx-auto flex-1 grid content-center xl:grid-cols-[minmax(0,1fr)_17rem] gap-5 p-4 sm:p-6 lg:p-8">
 
       {!question ? <p role="status" className="text-muted">Carregando…</p> : (
         <>
+          <div className="min-w-0 flex flex-col gap-5">
           <Card className={cx("space-y-6 md:!p-12 shadow-sm !rounded-3xl min-h-[360px] justify-center", question.type === "flashcard" && "flip")} key={`${question.id}-${question.type === "flashcard" && revealed}`}>
             <div className="flex justify-between items-center border-b border-line pb-4">
               <div className="flex flex-wrap items-center gap-2"><span className={cx("rounded-full px-2.5 py-1 text-xs font-medium", revealed ? "bg-success/15 text-success" : "bg-primary/10 text-primary")}>{question.type === "flashcard" ? (revealed ? "Verso · Resposta" : "Frente · Pergunta") : "Múltipla escolha"}</span>
@@ -207,6 +208,14 @@ export default function Study({ params }: { params: Promise<{ id: string }> }) {
               <Button variant="ghost" onClick={() => go(index + 1)}>Pular →</Button>
             </div>
           </div>
+          </div>
+          <aside className="hidden xl:flex flex-col gap-4">
+            <Card className="!p-5"><p className="eyebrow uppercase tracking-[.18em]">CONTEXTO</p><p className="mt-3 text-sm font-semibold">{subjects.find(s=>s.id===question.subject_id)?.name ?? "Estudo geral"}</p><p className="mt-1 text-xs text-muted">{topics.find(t=>t.id===question.topic_id)?.name ?? "Sem assunto definido"}</p>
+              <div className="mt-5 border-t border-line pt-4"><span className="text-xs text-muted">Questão atual</span><b className="block mt-1 text-3xl tabular-nums">{index+1}<span className="text-base text-muted font-normal"> / {total}</span></b><div className="mt-3 h-1.5 rounded-full bg-subtle overflow-hidden"><div className="h-full bg-fg rounded-full" style={{width:`${100*index/total}%`}}/></div></div>
+            </Card>
+            <Card className="!p-5"><p className="text-sm font-semibold">Atalhos de estudo</p><dl className="mt-3 space-y-3 text-xs"><div className="flex justify-between gap-2"><dt className="text-muted">Revelar resposta</dt><dd className="font-medium">Espaço</dd></div><div className="flex justify-between gap-2"><dt className="text-muted">Questão anterior</dt><dd className="font-medium">←</dd></div><div className="flex justify-between gap-2"><dt className="text-muted">Próxima questão</dt><dd className="font-medium">→</dd></div><div className="flex justify-between gap-2"><dt className="text-muted">Avaliar resposta</dt><dd className="font-medium">1–4</dd></div></dl></Card>
+            <Card className="!p-5"><p className="text-xs text-muted">Dica</p><p className="mt-1 text-sm leading-relaxed">Tente recuperar a resposta antes de revelar. O esforço de lembrar fortalece a memória.</p></Card>
+          </aside>
         </>
       )}
       </main>
