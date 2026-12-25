@@ -64,8 +64,8 @@ export default function Import() {
   };
 
   return (
-    <>
-      <Title>Importar do NotebookLM</Title>
+    <div className="mx-auto max-w-4xl space-y-5">
+      <section><p className="eyebrow mb-2">ENTRADA DE CONTEÚDO</p><h2 className="text-3xl font-semibold tracking-tight">Importar questões</h2><p className="text-sm text-muted mt-2">Traga seus materiais estruturados e revise os dados antes de adicioná-los à biblioteca.</p></section>
       <ol className="grid grid-cols-3 gap-2 mb-4">{["1. Escolher arquivo", "2. Conferir campos", "3. Importar"].map((label, i) => {
         const current = rows ? 2 : file ? 1 : 0;
         return <li key={label} aria-current={i === current ? "step" : undefined} className={`border-t-4 pt-2 text-xs font-semibold ${i <= current ? "border-primary" : "border-line text-muted"}`}>{label}</li>;
@@ -130,6 +130,6 @@ export default function Import() {
           <Button onClick={() => setEditing(undefined)}>Concluir</Button>
         </div>
       </Modal>}
-    </>
+    </div>
   );
 }
