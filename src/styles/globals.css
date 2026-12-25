@@ -2759,10 +2759,18 @@ body {background:var(--ss-bg);padding:0}
   cursor:pointer;
 }
 .ss-import-selection-toolbar label input,
-.ss-import-row > input[type="checkbox"],
-.ss-import-row label input[type="checkbox"] {
-  accent-color:var(--ss-accent);
-}
+.ss-import-row-controls input[type="checkbox"] { accent-color:var(--ss-accent); }
+.ss-import-selection-toolbar > span { margin-right:auto; }
+.ss-import-selection-toolbar button,
+.ss-import-actions button { display:inline-flex; align-items:center; justify-content:center; gap:7px; }
+.ss-import-row { display:flex; align-items:flex-start; gap:12px; }
+.ss-import-row-controls { display:flex; flex:0 0 94px; flex-direction:column; gap:9px; padding-top:3px; }
+.ss-import-row-controls label { display:flex; align-items:center; gap:6px; color:var(--ss-muted); font-size:11px; font-weight:600; cursor:pointer; }
+.ss-import-row-copy { display:grid; flex:1 1 auto; min-width:0; gap:4px; }
+.ss-import-row-copy > b { color:var(--ss-text); font-size:13px; line-height:1.5; }
+.ss-import-row-copy > small { color:var(--ss-muted); line-height:1.5; overflow-wrap:anywhere; }
+.ss-import-row-copy > em,
+.ss-import-row-copy > i { font-size:11px; font-style:normal; }
 .ss-import-selection-toolbar > span { margin-right:auto; }
 .ss-import-selection-toolbar button,
 .ss-import-actions button { display:inline-flex; align-items:center; justify-content:center; gap:7px; }
