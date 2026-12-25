@@ -1471,3 +1471,40 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 
 .ss-page-wrap:has(.ss-workspace-card){font-family:Inter,system-ui,sans-serif}
 .ss-page-wrap:has(.ss-workspace-card) h1,.ss-page-wrap:has(.ss-workspace-card) h2,.ss-page-wrap:has(.ss-workspace-card) h3{font-family:Inter,system-ui,sans-serif}
+
+
+/* Functional question editor and import workflow */
+.ss-question-row-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0}
+.ss-question-row-actions button{border:1px solid var(--ss-border);border-radius:9px;padding:7px 10px;color:var(--ss-muted);font-size:11px;font-weight:650}
+.ss-question-row-actions button:hover{border-color:var(--ss-accent);color:var(--ss-accent)}
+.ss-question-editor-dialog{width:min(760px,calc(100vw - 32px));max-height:min(88dvh,900px);overflow:auto}
+.ss-question-editor-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.ss-question-editor-fields>label,.ss-question-editor-wide{display:flex;flex-direction:column;gap:7px;color:var(--ss-muted);font-size:12px;font-weight:650;min-width:0}
+.ss-question-editor-wide{grid-column:1/-1}
+.ss-question-editor-fields input:not([type=radio]),.ss-question-editor-fields select,.ss-question-editor-fields textarea,.ss-question-option-edit input{width:100%;min-width:0;border:1px solid var(--ss-border);border-radius:10px;background:var(--ss-bg);color:var(--ss-text);padding:10px 12px;font:inherit;font-weight:450;outline:none}
+.ss-question-editor-fields input:focus,.ss-question-editor-fields select:focus,.ss-question-editor-fields textarea:focus{border-color:var(--ss-accent);box-shadow:0 0 0 3px var(--ss-accent-soft)}
+.ss-question-editor-label{display:block;color:var(--ss-muted);font-size:12px;font-weight:650;margin-bottom:8px}
+.ss-question-option-edit{display:flex;align-items:center;gap:10px;margin:7px 0}
+.ss-question-option-edit input[type=radio]{width:16px;height:16px;accent-color:var(--ss-accent);flex-shrink:0}
+.ss-question-option-edit input:not([type=radio]){flex:1}
+.ss-import-destination{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.ss-import-destination label,.ss-import-mapping-grid label{display:flex;flex-direction:column;gap:7px;color:var(--ss-muted);font-size:12px;font-weight:650}
+.ss-import-destination select,.ss-import-mapping-grid select{width:100%;min-width:0;border:1px solid var(--ss-border);border-radius:10px;background:var(--ss-bg);color:var(--ss-text);padding:10px 11px;font:inherit;font-weight:450}
+.ss-import-mapping{border-top:1px solid var(--ss-border);border-bottom:1px solid var(--ss-border);padding:13px 0;margin:14px 0}
+.ss-import-mapping summary{cursor:pointer;font-size:13px;font-weight:650;color:var(--ss-text)}
+.ss-import-mapping-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.ss-import-mapping>p{font-size:11px;color:var(--ss-muted)}
+.ss-import-summary{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.ss-import-summary span{padding:6px 9px;border-radius:8px;background:var(--ss-soft);color:var(--ss-muted);font-size:11px}
+.ss-import-rows{display:grid;gap:8px;max-height:430px;overflow:auto;margin:12px 0}
+.ss-import-row{border:1px solid var(--ss-border);border-radius:12px;padding:11px;background:var(--ss-card)}
+.ss-import-row>label{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.ss-import-row input{margin-top:3px;accent-color:var(--ss-accent);flex-shrink:0}
+.ss-import-row label>span{display:grid;gap:5px;min-width:0}
+.ss-import-row b{font-size:12px;line-height:1.45;color:var(--ss-text);font-weight:650}
+.ss-import-row small{font-size:11px;line-height:1.5;color:var(--ss-muted);overflow-wrap:anywhere}
+.ss-import-row em,.ss-import-row i{font-size:10px;font-style:normal;color:var(--ss-danger,var(--ss-accent))}
+.ss-import-row i{color:var(--ss-warning,#a16207)}
+.ss-import-layout .ss-primary-button{min-height:42px;border:0;border-radius:999px;background:var(--ss-accent);color:white;padding:0 20px;font-size:12px;font-weight:700}
+.ss-import-layout .ss-primary-button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:640px){.ss-question-editor-fields,.ss-import-destination,.ss-import-mapping-grid{grid-template-columns:1fr}.ss-question-editor-wide{grid-column:auto}.ss-question-row-actions{width:100%;margin-left:0}.ss-question-row-actions button{flex:1}}
