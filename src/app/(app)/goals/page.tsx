@@ -37,17 +37,22 @@ export default function Goals() {
   return (
     <div className="mx-auto max-w-[1440px] space-y-5">
       <PageHeader eyebrow="RITMO E CONSISTÊNCIA" title="Metas" description="Defina um ritmo sustentável e acompanhe seu progresso." />
+      <section className="grid gap-0 overflow-hidden rounded-[1.75rem] border border-line bg-card md:grid-cols-[1fr_auto]">
+        <div className="p-6 md:p-8"><p className="eyebrow uppercase tracking-[.2em]">SEU RITMO DE APRENDIZAGEM</p><h3 className="mt-3 text-2xl md:text-3xl font-semibold tracking-tight">Consistência antes da intensidade.</h3><p className="mt-2 max-w-lg text-sm text-muted">Metas pequenas e sustentáveis ajudam a transformar estudo em hábito. Ajuste seus alvos conforme sua rotina.</p></div>
+        <div className="bg-fg text-bg p-6 md:min-w-56 flex md:flex-col justify-between gap-4"><div><span className="text-xs uppercase tracking-wider opacity-60">Sequência atual</span><b className="block mt-2 text-5xl font-semibold tabular-nums">{data.days}</b><span className="text-xs opacity-65">{data.days===1?"dia de estudo":"dias de estudo"}</span></div><div className="text-xs opacity-70">{suggestion ? `Ritmo sugerido: ${suggestion} questões/dia` : "Continue estudando para receber uma sugestão baseada no histórico."}</div></div>
+      </section>
       <div className="grid md:grid-cols-3 gap-4 mb-4">{data.goals.map((g) => {
         const value = goalProgress(g, data.answers, data.today);
         const p = Math.min(100, Math.round((100 * value) / g.target));
-        return <Card key={g.id} className="space-y-3">
-          <div className="flex justify-between gap-2"><h2 className="text-sm font-semibold">{KINDS[g.kind]}{g.subject_id ? `, ${subjects.find((x) => x.id === g.subject_id)?.name}` : ""}</h2><span className="text-xs font-bold text-primary">{p}%</span></div>
-          <p className="text-2xl font-bold tabular-nums">{value} <span className="text-sm font-normal text-muted">/ {g.target}</span></p>
+        return <Card key={g.id} className="!p-5 space-y-4">
+          <div className="flex justify-between gap-2"><div><p className="eyebrow">{g.subject_id ? subjects.find((x) => x.id === g.subject_id)?.name : "GERAL"}</p><h2 className="text-sm font-semibold mt-1">{KINDS[g.kind]}</h2></div><span className="rounded-full bg-subtle px-2.5 py-1 text-xs font-semibold tabular-nums">{p}%</span></div>
+          <p className="text-3xl font-semibold tracking-tight tabular-nums">{value}<span className="ml-1 text-sm font-normal text-muted">/ {g.target}</span></p>
           <Progress label={KINDS[g.kind]} percent={p} />
+          <p className="text-xs text-muted">{Math.max(0,g.target-value)} restantes para alcançar o alvo.</p>
         </Card>;
       })}</div>
 <div className="space-y-4 mb-6">
-      <Card className="flex items-center justify-between gap-3 !border-primary/40"><p className="text-sm font-semibold">Sequência atual</p><p className="text-3xl font-bold tabular-nums">{data.days} {data.days === 1 ? "dia" : "dias"}</p></Card>
+      
       <Card className="space-y-4">
         {!data.goals.length && <p className="text-sm text-muted">Nenhuma meta criada.</p>}
         {data.goals.map((g) => <div key={g.id} className="flex flex-wrap gap-3 items-end">
