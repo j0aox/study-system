@@ -157,55 +157,42 @@ function App() {
   </aside>;
 
   const dashboard = <>
-    {pageHeader("SEXTA-FEIRA, 25 DE DEZEMBRO", "Seu estudo, com intenção.", "Um passo consistente hoje vale mais do que uma maratona ocasional.", <div className="ss-heading-actions"><span className="ss-live-pill badge badge-outline"><i />DADOS DE EXEMPLO</span><button className="ss-outline-button" onClick={() => setSearchOpen(true)}><RiSearchLine size={16} />Buscar <kbd>Ctrl K</kbd></button></div>)}
-    <section className="ss-focus-banner">
-      <div className="ss-focus-copy">
-        <span className="ss-focus-kicker"><RiTimeLine size={14} /> PLANO DE ESTUDOS · REVISÕES</span>
-        <h2>Revisões programadas para hoje</h2>
-        <p>Continue o ciclo de aprendizagem com os conteúdos previstos para esta data. Priorize a recuperação ativa e acompanhe seu progresso ao longo das sessões.</p>
-        <div className="ss-focus-progress">
-          <div><span>Meta diária de revisões</span><b>12 de 30 concluídas</b></div>
-          <div className="ss-progress-track"><i style={{ width: "40%" }} /></div>
-        </div>
-        <button onClick={() => navigate("Meu dia")} className="ss-banner-link">Acessar plano de revisão <RiArrowRightLine size={16} /></button>
-      </div>
-      <div className="ss-focus-summary" aria-label="Resumo da fila de revisão">
-        <div className="ss-focus-total"><strong>18</strong><span>pendentes</span></div>
-        <div className="ss-focus-summary-divider" />
-        <div className="ss-focus-detail"><span>Distribuídas em</span><b>2 matérias</b></div>
-        <div className="ss-focus-detail"><span>Meta diária</span><b>30 cartões</b></div>
-      </div>
+    {pageHeader("VISÃO GERAL", "Painel", "Acompanhe suas revisões, organize a rotina e veja seu progresso.", <div className="ss-heading-actions"><button className="ss-outline-button" onClick={() => setSearchOpen(true)}><RiSearchLine size={16} />Buscar <kbd>Ctrl K</kbd></button><button className="ss-outline-button" onClick={() => navigate("Meu dia")}><RiTargetLine size={16} />Meta: 12/30</button><button className="ss-outline-button" onClick={() => notify("Você está em dia com as notificações.")}><RiNotification3Line size={16} />1</button><ActionButton onPress={() => navigate("Questões")}><RiAddLine size={16} />Nova pergunta</ActionButton></div>)}
+    <section className="ss-metrics-grid ss-dashboard-kpis">
+      <article className="ss-metric-card metric-hot"><span>Revisões pendentes</span><b>18</b><small>Itens previstos para hoje</small></article>
+      <article className="ss-metric-card"><span>Taxa de acerto</span><b>76%</b><small>Desempenho recente</small></article>
+      <article className="ss-metric-card"><span>Tempo estudado hoje</span><b>34 min</b><small>Em 2 sessões de estudo</small></article>
     </section>
-    <section className="ss-metrics-grid">
-      <article className="ss-metric-card metric-purple"><div className="ss-metric-top"><span>Revisões pendentes</span><span className="ss-metric-icon"><RiTimeLine /></span></div><b>18</b><small><i className="ss-trend-neutral">Fila FSRS</i> para hoje</small></article>
-      <article className="ss-metric-card metric-blue"><div className="ss-metric-top"><span>Precisão recente</span><span className="ss-metric-icon"><RiTargetLine /></span></div><b>76<em>%</em></b><small><i className="ss-trend-up">+4,2%</i> em relação à semana passada</small></article>
-      <article className="ss-metric-card metric-green"><div className="ss-metric-top"><span>Tempo de foco</span><span className="ss-metric-icon"><RiFlashlightLine /></span></div><b>34<em>min</em></b><small>Hoje, em 2 sessões</small></article>
-      <article className="ss-metric-card metric-orange"><div className="ss-metric-top"><span>Sequência atual</span><span className="ss-metric-icon"><RiFireLine /></span></div><b>7<em> dias</em></b><small>Seu ritmo está consistente</small></article>
-    </section>
+    <div className="ss-dashboard-quick">
+      <button onClick={() => navigate("Questões")}><RiAddLine size={16} />Nova pergunta</button>
+      <button onClick={() => navigate("Matérias")}><RiBookOpenLine size={16} />Nova matéria</button>
+      <button onClick={() => navigate("Meu dia")}><RiTargetLine size={16} />Personalizar hoje</button>
+      <button onClick={() => navigate("Estatísticas")}><RiBarChartBoxLine size={16} />Estatísticas</button>
+    </div>
     <div className="ss-dashboard-grid">
       <section className="ss-surface ss-agenda-card">
-        <div className="ss-section-heading"><div><span className="ss-overline">ORGANIZAÇÃO</span><h3>Agenda de estudo</h3><p>Dezembro de 2026</p></div><button className="ss-text-button" onClick={() => setMonthView(value => !value)}>{monthView ? "Ver semana" : "Ver mês"} <RiArrowRightSLine /></button></div>
-        <div className={"ss-calendar " + (monthView ? "is-month" : "")}>{monthView && ["D","S","T","Q","Q","S","S"].map((day, index) => <span className="ss-weekday" key={index}>{day}</span>)}{allDays.map(day => <button key={day} onClick={() => setSelectedDay(day)} className={"ss-calendar-day " + (selectedDay === day ? "is-selected" : "") + (day >= 25 ? " has-activity" : "")}><small>{monthView ? "" : ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"][(day + 1) % 7]}</small><b>{day}</b></button>)}</div>
-        <div className="ss-agenda-divider"><div><span className="ss-overline">SEXTA · {selectedDay} DE DEZEMBRO</span><h4>O que está na agenda</h4></div><button className="ss-add-event" onClick={() => setEventOpen(true)}><RiAddLine size={16} />Evento</button></div>
+        <div className="ss-section-heading"><div><h3>Agenda de estudo</h3><p>Dezembro de 2026</p></div><button className="ss-text-button" onClick={() => setMonthView(value => !value)}>{monthView ? "Ver semana" : "Ver mês"}</button></div>
+        <div className={"ss-calendar " + (monthView ? "is-month" : "")}>{monthView && ["D","S","T","Q","Q","S","S"].map((day,index) => <span className="ss-weekday" key={index}>{day}</span>)}{allDays.map(day => <button key={day} onClick={() => setSelectedDay(day)} className={"ss-calendar-day " + (selectedDay === day ? "is-selected" : "") + (day >= 25 ? " has-activity" : "")}><small>{monthView ? "" : ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"][(day + 1) % 7]}</small><b>{day}</b></button>)}</div>
+        <div className="ss-agenda-divider"><div><h4>Agenda e revisões · dia {selectedDay}</h4></div><button className="ss-add-event" onClick={() => setEventOpen(true)}><RiAddLine size={16} />Evento</button></div>
         <div className="ss-timeline">
-          {selectedDay === 25 && <><div className="ss-timeline-item"><i className="timeline-violet" /><div><small>14:00 — 16:00 · AVALIAÇÃO</small><b>Revisão de Bioquímica</b><span>Metabolismo energético · 24 questões</span></div><button onClick={() => navigate("Meu dia")} aria-label="Abrir sessão"><RiArrowRightLine /></button></div><div className="ss-timeline-item"><i className="timeline-amber" /><div><small>16:30 — 17:00 · PLANEJAMENTO</small><b>Leitura de Nutrição Clínica</b><span>DRIs e recomendações nutricionais</span></div><button onClick={() => navigate("Meu dia")} aria-label="Abrir sessão"><RiArrowRightLine /></button></div></>}{savedEvents.filter(event => event.day === selectedDay).map(event => <div className="ss-timeline-item" key={event.id}><i className="timeline-amber" /><div><small>{event.time} · {event.type.toUpperCase()}</small><b>{event.title}</b><span>Compromisso adicionado por você</span></div><button onClick={() => setSavedEvents(current => current.filter(item => item.id !== event.id))} aria-label="Remover evento"><RiCloseLine /></button></div>)}{selectedDay !== 25 && savedEvents.every(event => event.day !== selectedDay) && <p className="ss-empty-day">Nenhuma atividade planejada. Use “Evento” para organizar este dia.</p>}
+          {selectedDay === 25 && <><div className="ss-timeline-item"><i className="timeline-violet" /><div><small>14:00 — 16:00 · PROVA</small><b>Prova de Bioquímica</b><span>Metabolismo energético · 24 questões</span></div><button onClick={() => navigate("Meu dia")} aria-label="Abrir sessão"><RiArrowRightLine /></button></div><div className="ss-timeline-item"><i className="timeline-amber" /><div><small>REVISÃO FSRS</small><b>Nutrição Clínica</b><span>DRIs e recomendações nutricionais</span></div><button onClick={() => navigate("Meu dia")} aria-label="Abrir sessão"><RiArrowRightLine /></button></div></>}
+          {savedEvents.filter(event => event.day === selectedDay).map(event => <div className="ss-timeline-item" key={event.id}><i className="timeline-amber" /><div><small>{event.time} · {event.type.toUpperCase()}</small><b>{event.title}</b><span>Compromisso adicionado por você</span></div><button onClick={() => setSavedEvents(current => current.filter(item => item.id !== event.id))} aria-label="Remover evento"><RiCloseLine /></button></div>)}
+          {selectedDay !== 25 && savedEvents.every(event => event.day !== selectedDay) && <p className="ss-empty-day">Nenhuma atividade planejada para este dia.</p>}
         </div>
       </section>
       <div className="ss-dashboard-side">
         <section className="ss-surface ss-chart-card">
-          <div className="ss-section-heading"><div><span className="ss-overline">CONSISTÊNCIA</span><h3>Carga de estudo</h3><p>Atividade nos últimos seis meses</p></div><span className="ss-chart-mark">2026</span></div>
-          <div className="ss-chart-legend"><span><i className="legend-main" />Revisões</span><span><i className="legend-soft" />Novas questões</span></div>
-          <div className="ss-chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData} margin={{ top: 8, right: 4, left: -24, bottom: 0 }}><defs><linearGradient id="reviewFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#9564C3" stopOpacity={0.23} /><stop offset="100%" stopColor="#9564C3" stopOpacity={0.01} /></linearGradient></defs><CartesianGrid strokeDasharray="3 5" vertical={false} stroke="var(--ss-border)" /><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "var(--ss-muted)", fontSize: 10 }} /><YAxis axisLine={false} tickLine={false} tick={{ fill: "var(--ss-muted)", fontSize: 10 }} /><RechartsTooltip contentStyle={{ borderRadius: 12, border: "1px solid var(--ss-border)", background: "var(--ss-card)", fontSize: 12 }} /><Area type="monotone" dataKey="revisoes" name="Revisões" stroke="#9564C3" strokeWidth={2.5} fill="url(#reviewFill)" /><Area type="monotone" dataKey="novas" name="Novas questões" stroke="#D49A68" strokeWidth={2} fill="transparent" strokeDasharray="5 4" /></AreaChart></ResponsiveContainer></div>
-          <div className="ss-chart-footer"><span>Maior volume da amostra</span><b>Dezembro · 142 revisões</b></div>
+          <div className="ss-section-heading"><div><h3>Carga de estudo</h3><p>Novas questões e revisões por mês</p></div><div className="ss-chart-tabs"><button className="is-active">Gráfico</button><button onClick={() => notify("A visualização em tabela será disponibilizada nesta área.")}>Tabela</button></div></div>
+          <div className="ss-chart-legend"><span><i className="legend-main" />Revisões FSRS</span><span><i className="legend-soft" />Novas questões</span></div>
+          <div className="ss-chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData} margin={{ top: 8, right: 4, left: -24, bottom: 0 }}><defs><linearGradient id="reviewFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#3B5BDB" stopOpacity={0.18} /><stop offset="100%" stopColor="#3B5BDB" stopOpacity={0.01} /></linearGradient></defs><CartesianGrid strokeDasharray="3 5" vertical={false} stroke="var(--ss-border)" /><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "var(--ss-muted)", fontSize: 10 }} /><YAxis axisLine={false} tickLine={false} tick={{ fill: "var(--ss-muted)", fontSize: 10 }} /><RechartsTooltip contentStyle={{ borderRadius: 10, border: "1px solid var(--ss-border)", background: "var(--ss-card)", fontSize: 12 }} /><Area type="monotone" dataKey="revisoes" name="Revisões FSRS" stroke="#3B5BDB" strokeWidth={2.5} fill="url(#reviewFill)" /><Area type="monotone" dataKey="novas" name="Novas questões" stroke="#77736F" strokeWidth={2} fill="transparent" strokeDasharray="5 4" /></AreaChart></ResponsiveContainer></div>
         </section>
         <section className="ss-surface ss-subject-card">
-          <div className="ss-section-heading"><div><span className="ss-overline">SEU ACERVO</span><h3>Matérias em movimento</h3></div><button className="ss-more-button" onClick={() => navigate("Matérias")}><RiMore2Fill /></button></div>
-          {subjects.map(subject => <button key={subject.name} className="ss-subject-row" onClick={() => { setSelectedSubjects([subject.name]); navigate("Meu dia"); }}><i style={{ background: subject.color }} /><span><b>{subject.name}</b><small>{subject.count} questões · {subject.topics.length} assuntos</small></span><span className="ss-subject-due">{subject.due}<small>pendentes</small></span><RiArrowRightSLine /></button>)}
+          <div className="ss-section-heading"><div><h3>Distribuição por matéria</h3></div><button className="ss-more-button" onClick={() => navigate("Matérias")}><RiMore2Fill /></button></div>
+          {subjects.map(subject => <button key={subject.name} className="ss-subject-row" onClick={() => { setSelectedSubjects([subject.name]); navigate("Meu dia"); }}><i style={{ background: subject.color }} /><span><b>{subject.name}</b><small>{subject.count} questões · {subject.topics.length} assuntos</small></span><span className="ss-subject-due">{subject.count}<small>questões</small></span><RiArrowRightSLine /></button>)}
         </section>
       </div>
     </div>
   </>;
-
   const studyPage = <>
     {pageHeader("SESSÃO PERSONALIZADA", "Prepare seu próximo bloco.", "Defina o recorte de conteúdo. O Study System organiza o restante.", <span className="ss-live-pill"><i />FILA DE REVISÃO · EXEMPLO</span>)}
     <div className="ss-study-layout">
