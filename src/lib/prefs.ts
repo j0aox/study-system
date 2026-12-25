@@ -7,7 +7,7 @@ export const WIDGETS = {
 export type WidgetId = keyof typeof WIDGETS;
 
 export type Prefs = {
-  theme: "system" | "light" | "dark";
+  theme: "system" | "light" | "dark" | "sepia" | "ocean";
   color: string;
   fontScale: number;
   animations: boolean;
