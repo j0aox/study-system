@@ -426,7 +426,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const refreshWorkspaceQuestions = async () => {
     if (!supabase) return;
     const { data, error } = await supabase.from("questions")
-      .select("id,type,statement,back,options,correct_option,explanation,notes,subject_id,topic_id,tags,difficulty,source,favorite,created_at,subjects(name),topics(name)")
+      .select("id,type,statement,back,options,correct_option,explanation,notes,subject_id,topic_id,tags,difficulty,source,favorite,dedupe_key,created_at,subjects(name),topics(name)")
       .is("deleted_at", null).order("created_at", { ascending: false }).limit(500);
     if (error) throw new Error(error.message);
     setWorkspaceQuestions((data ?? []) as unknown as WorkspaceQuestion[]);
