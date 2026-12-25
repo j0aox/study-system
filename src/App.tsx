@@ -38,11 +38,14 @@ const navGroups = [
   { title: "Desempenho", icon: ChartNoAxesColumn, items: [{ name: "Estatísticas", icon: ChartNoAxesColumn }, { name: "Caderno de erros", icon: Flag }, { name: "Metas", icon: Target }] },
 ] as const;
 
-function App({ onSignOut }: { onSignOut: () => Promise<void> }) {
-  const [page, setPage] = useState<Page>("Painel");
+function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displayName: string }) {
+  const [page, setPage] = useState<Page>(() => {
+    const saved = window.localStorage.getItem("study-system:page");
+    return saved && navGroups.some(group => group.items.some(item => item.name === saved)) ? saved as Page : "Painel";
+  });
   const [currentTime, setCurrentTime] = useState(() => new Date());
   const [activeGroup, setActiveGroup] = useState("Estudar");
-  const [theme, setTheme] = useState<Theme>("light");
+  const [theme, setTheme] = useState<Theme>(() => window.localStorage.getItem("study-system:theme") === "dark" ? "dark" : "light");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -80,6 +83,16 @@ function App({ onSignOut }: { onSignOut: () => Promise<void> }) {
   const [sessionLimit, setSessionLimit] = useState("20");
   const [sessionOrder, setSessionOrder] = useState("Urgência FSRS");
   const [sessionType, setSessionType] = useState("Todos");
+
+  useEffect(() => {
+    window.localStorage.setItem("study-system:theme", theme);
+  }, [theme]);
+
+  useEffect(() => {
+    window.localStorage.setItem("study-system:page", page);
+    const group = navGroups.find(item => item.items.some(entry => entry.name === page));
+    if (group) setActiveGroup(group.title);
+  }, [page]);
 
   useEffect(() => {
     const clock = window.setInterval(() => setCurrentTime(new Date()), 60_000);
@@ -334,7 +347,7 @@ function App({ onSignOut }: { onSignOut: () => Promise<void> }) {
   return <div className="ss-app" data-theme={theme}>
     {sidebar}
     <main className="ss-main">
-      <header className="ss-topbar"><button className="ss-mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Abrir navegação"><RiMenuLine /></button><div className="ss-breadcrumb"><span>STUDY SYSTEM</span><RiArrowRightSLine /><b>{pageTitle}</b></div><div className="ss-topbar-actions"><button className="ss-search-trigger" onClick={() => setSearchOpen(true)}><RiSearchLine size={16} /><span>Buscar em tudo</span><kbd>Ctrl K</kbd></button><IconButton label="Notificações" onPress={() => notify("Você está em dia com as notificações.")}><RiNotification3Line size={18} /></IconButton><span className="ss-top-avatar">SS</span></div></header>
+      <header className="ss-topbar"><button className="ss-mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Abrir navegação"><RiMenuLine /></button><div className="ss-breadcrumb"><span>STUDY SYSTEM</span><RiArrowRightSLine /><b>{pageTitle}</b></div><div className="ss-topbar-actions"><button className="ss-search-trigger" onClick={() => setSearchOpen(true)}><RiSearchLine size={16} /><span>Buscar em tudo</span><kbd>Ctrl K</kbd></button><IconButton label="Notificações" onPress={() => notify("Você está em dia com as notificações.")}><RiNotification3Line size={18} /></IconButton><span className="ss-top-avatar" title={displayName} aria-label={displayName}>{displayName.trim().split(/\\s+/).slice(0,2).map(part => part[0]).join("").toUpperCase()}</span></div></header>
       <div className="ss-page-wrap">
         {page === "Painel" && dashboard}
         {page === "Meu dia" && studyPage}
