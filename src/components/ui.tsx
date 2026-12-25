@@ -97,3 +97,38 @@ export const Gauge = ({ value, max, label, className }: { value: number; max: nu
       <text x="60" y="60" textAnchor="middle" fill="currentColor" fontSize="22" fontWeight="700">{p}%</text></svg>
     <figcaption className="text-xs opacity-80 mt-1">{label}</figcaption></figure>;
 };
+
+
+/** Cabeçalho consistente para páginas internas. */
+export function PageHeader({ eyebrow, title, description, actions }: {
+  eyebrow?: string;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  actions?: React.ReactNode;
+}) {
+  return <header className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <div className="min-w-0">
+      {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
+      <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">{title}</h2>
+      {description && <p className="mt-1.5 max-w-2xl text-sm text-muted">{description}</p>}
+    </div>
+    {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+  </header>;
+}
+
+/** Métrica compacta: valor em destaque e contexto sempre visível. */
+export function MetricCard({ label, value, detail, icon: Icon }: {
+  label: string;
+  value: React.ReactNode;
+  detail: React.ReactNode;
+  icon?: React.ComponentType<{ size?: number; className?: string }>;
+}) {
+  return <Card className="!p-4 md:!p-5">
+    <div className="flex items-center justify-between gap-3">
+      <span className="text-xs font-medium text-muted">{label}</span>
+      {Icon && <Icon size={17} className="text-muted" aria-hidden />}
+    </div>
+    <p className="mt-3 text-2xl md:text-3xl font-semibold tracking-tight tabular-nums">{value}</p>
+    <p className="mt-1 text-xs text-muted">{detail}</p>
+  </Card>;
+}

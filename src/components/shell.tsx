@@ -9,7 +9,6 @@ import { dayKey, goalProgress, type AnswerDay } from "@/lib/stats";
 import type { Goal } from "@/lib/types";
 import { useApp } from "./app";
 import { Palette } from "./palette";
-import { GoalRing } from "./goal-ring";
 import { button, Button, cx, Modal } from "./ui";
 
 const GROUPS = [
@@ -147,10 +146,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <div className="min-w-0"><h1 className="text-base font-bold truncate">{path === "/" ? "Painel" : current?.[1] ?? "Perguntas e Respostas"}</h1>
               <p className="text-xs text-muted truncate max-sm:hidden">{SUB[current?.[0] ?? ""]}</p></div>
             <div className="flex items-center gap-2">
-              <form role="search" className="hidden lg:flex items-center gap-2 rounded-full border border-(--card-line) bg-card px-3" onSubmit={(e) => { e.preventDefault(); router.push(`/library?q=${encodeURIComponent(String(new FormData(e.currentTarget).get("q")).trim())}`); }}>
-                <Search size={14} aria-hidden className="text-muted" /><input name="q" aria-label="Buscar questões" placeholder="Buscar..." className="w-32 min-h-9 bg-transparent text-xs" /></form>
-              <Link href="/editor/new" aria-label="Nova pergunta" className={button()}>+ <span className="max-sm:hidden">Nova Pergunta</span></Link>
-              <GoalRing />
+              <form role="search" className="hidden md:flex items-center gap-2 rounded-full border border-(--card-line) bg-card px-3" onSubmit={(e) => { e.preventDefault(); router.push(`/library?q=${encodeURIComponent(String(new FormData(e.currentTarget).get("q")).trim())}`); }}>
+                <Search size={14} aria-hidden className="text-muted" /><input name="q" aria-label="Buscar questões" placeholder="Buscar questões..." className="w-40 min-h-9 bg-transparent text-xs" /></form>
               <Button variant="outline" aria-label={`Notificações (${unread} não lidas)`} onClick={openNotes}>
                 <Bell size={16} />{unread > 0 && <span className="text-xs text-primary font-bold">{unread}</span>}</Button>
             </div>

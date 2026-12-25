@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRight, BookOpen, CalendarDays, Check, Clock3, Flame, Play, Target } from "lucide-react";
 import { LoadState, must, useApp, useLoad } from "@/components/app";
-import { Card } from "@/components/ui";
+import { Card, MetricCard, PageHeader } from "@/components/ui";
 import { Agenda } from "./calendar/events";
 import { supabase } from "@/lib/supabase/client";
 import { loadDay } from "@/lib/study";
@@ -48,28 +48,18 @@ export default function Dashboard() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-6">
-      <section className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow mb-2">SEU ESPAÇO DE APRENDIZAGEM · {new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>
-          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">{greeting}, {firstName}.</h2>
-          <p className="text-sm text-muted mt-2">Um passo de cada vez. Veja o que merece sua atenção hoje.</p>
-        </div>
-        <Link href="/today" className="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-5 py-3 text-sm font-medium hover:opacity-90">
-          <Play size={16} /> Começar a estudar <ArrowUpRight size={16} />
-        </Link>
-      </section>
+      <PageHeader
+        eyebrow={`SEU ESPAÇO DE APRENDIZAGEM · ${new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}`}
+        title={`${greeting}, ${firstName}.`}
+        description="Veja o que merece sua atenção e escolha o próximo passo."
+        actions={<Link href="/today" className="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-5 py-3 text-sm font-medium hover:opacity-90"><Play size={16} /> Começar a estudar <ArrowUpRight size={16} /></Link>}
+      />
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {[
-          { label: "Revisões pendentes", value: due, detail: due ? "Itens aguardando revisão" : "Tudo em dia", icon: BookOpen },
-          { label: "Precisão geral", value: total ? `${pct(correct, total)}%` : "—", detail: `${total} respostas registradas`, icon: Target },
-          { label: "Tempo de hoje", value: duration(ms), detail: "Tempo dedicado ao estudo", icon: Clock3 },
-          { label: "Fila de hoje", value: queue, detail: `${done} concluídos hoje`, icon: Check },
-        ].map((item) => <Card key={item.label} className="!p-4 md:!p-5">
-          <div className="flex items-center justify-between gap-3"><span className="text-xs font-medium text-muted">{item.label}</span><item.icon size={17} className="text-muted" /></div>
-          <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{item.value}</p>
-          <p className="mt-1 text-xs text-muted">{item.detail}</p>
-        </Card>)}
+      <section aria-label="Resumo do desempenho" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <MetricCard label="Revisões pendentes" value={due} detail={due ? "Itens aguardando revisão" : "Tudo em dia"} icon={BookOpen} />
+        <MetricCard label="Precisão geral" value={total ? `${pct(correct, total)}%` : "—"} detail={`${total} respostas registradas`} icon={Target} />
+        <MetricCard label="Tempo de hoje" value={duration(ms)} detail="Tempo dedicado ao estudo" icon={Clock3} />
+        <MetricCard label="Fila de hoje" value={queue} detail={`${done} concluídos hoje`} icon={Check} />
       </section>
 
       <section className="grid gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(300px,.85fr)]">
