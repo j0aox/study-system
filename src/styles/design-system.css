@@ -1205,3 +1205,27 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   .ss-dashboard-editbar-actions .ss-action-button { margin-left:auto; }
   .ss-dashboard-blocks.is-arranging .ss-dashboard-block> .ss-surface { padding-top:46px!important; }
 }
+
+
+/* Alças de arraste também nos três cards de resumo. */
+.ss-dashboard-metrics.is-arranging .ss-metric-group {
+  position:relative;
+  padding-top:48px!important;
+  transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease;
+}
+.ss-metric-drag-handle {
+  position:absolute; z-index:6; top:9px; right:11px;
+  display:inline-flex; align-items:center; justify-content:center;
+  width:32px; height:28px;
+  border:1px solid var(--ss-border); border-radius:999px;
+  background:var(--ss-soft); color:var(--ss-muted);
+  cursor:grab;
+}
+.ss-metric-drag-handle>span { font-size:18px; line-height:1; letter-spacing:-3px; }
+.ss-metric-drag-handle:hover { border-color:var(--ss-accent); background:var(--ss-accent-soft); color:var(--ss-accent); }
+.ss-dashboard-metrics.is-arranging .ss-metric-group.is-drop-target {
+  border-color:var(--ss-accent)!important;
+  box-shadow:0 0 0 2px var(--ss-accent-soft),var(--ss-shadow)!important;
+  transform:translateY(-2px);
+}
+.ss-dashboard-metrics.is-arranging .ss-metric-group.is-dragging { opacity:.48; }
