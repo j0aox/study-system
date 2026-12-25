@@ -5,7 +5,7 @@ import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import "../styles/auth.css";
 
 type AuthGateProps = {
-  children: (signOut: () => Promise<void>) => ReactNode;
+  children: (signOut: () => Promise<void>, displayName: string) => ReactNode;
 };
 
 type AuthStatus = "loading" | "signed-out" | "checking" | "authorized" | "denied";
@@ -28,6 +28,13 @@ export default function AuthGate({ children }: AuthGateProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const displayName = (() => {
+    const metadata = session?.user.user_metadata ?? {};
+    const candidate = metadata.full_name ?? metadata.name ?? metadata.display_name;
+    if (typeof candidate === "string" && candidate.trim()) return candidate.trim();
+    const emailName = session?.user.email?.split("@")[0]?.replace(/[._-]+/g, " ").trim();
+    return emailName ? emailName.replace(/\\b\\p{L}/gu, letter => letter.toLocaleUpperCase("pt-BR")) : "Estudante";
+  })();
 
   useEffect(() => {
     if (!supabase) {
@@ -47,10 +54,15 @@ export default function AuthGate({ children }: AuthGateProps) {
       setStatus(data.session ? "checking" : "signed-out");
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!alive) return;
       setSession(nextSession);
-      setStatus(nextSession ? "checking" : "signed-out");
+      // Token refreshes happen when a tab regains focus. Keep the authorized
+      // app mounted so its current page, theme and in-progress UI are preserved.
+      if (event === "SIGNED_OUT") setStatus("signed-out");
+      else if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
+        setStatus(nextSession ? "checking" : "signed-out");
+      }
       setError("");
     });
 
@@ -131,7 +143,7 @@ export default function AuthGate({ children }: AuthGateProps) {
     return <div className="ss-auth-loading"><span className="ss-auth-spinner" /><p>{status === "checking" ? "Validando acesso..." : "Carregando Study System..."}</p></div>;
   }
 
-  if (status === "authorized") return <>{children(signOut)}</>;
+  if (status === "authorized") return <>{children(signOut, displayName)}</>;
 
   return (
     <main className="ss-auth-screen">
