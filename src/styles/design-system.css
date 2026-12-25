@@ -864,3 +864,152 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
     transform: none !important;
   }
 }
+
+
+/* PAINEL — hierarquia consistente dos cards e sidebar sem barra de rolagem */
+@media (min-width:1025px) {
+  .ss-dashboard-metrics {
+    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    gap:12px !important;
+  }
+  .ss-dashboard-blocks {
+    display:grid !important;
+    grid-template-columns:repeat(12,minmax(0,1fr)) !important;
+    gap:16px !important;
+    align-items:stretch !important;
+  }
+  .ss-dashboard-block {
+    display:flex !important;
+    grid-column:span 6 !important;
+    min-width:0 !important;
+    align-self:stretch !important;
+  }
+  .ss-dashboard-block > section {
+    width:100% !important;
+    min-width:0 !important;
+    height:100% !important;
+  }
+  .ss-dashboard-block.block-focus {
+    grid-column:1 / -1 !important;
+  }
+  .ss-dashboard-block.block-consistency,
+  .ss-dashboard-block.block-agenda,
+  .ss-dashboard-block.block-performance,
+  .ss-dashboard-block.block-weekly,
+  .ss-dashboard-block.block-insights,
+  .ss-dashboard-block.block-subjects {
+    grid-column:span 6 !important;
+  }
+  .ss-dashboard-block.block-consistency .ss-activity-scroll {
+    max-width:100% !important;
+  }
+  .ss-dashboard-block.block-weekly .ss-weekly-chart {
+    width:100% !important;
+    height:230px !important;
+    min-height:230px !important;
+  }
+  .ss-dashboard-block.block-performance .ss-chart {
+    height:230px !important;
+    min-height:230px !important;
+  }
+  .ss-dashboard-block.block-insights .ss-insight-chart {
+    height:190px !important;
+    min-height:190px !important;
+  }
+  .ss-dashboard-block.block-subjects .ss-subject-row:last-child {
+    border-bottom:0 !important;
+  }
+}
+@media (min-width:1025px) and (max-width:1180px) {
+  .ss-dashboard-metrics {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+  .ss-dashboard-block.block-consistency,
+  .ss-dashboard-block.block-agenda,
+  .ss-dashboard-block.block-performance,
+  .ss-dashboard-block.block-weekly,
+  .ss-dashboard-block.block-insights,
+  .ss-dashboard-block.block-subjects {
+    grid-column:1 / -1 !important;
+  }
+}
+
+/* A navegação permanece fixa; a página principal é a única área rolável. */
+@media (min-width:1025px) {
+  .ss-sidebar-navigation {
+    overflow-x:hidden !important;
+    overflow-y:hidden !important;
+    overscroll-behavior:none !important;
+    scrollbar-width:none !important;
+    -ms-overflow-style:none !important;
+    padding-top:12px !important;
+    padding-bottom:8px !important;
+  }
+  .ss-sidebar-navigation::-webkit-scrollbar {
+    display:none !important;
+    width:0 !important;
+    height:0 !important;
+  }
+  .ss-sidebar-group {
+    gap:2px !important;
+    margin-bottom:12px !important;
+  }
+  .ss-sidebar-group-label {
+    padding-bottom:4px !important;
+    font-size:8px !important;
+  }
+  .ss-sidebar-link {
+    min-height:34px !important;
+    gap:9px !important;
+    padding-inline:9px !important;
+  }
+  .ss-sidebar-link svg {
+    width:15px !important;
+    height:15px !important;
+  }
+  .ss-sidebar-subject {
+    min-height:26px !important;
+    padding-inline:8px !important;
+  }
+  .ss-sidebar-subjects {
+    margin-bottom:0 !important;
+  }
+}
+@media (max-width:1024px) {
+  .ss-dashboard-metrics {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+  .ss-dashboard-blocks {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+  .ss-dashboard-block {
+    grid-column:span 1 !important;
+  }
+  .ss-dashboard-block.block-focus,
+  .ss-dashboard-block.block-insights {
+    grid-column:1 / -1 !important;
+  }
+  .ss-sidebar-navigation {
+    scrollbar-width:none !important;
+    -ms-overflow-style:none !important;
+  }
+  .ss-sidebar-navigation::-webkit-scrollbar {
+    display:none !important;
+  }
+}
+@media (max-width:760px) {
+  .ss-dashboard-metrics,
+  .ss-dashboard-blocks {
+    grid-template-columns:1fr !important;
+  }
+  .ss-dashboard-block,
+  .ss-dashboard-block.block-focus,
+  .ss-dashboard-block.block-consistency,
+  .ss-dashboard-block.block-agenda,
+  .ss-dashboard-block.block-performance,
+  .ss-dashboard-block.block-weekly,
+  .ss-dashboard-block.block-insights,
+  .ss-dashboard-block.block-subjects {
+    grid-column:1 / -1 !important;
+  }
+}
