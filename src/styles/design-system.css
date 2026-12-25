@@ -1292,3 +1292,50 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 .ss-app .ss-activity-legend i.level-4 {
   background:var(--ss-accent)!important;
 }
+
+/* Final override: heatmap follows the selected accent in dark mode.
+   Scoped to the dashboard and each accent to outrank legacy fixed orange rules. */
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="laranja"] .ss-activity-cell.level-1,
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="laranja"] .ss-activity-legend i.level-1 { background:color-mix(in srgb,#ee6427 22%,var(--ss-card))!important; }
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="laranja"] .ss-activity-cell.level-2,
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="laranja"] .ss-activity-legend i.level-2 { background:color-mix(in srgb,#ee6427 42%,var(--ss-card))!important; }
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="laranja"] .ss-activity-cell.level-3,
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="laranja"] .ss-activity-legend i.level-3 { background:color-mix(in srgb,#ee6427 68%,var(--ss-card))!important; }
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="laranja"] .ss-activity-cell.level-4,
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="laranja"] .ss-activity-legend i.level-4 { background:#ee6427!important; }
+
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="lavanda"] .ss-activity-cell.level-1,
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="lavanda"] .ss-activity-legend i.level-1 { background:color-mix(in srgb,#8561ee 22%,var(--ss-card))!important; }
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="lavanda"] .ss-activity-cell.level-2,
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="lavanda"] .ss-activity-legend i.level-2 { background:color-mix(in srgb,#8561ee 42%,var(--ss-card))!important; }
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="lavanda"] .ss-activity-cell.level-3,
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="lavanda"] .ss-activity-legend i.level-3 { background:color-mix(in srgb,#8561ee 68%,var(--ss-card))!important; }
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="lavanda"] .ss-activity-cell.level-4,
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="lavanda"] .ss-activity-legend i.level-4 { background:#8561ee!important; }
+
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="petroleo"] .ss-activity-cell.level-1,
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="petroleo"] .ss-activity-legend i.level-1 { background:color-mix(in srgb,#14858f 22%,var(--ss-card))!important; }
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="petroleo"] .ss-activity-cell.level-2,
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="petroleo"] .ss-activity-legend i.level-2 { background:color-mix(in srgb,#14858f 42%,var(--ss-card))!important; }
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="petroleo"] .ss-activity-cell.level-3,
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="petroleo"] .ss-activity-legend i.level-3 { background:color-mix(in srgb,#14858f 68%,var(--ss-card))!important; }
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="petroleo"] .ss-activity-cell.level-4,
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="petroleo"] .ss-activity-legend i.level-4 { background:#14858f!important; }
+
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="orquidea"] .ss-activity-cell.level-1,
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="orquidea"] .ss-activity-legend i.level-1 { background:color-mix(in srgb,#c13aab 22%,var(--ss-card))!important; }
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="orquidea"] .ss-activity-cell.level-2,
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="orquidea"] .ss-activity-legend i.level-2 { background:color-mix(in srgb,#c13aab 42%,var(--ss-card))!important; }
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="orquidea"] .ss-activity-cell.level-3,
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="orquidea"] .ss-activity-legend i.level-3 { background:color-mix(in srgb,#c13aab 68%,var(--ss-card))!important; }
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="orquidea"] .ss-activity-cell.level-4,
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="orquidea"] .ss-activity-legend i.level-4 { background:#c13aab!important; }
+
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="ardosia"] .ss-activity-cell.level-1,
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="ardosia"] .ss-activity-legend i.level-1 { background:color-mix(in srgb,#5b6b82 22%,var(--ss-card))!important; }
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="ardosia"] .ss-activity-cell.level-2,
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="ardosia"] .ss-activity-legend i.level-2 { background:color-mix(in srgb,#5b6b82 42%,var(--ss-card))!important; }
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="ardosia"] .ss-activity-cell.level-3,
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="ardosia"] .ss-activity-legend i.level-3 { background:color-mix(in srgb,#5b6b82 68%,var(--ss-card))!important; }
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="ardosia"] .ss-activity-cell.level-4,
+.ss-app.ss-dashboard-page[data-theme="dark"][data-accent="ardosia"] .ss-activity-legend i.level-4 { background:#5b6b82!important; }
