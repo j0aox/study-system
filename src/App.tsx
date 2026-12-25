@@ -672,14 +672,44 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const examScore = examQuestions.reduce((total, question, index) => total + (examAnswers[index] === question.answer ? 1 : 0), 0);
   const examProgress = examQuestions.length ? Math.round((Object.keys(examAnswers).length / examQuestions.length) * 100) : 0;
   const examAccuracy = examQuestions.length ? Math.round((examScore / examQuestions.length) * 100) : 0;
-  const startSession = (subjectFilter?: string) => {
-    let pool = subjectFilter
-      ? questions.filter(question => question.subject === subjectFilter && (!selectedTopics.length || selectedTopics.includes(question.topic)))
-      : [...sessionPool];
-    if (sessionOrder === "Aleatória") pool = pool.sort(() => Math.random() - 0.5);
+  const startSession = async (subjectFilter?: string) => {
+    if (!supabase) return notify("O banco de dados não está configurado.");
+    let pool = workspaceQuestions.filter(question =>
+      (subjectFilter ? question.subjects?.name === subjectFilter : !selectedSubjects.length || selectedSubjects.includes(question.subjects?.name ?? "")) &&
+      (!selectedTopics.length || selectedTopics.includes(question.topics?.name ?? "")) &&
+      (sessionType === "Todos" || (sessionType === "Flashcards" ? question.type === "flashcard" : question.type === "mcq"))
+    );
+    if (!pool.length) return notify("Não há questões cadastradas nesse recorte. Importe ou cadastre questões primeiro.");
+    const ids = pool.map(question => question.id);
+    const { data: states, error: statesError } = await supabase.from("card_states").select("question_id,due,stability,difficulty,elapsed_days,scheduled_days,learning_steps,reps,lapses,state,last_review").in("question_id", ids);
+    if (statesError) return notify("Não foi possível consultar o agendamento FSRS: " + statesError.message);
+    const cardMap = new Map((states ?? []).map(row => [row.question_id, row as CardRow]));
+    if (sessionOrder === "Aleatória") {
+      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    } else if (sessionOrder === "Urgência FSRS") {
+      pool.sort((a,b) => {
+        const ca = cardMap.get(a.id), cb = cardMap.get(b.id);
+        const rank = (card: CardRow | undefined) => !card ? 2 : new Date(card.due).getTime() <= Date.now() ? (card.state === 1 || card.state === 3 ? 0 : 1) : 3;
+        return rank(ca) - rank(cb) || (ca?.due ?? "").localeCompare(cb?.due ?? "");
+      });
+    } else pool.sort((a,b) => a.created_at.localeCompare(b.created_at));
     if (sessionLimit !== "Sem limite") pool = pool.slice(0, Number(sessionLimit));
-    if (!pool.length) { notify("Não há questões nesse recorte. Ajuste os filtros."); return; }
-    setSessionQuestions(pool); setSession(true); setSessionIndex(0); setRevealed(false); setSelectedAnswer(null); setConfirmed(false); setSessionRating(null);
+    if (!pool.length) return notify("Nenhuma questão disponível após aplicar os limites.");
+    const kind: SessionKind = subjectFilter ? "subject" : selectedTopics.length ? "topic" : "review";
+    const created = await supabase.from("study_sessions").insert({ kind, queue: pool.map(question => question.id) }).select("id").single();
+    if (created.error) return notify("Não foi possível iniciar a sessão: " + created.error.message);
+    const mapped: Question[] = pool.map(question => ({
+      id: question.id, subject_id: question.subject_id, topic_id: question.topic_id,
+      subject: question.subjects?.name ?? "Sem matéria", topic: question.topics?.name ?? "Sem assunto",
+      kind: question.type === "flashcard" ? "Flashcard" : "Múltipla escolha",
+      prompt: question.statement, front: question.statement, back: question.back,
+      options: (question.options ?? []).map(option => option.text), optionIds: (question.options ?? []).map(option => option.id),
+      answer: Math.max(0, (question.options ?? []).findIndex(option => option.id === question.correct_option)),
+      explanation: question.explanation ?? "", cardState: cardMap.get(question.id) ?? null,
+    }));
+    setActiveSessionId(created.data.id); setActiveSessionKind(kind);
+    sessionStartedAt.current = Date.now(); sessionQuestionStartedAt.current = Date.now();
+    setSessionQuestions(mapped); setSession(true); setSessionIndex(0); setRevealed(false); setSelectedAnswer(null); setConfirmed(false); setSessionRating(null);
   };
   const nextSessionQuestion = (rating: string) => setSessionRating(rating);
   const startExam = () => {
