@@ -140,7 +140,7 @@ function App() {
               </div>
               <div className="chart-summary"><strong>12h 35m</strong><span className="trend-positive"><TrendingUp size={14} /> +18,4%</span><span className="summary-caption">tempo total de estudo</span></div>
               <div className="week-chart">
-                {[["SEG",58],["TER",82],["QUA",42],["QUI",68],["SEX",0],["SÁB",0],["DOM",0]].map(([day, height]) => (
+                {([["SEG",58],["TER",82],["QUA",42],["QUI",68],["SEX",0],["SÁB",0],["DOM",0]] as const).map(([day, height]) => (
                   <div className="chart-column" key={day}>
                     <div className="bar-track"><div className={`bar-fill ${day === "QUI" ? "bar-current" : ""}`} style={{ height: `${height}%` }} /></div>
                     <span className={day === "QUI" ? "day-current" : ""}>{day}</span>
