@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Copy, History, Layers, Star, Trash2, Undo2 } from "lucide-react";
 import { fetchAll, LoadState, must, useApp, useLoad } from "@/components/app";
-import { button, Badge, Button, Card, Check, Empty, Input, Modal, Select, Title } from "@/components/ui";
+import { button, Badge, Button, Card, Check, Empty, Input, Modal, Select } from "@/components/ui";
 import { supabase } from "@/lib/supabase/client";
 import { dedupeKey } from "@/lib/importer";
 import { DIFFICULTY, STATE, type Overview } from "@/lib/types";
@@ -156,7 +156,7 @@ function Library() {
                 <Link href={`/editor/${q.id}`} className="line-clamp-2 hover:underline">{q.statement}</Link>
                 <div className="flex flex-wrap gap-1 mt-1">
                   <Badge>{q.type === "mcq" ? "Múltipla escolha" : "Flashcard"}</Badge>
-                  <Badge color={subjects.find((s) => s.id === q.subject_id)?.color}>{subjects.find((s) => s.id === q.subject_id)?.name}</Badge>
+                  <Badge>{subjects.find((s) => s.id === q.subject_id)?.name}</Badge>
                   <Badge>{DIFFICULTY[q.difficulty]}</Badge>
                   {q.tags.map((t) => <Badge key={t}>#{t}</Badge>)}
                   {!trash && <Badge>{STATE[q.fsrs_state]} · {q.attempts ? `${q.hits}✓ ${q.misses}✗` : "não respondida"}</Badge>}
