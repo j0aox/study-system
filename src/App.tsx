@@ -36,6 +36,7 @@ type WorkspaceTopic = { id: string; subject_id: string; name: string; position: 
 type TrashQuestion = { id: string; type: "mcq" | "flashcard"; statement: string; deleted_at: string; subjects?: { name: string } | null };
 type QuestionDraft = { id?: string; type: "mcq" | "flashcard"; statement: string; back: string; options: string[]; correctIndex: number; explanation: string; subject_id: string; topic_id: string; tags: string; difficulty: number; source: string };
 type ImportRow = Item & { skip: boolean; duplicate: boolean };
+type ImportHistoryRow = { id: string; filename: string; format: string; total: number; imported: number; errors: unknown[]; status: string; created_at: string };
 const emptyQuestionDraft = (): QuestionDraft => ({ type: "mcq", statement: "", back: "", options: ["", "", "", ""], correctIndex: 0, explanation: "", subject_id: "", topic_id: "", tags: "", difficulty: 2, source: "manual" });
 type WorkspaceError = { question_id: string; answered_at: string; questions: { statement: string; subject_id: string; topic_id: string | null; subjects?: { name: string } | null; topics?: { name: string } | null } | null };
 
@@ -119,6 +120,8 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [examHistory, setExamHistory] = useState<ExamHistory[]>([]);
   const [examHistoryLoading, setExamHistoryLoading] = useState(true);
   const [backupBusy, setBackupBusy] = useState(false);
+  const [importHistory, setImportHistory] = useState<ImportHistoryRow[]>([]);
+  const [importHistoryLoading, setImportHistoryLoading] = useState(true);
   const [examSubject, setExamSubject] = useState("Todas as matérias");
   const [secondsLeft, setSecondsLeft] = useState(1800);
   const [eventTitle, setEventTitle] = useState("");
@@ -192,6 +195,10 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     }, 450);
     return () => window.clearTimeout(timer);
   }, [dailyGoal, weeklyGoal, goalPreferences, goalPreferencesLoaded]);
+
+  useEffect(() => {
+    void refreshImportHistory().catch(error => { setImportHistoryLoading(false); notify(error instanceof Error ? error.message : "Não foi possível carregar o histórico de importações."); });
+  }, []);
 
   useEffect(() => {
     void refreshTrash().catch(error => { setTrashLoading(false); notify(error instanceof Error ? error.message : "Não foi possível carregar a lixeira."); });
@@ -452,6 +459,19 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       ...exam, items: (items ?? []).filter(item => item.exam_id === exam.id) as unknown as ExamHistory["items"],
     })));
     setExamHistoryLoading(false);
+  };
+  const refreshImportHistory = async () => {
+    if (!supabase) { setImportHistoryLoading(false); return; }
+    const { data, error } = await supabase.from("imports").select("id,filename,format,total,imported,errors,status,created_at").order("created_at", { ascending: false }).limit(20);
+    if (error) throw new Error(error.message);
+    setImportHistory((data ?? []) as ImportHistoryRow[]); setImportHistoryLoading(false);
+  };
+  const undoImport = async (item: ImportHistoryRow) => {
+    if (!supabase || item.status === "undone" || !window.confirm("Desfazer esta importação? As questões serão movidas para a lixeira e o histórico de respostas será preservado.")) return;
+    const { data, error } = await supabase.rpc("undo_import", { p_id: item.id });
+    if (error) return notify("Não foi possível desfazer a importação: " + error.message);
+    await refreshImportHistory(); await refreshWorkspaceQuestions(); await refreshTrash();
+    setDashboardRefresh(value => value + 1); notify(String(data ?? 0) + " questões movidas para a lixeira.");
   };
   const refreshTrash = async () => {
     if (!supabase) { setTrashLoading(false); return; }
