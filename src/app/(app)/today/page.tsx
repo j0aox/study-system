@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { BookOpen, ChevronDown, ChevronUp, Clock3, Info, Play, SlidersHorizontal, Target } from "lucide-react";
 import { fetchAll, LoadState, must, useApp, useLoad } from "@/components/app";
-import { button, Button, Card, cx, Empty, Input, PageHeader, Progress, Segmented, Select } from "@/components/ui";
+import { button, Button, Card, cx, Empty, Input, Progress, Segmented, Select } from "@/components/ui";
 import { supabase } from "@/lib/supabase/client";
 import { createSession, loadDay } from "@/lib/study";
 import { shuffle } from "@/lib/session";
@@ -58,26 +58,31 @@ export default function Today() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-6">
-      <PageHeader eyebrow="ROTINA DE APRENDIZAGEM" title="Meu dia"
-        description="Organize sua sessão e avance no seu ritmo."
-        actions={<span className="text-xs text-muted">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</span>} />
-      <section className="grid gap-3 sm:grid-cols-3">
-        <Card className="!p-4"><span className="text-xs text-muted">Na fila de hoje</span><p className="text-2xl font-semibold mt-2 tabular-nums">{data.day.queue.length}</p><p className="text-xs text-muted mt-1">Cartões aguardando</p></Card>
-        <Card className="!p-4"><span className="text-xs text-muted">Concluídos</span><p className="text-2xl font-semibold mt-2 tabular-nums">{done}</p><p className="text-xs text-muted mt-1">Novos + revisões</p></Card>
-        <Card className="!p-4"><span className="text-xs text-muted">Progresso</span><p className="text-2xl font-semibold mt-2 tabular-nums">{percent}%</p><p className="text-xs text-muted mt-1">Da fila diária concluída</p></Card>
-      </section>
-      <Card className="relative overflow-hidden !bg-primary !text-on-primary !border-primary !p-5 md:!p-7">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
-          <div className="flex-1">
-            <p className="text-xs uppercase tracking-[.16em] opacity-65">SESSÃO RECOMENDADA</p>
-            <div className="flex flex-wrap justify-between items-end gap-3 mt-2"><div><h3 className="text-2xl font-semibold">Revisões programadas</h3><p className="text-sm opacity-75 mt-1">Sua fila priorizada pelo algoritmo FSRS.</p></div><span className="text-4xl font-semibold tabular-nums">{data.day.queue.length}</span></div>
-            <div className="mt-5 h-2 rounded-full bg-white/20 overflow-hidden"><div className="h-full rounded-full bg-white" style={{ width: `${percent}%` }} /></div>
-            <div className="flex justify-between text-xs opacity-70 mt-2"><span>{done} de {total} concluídos</span><span>{percent}%</span></div>
-            {data.sessions.map((s) => <Link key={s.id} href={`/study/${s.id}`} className="inline-block mt-3 mr-3 text-xs underline underline-offset-4">Retomar sessão ({s.position}/{s.queue.length})</Link>)}
-          </div>
-          <button disabled={!data.day.queue.length} onClick={() => createSession("review", data.day.queue, prefs).catch(fail)} className="inline-flex items-center justify-center gap-2 rounded-full bg-white text-neutral-950 px-5 py-3 text-sm font-semibold disabled:opacity-40"><Play size={16} />Começar revisão</button>
+      <section className="grid gap-5 xl:grid-cols-[1fr_auto] xl:items-end">
+        <div><p className="eyebrow uppercase tracking-[.2em]">ROTINA · {new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>
+          <h2 className="mt-3 text-4xl md:text-5xl font-semibold tracking-[-.05em] leading-tight">Um bloco de cada vez.</h2>
+          <p className="mt-2 max-w-xl text-sm md:text-base text-muted">Sua sessão começa com o que precisa ser lembrado. Ajuste o foco e avance sem pressa.</p></div>
+        <div className="grid grid-cols-3 gap-2 min-w-0 xl:w-[25rem]">
+          <div className="rounded-2xl border border-line bg-card p-3"><span className="text-[10px] uppercase tracking-wider text-muted">Na fila</span><b className="block mt-2 text-2xl tabular-nums">{data.day.queue.length}</b></div>
+          <div className="rounded-2xl border border-line bg-card p-3"><span className="text-[10px] uppercase tracking-wider text-muted">Feitos</span><b className="block mt-2 text-2xl tabular-nums">{done}</b></div>
+          <div className="rounded-2xl border border-line bg-card p-3"><span className="text-[10px] uppercase tracking-wider text-muted">Ritmo</span><b className="block mt-2 text-2xl tabular-nums">{percent}%</b></div>
         </div>
-      </Card>
+      </section>
+      <section className="grid gap-0 overflow-hidden rounded-[1.75rem] border border-line bg-card lg:grid-cols-[1.2fr_.8fr]">
+        <div className="bg-fg text-bg p-6 md:p-8 flex flex-col justify-between min-h-64">
+          <div><p className="text-xs uppercase tracking-[.2em] opacity-60">SESSÃO RECOMENDADA · FSRS</p><h3 className="mt-4 text-3xl md:text-4xl font-semibold tracking-tight">Revisões programadas</h3><p className="mt-2 max-w-md text-sm opacity-70">Uma seleção inteligente baseada no momento ideal de cada questão.</p></div>
+          <div className="mt-8 flex flex-wrap items-end justify-between gap-4"><div><span className="block text-5xl font-semibold tabular-nums">{data.day.queue.length}</span><span className="text-xs opacity-65">itens aguardando</span></div>
+            <button disabled={!data.day.queue.length} onClick={() => createSession("review", data.day.queue, prefs).catch(fail)} className="inline-flex items-center gap-2 rounded-full bg-bg text-fg px-5 py-3 text-sm font-semibold disabled:opacity-40"><Play size={16} /> Iniciar revisão</button></div>
+        </div>
+        <div className="p-6 md:p-8 flex flex-col justify-between">
+          <div><div className="flex justify-between items-center gap-3"><span className="text-sm font-semibold">Progresso de hoje</span><span className="text-2xl font-semibold tabular-nums">{percent}%</span></div>
+            <div className="mt-4 h-2 rounded-full bg-subtle overflow-hidden"><div className="h-full rounded-full bg-fg transition-all" style={{ width: `${percent}%` }} /></div>
+            <div className="mt-2 flex justify-between text-xs text-muted"><span>{done} de {total} concluídos</span><span>{total - done} restantes</span></div></div>
+          <div className="mt-7 border-t border-line pt-5"><p className="text-xs uppercase tracking-wider text-muted mb-3">Sessões em andamento</p>
+            {data.sessions.length ? data.sessions.map((s) => <Link key={s.id} href={`/study/${s.id}`} className="flex items-center justify-between gap-3 rounded-xl bg-subtle p-3 text-sm hover:opacity-80"><span className="font-medium">Retomar sessão</span><span className="text-xs text-muted tabular-nums">{s.position}/{s.queue.length} →</span></Link>) : <p className="text-sm text-muted">Nenhuma sessão pausada.</p>}
+          </div>
+        </div>
+      </section>
 
       <Card className="!p-0 overflow-hidden">
         <button aria-expanded={open} onClick={() => setOpen(!open)} className="w-full flex items-center gap-2.5 px-5 py-4 text-left">
