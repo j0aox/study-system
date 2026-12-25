@@ -105,7 +105,7 @@ export default function Today() {
         {subjects.map((s) => {
           const ids = data.all.filter((q) => q.subject_id === s.id && isDue(q)).map((q) => q.id);
           return <Card key={s.id} className="!p-4 flex flex-wrap items-center gap-4">
-            <span className="grid place-items-center size-11 rounded-xl text-sm font-bold text-white tabular-nums" style={{ background: s.color }}>{ids.length}</span>
+            <span className="grid place-items-center size-11 rounded-xl bg-neutral-700 dark:bg-neutral-300 text-white dark:text-neutral-900 text-sm font-bold tabular-nums">{ids.length}</span>
             <div className="flex-1 min-w-0"><h3 className="text-sm font-semibold truncate">{s.name}</h3><p className="text-xs text-muted">{topics.filter((t) => t.subject_id === s.id).length} assuntos</p></div>
             <Button variant="outline" disabled={!ids.length} onClick={() => createSession("subject", ids, prefs).catch(fail)}>Revisar agora</Button></Card>;
         })}
