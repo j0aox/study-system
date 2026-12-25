@@ -589,9 +589,8 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
           let found = (existingTopics ?? []).find(topic => topic.name.trim().toLocaleLowerCase("pt-BR") === key);
           if (!found) {
             const created = await supabase.from("topics").insert({ subject_id: importSubject, name }).select("id,name").single();
-            if (created.error) throw new Error(created.error.message);
+            if (created.error || !created.data) throw new Error(created.error?.message ?? "Não foi possível criar o assunto.");
             found = created.data;
-            existingTopics?.push(found);
           }
           topicIds.set(key, found.id);
         }
@@ -787,6 +786,9 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     const { data: states, error: statesError } = await supabase.from("card_states").select("question_id,due,stability,difficulty,elapsed_days,scheduled_days,learning_steps,reps,lapses,state,last_review").in("question_id", ids);
     if (statesError) return notify("Não foi possível consultar o agendamento FSRS: " + statesError.message);
     const cardMap = new Map<string, CardRow>((states ?? []).map(row => [row.question_id, row as CardRow] as [string, CardRow]));
+    if (sessionOrder === "Urgência FSRS") {
+      pool = pool.filter(question => { const card = cardMap.get(question.id); return !card || new Date(card.due).getTime() <= Date.now(); });
+    }
     if (sessionOrder === "Aleatória") {
       for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
     } else if (sessionOrder === "Urgência FSRS") {
@@ -829,7 +831,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       expected_reps: scheduling?.expectedReps ?? 0, card: scheduling?.card ?? null, log: scheduling?.log ?? null,
     }});
     if (error) return notify("Não foi possível registrar a resposta: " + error.message);
-    if (!correct) void refreshWorkspaceErrors();
+    if (!correct) void refreshWorkspaceErrors().catch(error => notify(error instanceof Error ? error.message : "Falha ao atualizar o caderno de erros."));
     await supabase.from("study_sessions").update({ position: sessionIndex + 1, active_ms: Math.max(0, Date.now() - sessionStartedAt.current) }).eq("id", activeSessionId);
     setSessionRating(ratingLabel);
   };
@@ -838,7 +840,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       status: "finished", ended_at: new Date().toISOString(), position: sessionIndex,
       active_ms: Math.max(0, Date.now() - sessionStartedAt.current),
     }).eq("id", activeSessionId);
-    setSession(false); setActiveSessionId(null); setSessionRating(null);
+    setSession(false); setActiveSessionId(null); setSessionRating(null); setDashboardRefresh(value => value + 1);
   };
   const startExam = () => {
     if (!examQuestions.length) { notify("Nenhuma questão de múltipla escolha disponível para este filtro."); return; }
@@ -1072,7 +1074,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
           </div>
           <details className="ss-import-mapping"><summary>Mapeamento de campos</summary><div className="ss-import-mapping-grid">{(Object.keys(FIELD_LABELS) as Field[]).map(field => <label key={field}>{FIELD_LABELS[field]}<select value={importMapping[field] ?? ""} onChange={event => { const next = { ...importMapping, [field]: event.target.value || undefined }; setImportMapping(next); rebuildImportRows(importData.records, next, importExisting); }}><option value="">Não mapear</option>{fieldNames(importData.records).map(name => <option key={name} value={name}>{name}</option>)}</select></label>)}</div><p>Se alterar o mapeamento, confira novamente as duplicatas antes de importar.</p></details>
           <div className="ss-import-summary"><span>{importRows.filter(row => row.errors.length).length} com erro</span><span>{importRows.filter(row => row.duplicate).length} possíveis duplicatas</span><span>{importRows.filter(row => row.skip && !row.errors.length).length} ignoradas</span></div>
-          <div className="ss-import-rows">{importRows.map((row,index) => <article key={index} className="ss-import-row"><label><input type="checkbox" checked={!row.skip && !row.errors.length} disabled={!!row.errors.length} onChange={event => setImportRows(current => current.map((item,i) => i === index ? { ...item, skip: !event.target.checked } : item))} /><span><b>{index+1}. {row.statement || "Enunciado vazio"}</b><small>{row.type === "mcq" ? row.options.map((option,i) => (option.id === row.correct_option ? "✓ " : "") + option.text).join(" · ") : row.back}</small>{row.errors.map(error => <em key={error}>{error}</em>)}{row.duplicate && <i>Possível duplicata</i>}</span></label></article>)}</div>
+          <div className="ss-import-rows">{importRows.map((row,index) => <article key={index} className="ss-import-row"><label><input type="checkbox" checked={!row.skip && !row.errors.length} disabled={!!row.errors.length} onChange={event => setImportRows(current => current.map((item,i) => i === index ? { ...item, skip: !event.target.checked } : item))} /><span><b>{index+1}. {row.statement || "Enunciado vazio"}</b><small>{row.topic ? "Assunto: " + row.topic + " · " : ""}{row.type === "mcq" ? row.options.map((option,i) => (option.id === row.correct_option ? "✓ " : "") + option.text).join(" · ") : row.back}</small>{row.errors.map(error => <em key={error}>{error}</em>)}{row.duplicate && <i>Possível duplicata</i>}</span></label></article>)}</div>
           <button className="ss-primary-button" disabled={importBusy || !importSubject || !importRows.some(row => !row.skip && !row.errors.length)} onClick={() => void runImport()}>{importBusy ? "Importando…" : `Importar ${importRows.filter(row => !row.skip && !row.errors.length).length} questões`}</button>
         </>}
       </section>
