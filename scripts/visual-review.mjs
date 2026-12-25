@@ -7,7 +7,7 @@ const now = new Date();
 const iso = (days = 0) => new Date(now.getTime() + days * 86400000).toISOString();
 const day = (days = 0) => iso(days).slice(0, 10);
 const uid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
-const user = { id: uid(99), aud: "authenticated", role: "authenticated", email: "demo@study-system.local", email_confirmed_at: iso(), app_metadata: { provider: "email", providers: ["email"] }, user_metadata: { full_name: "Estudante Demo" }, created_at: iso(-200) };
+const user = { id: uid(99), aud: "authenticated", role: "authenticated", email: "demo@study-system.local", email_confirmed_at: iso(), confirmed_at: iso(), updated_at: iso(), identities: [], is_anonymous: false, app_metadata: { provider: "email", providers: ["email"] }, user_metadata: { full_name: "Estudante Demo" }, created_at: iso(-200) };
 const subjects = [
   { id: uid(1), name: "Nutrição Clínica", color: "#737373", icon: "book", position: 0, daily_limit: 30, priority: 1 },
   { id: uid(2), name: "Bioquímica", color: "#737373", icon: "flask", position: 1, daily_limit: 20, priority: 2 },
