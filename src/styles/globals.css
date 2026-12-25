@@ -1534,3 +1534,25 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
   background:#343233!important;
   color:#ffffff!important;
 }
+
+/* Reproduz no tema claro os estados de hover neutros do menu no tema escuro */
+.ss-app:not([data-theme="dark"]) .ss-rail-button:not(.is-active):hover,
+.ss-app:not([data-theme="dark"]) .ss-rail-button:not(.is-active):focus-visible{
+  background:#343233!important;
+  color:#ffffff!important;
+}
+.ss-app:not([data-theme="dark"]) .ss-nav-item:not(.is-active):hover,
+.ss-app:not([data-theme="dark"]) .ss-nav-item:not(.is-active):focus-visible,
+.ss-app:not([data-theme="dark"]) .ss-collapse-button:hover,
+.ss-app:not([data-theme="dark"]) .ss-collapse-button:focus-visible,
+.ss-app:not([data-theme="dark"]) .ss-subject-item:hover,
+.ss-app:not([data-theme="dark"]) .ss-subject-heading button:hover{
+  background:#e9e8e6!important;
+  color:#191817!important;
+}
+.ss-app:not([data-theme="dark"]) .ss-collapse-button:hover,
+.ss-app:not([data-theme="dark"]) .ss-collapse-button:focus-visible{
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+
