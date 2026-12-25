@@ -60,7 +60,12 @@ export default function Exams() {
   }
 
   return (
-    <>
+    <div className="mx-auto max-w-[1440px] space-y-5">
+      <section className="flex flex-wrap items-end justify-between gap-4 mb-5">
+        <div><p className="eyebrow mb-2">AVALIAÇÃO E PRÁTICA</p><h2 className="text-3xl font-semibold tracking-tight">Simulados</h2><p className="text-sm text-muted mt-2">Pratique em condições controladas e acompanhe seus resultados.</p></div>
+        <Button onClick={() => setSetup(!setup)}>{setup ? "Fechar configuração" : "＋ Novo simulado"}</Button>
+      </section>
+
       <div className="space-y-5">
       <Card className="!p-0 overflow-hidden">
         <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-line">
@@ -111,6 +116,6 @@ export default function Exams() {
         </div>
       </Card>}
       </div>
-    </>
+    </div>
   );
 }
