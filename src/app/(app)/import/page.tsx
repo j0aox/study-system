@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
+import { FileCheck2, FileUp, ListChecks } from "lucide-react";
 import { fetchAll, must, useApp, useLoad } from "@/components/app";
-import { Badge, Button, Card, Check, Input, Modal, Select, Textarea, Title } from "@/components/ui";
+import { Badge, Button, Card, Check, Input, Modal, PageHeader, Select, Textarea } from "@/components/ui";
 import { supabase } from "@/lib/supabase/client";
 import { convert, dedupeKey, FIELD_LABELS, fieldNames, guessMapping, MAX_FILE_BYTES, parseFile, revalidate, type Field, type Item, type Mapping, type Raw } from "@/lib/importer";
 
@@ -65,14 +66,23 @@ export default function Import() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      <section><p className="eyebrow mb-2">ENTRADA DE CONTEÚDO</p><h2 className="text-3xl font-semibold tracking-tight">Importar questões</h2><p className="text-sm text-muted mt-2">Traga seus materiais estruturados e revise os dados antes de adicioná-los à biblioteca.</p></section>
-      <ol className="grid grid-cols-3 gap-2 mb-4">{["1. Escolher arquivo", "2. Conferir campos", "3. Importar"].map((label, i) => {
-        const current = rows ? 2 : file ? 1 : 0;
-        return <li key={label} aria-current={i === current ? "step" : undefined} className={`border-t-4 pt-2 text-xs font-semibold ${i <= current ? "border-primary" : "border-line text-muted"}`}>{label}</li>;
-      })}</ol>
-      <Card className="space-y-3 mb-4 border-dashed md:p-8">
-        <Input label="Arquivo JSON ou CSV (até 5 MB)" type="file" accept=".json,.csv,.tsv,.txt" onChange={(e) => { const f = e.target.files?.[0]; if (f) choose(f); e.target.value = ""; }} />
-        <p className="text-xs text-muted">Nenhuma IA é usada: o arquivo é interpretado por regras. Nada é gravado antes de você confirmar.</p>
+      <PageHeader eyebrow="ENTRADA DE CONTEÚDO" title="Importar questões" description="Traga seus materiais estruturados. Confira os campos e só então adicione tudo à biblioteca." />
+      <ol className="grid grid-cols-3 gap-2">
+        {([{label:"Selecionar arquivo",icon:FileUp},{label:"Conferir conteúdo",icon:ListChecks},{label:"Importar questões",icon:FileCheck2}] as const).map((step,i)=>{
+          const current=rows?2:file?1:0; const Icon=step.icon;
+          return <li key={step.label} aria-current={i===current?"step":undefined} className={`rounded-2xl border p-3 md:p-4 ${i===current?"border-fg bg-subtle":"border-line bg-card"}`}>
+            <div className="flex items-center gap-2"><span className={`grid size-8 place-items-center rounded-xl ${i<=current?"bg-fg text-bg":"bg-subtle text-muted"}`}><Icon size={16}/></span><span className="text-[10px] md:text-xs font-semibold">{String(i+1).padStart(2,"0")}</span></div>
+            <p className="mt-3 text-xs md:text-sm font-medium">{step.label}</p><p className="mt-1 text-[10px] text-muted">{i<current?"Concluído":i===current?"Etapa atual":"Próxima etapa"}</p>
+          </li>;
+        })}
+      </ol>
+      <Card className="!p-0 overflow-hidden">
+        <div className="grid md:grid-cols-[1fr_auto]">
+          <div className="p-5 md:p-7"><p className="eyebrow uppercase tracking-[.18em]">ADICIONAR AO ACERVO</p><h3 className="mt-2 text-xl font-semibold">Escolha seu arquivo de questões</h3><p className="mt-2 max-w-xl text-sm text-muted">Aceitamos JSON e CSV. Você poderá revisar o mapeamento, corrigir problemas e ignorar duplicatas antes de salvar.</p>
+            <div className="mt-5"><Input label="Selecionar arquivo (máximo 5 MB)" type="file" accept=".json,.csv,.tsv,.txt" onChange={(e)=>{const f=e.target.files?.[0];if(f)choose(f);e.target.value="";}} /></div>
+          </div>
+          <div className="bg-subtle border-t md:border-t-0 md:border-l border-line p-5 md:w-64 flex flex-col justify-center gap-3"><div className="grid size-12 place-items-center rounded-2xl bg-fg text-bg"><FileUp size={21}/></div><p className="text-sm font-semibold">Importação segura</p><p className="text-xs text-muted leading-relaxed">Nenhuma IA é usada. Nada é gravado antes da sua confirmação.</p><div className="flex gap-2 text-[10px] text-muted"><Badge>JSON</Badge><Badge>CSV</Badge><Badge>TSV</Badge></div></div>
+        </div>
       </Card>
 
       {file && rows && <>
