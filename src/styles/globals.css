@@ -182,3 +182,45 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
 .ss-app[data-theme="petroleo"] .ss-session-options button.is-correct,.ss-app[data-theme="ardosia"] .ss-session-options button.is-correct{background:#1e3a30;border-color:#376b54}
 .ss-app[data-theme="petroleo"] .ss-session-options button.is-wrong,.ss-app[data-theme="ardosia"] .ss-session-options button.is-wrong{background:#402b30;border-color:#75464c}
 @media(max-width:900px){.ss-sidebar.is-open .ss-scrim{display:block}}
+
+
+/* Refinamento visual: paleta neutra, contraste editorial e menos elementos decorativos */
+.ss-app{
+  --ss-bg:#f2f1ed;--ss-card:#fbfaf7;--ss-panel:#eeede8;--ss-text:#292b29;--ss-muted:#777a73;
+  --ss-border:#deded6;--ss-line:#e8e7e0;--ss-accent:#777d68;--ss-accent-strong:#505947;
+  --ss-accent-soft:#e7e8df;--ss-track:#dedfd5;--ss-shadow:0 1px 2px #24282008,0 10px 28px #24282008;
+}
+.ss-app[data-theme="lavanda"]{--ss-bg:#f2f1ed;--ss-card:#fbfaf7;--ss-panel:#eeede8;--ss-text:#292b29;--ss-muted:#777a73;--ss-border:#deded6;--ss-line:#e8e7e0;--ss-accent:#777d68;--ss-accent-strong:#505947;--ss-accent-soft:#e7e8df;--ss-track:#dedfd5}
+.ss-app[data-theme="orquidea"]{--ss-bg:#f3f0eb;--ss-card:#fcfaf6;--ss-panel:#eee9e1;--ss-text:#302e2a;--ss-muted:#81796e;--ss-border:#e2dbd0;--ss-line:#ece6dc;--ss-accent:#9a8063;--ss-accent-strong:#70583f;--ss-accent-soft:#eee6da;--ss-track:#e3dbcf}
+.ss-app[data-theme="petroleo"]{--ss-bg:#202522;--ss-card:#292f2b;--ss-panel:#242a26;--ss-text:#e8e9e3;--ss-muted:#a9afa5;--ss-border:#3d453e;--ss-line:#343c36;--ss-accent:#a0a98f;--ss-accent-strong:#c0c8b1;--ss-accent-soft:#394239;--ss-track:#424a40;--ss-shadow:0 10px 30px #0002}
+.ss-app[data-theme="ardosia"]{--ss-bg:#22262a;--ss-card:#2b3034;--ss-panel:#252a2e;--ss-text:#e8e9e8;--ss-muted:#aab0b1;--ss-border:#40474a;--ss-line:#353c3f;--ss-accent:#a3adb0;--ss-accent-strong:#c6cecf;--ss-accent-soft:#3a4245;--ss-track:#444c4f;--ss-shadow:0 10px 30px #0002}
+.ss-rail{background:#292c29;color:#d4d7cf}
+.ss-brand{background:#747d68;box-shadow:none;border-radius:11px}
+.ss-rail-button.is-active{color:#3f4938}
+.ss-focus-banner{min-height:246px;display:grid;grid-template-columns:minmax(0,1fr) 230px;align-items:center;gap:34px;padding:30px 36px;border:1px solid #d7d8ce;border-radius:15px;background:linear-gradient(115deg,#e9e9e1 0%,#e2e4da 100%);color:#292d28}
+.ss-focus-copy{width:auto;max-width:650px}
+.ss-focus-kicker{color:#626b58;letter-spacing:1.25px}
+.ss-focus-copy h2{max-width:600px;margin:13px 0 9px;font-size:clamp(24px,2.3vw,32px);font-weight:700;letter-spacing:-1.1px}
+.ss-focus-copy>p{max-width:570px;color:#656b61;font-size:12px;line-height:1.75}
+.ss-focus-progress{max-width:390px;margin-top:20px}
+.ss-focus-progress>div:first-child{color:#62685f}
+.ss-focus-progress b{color:#343a32}
+.ss-progress-track{background:#cfd2c6}
+.ss-progress-track i{background:#68745d}
+.ss-banner-link{margin-top:17px;color:#485341;font-weight:800}
+.ss-banner-link:hover{color:#252d22}
+.ss-focus-summary{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;align-content:center;padding:20px 21px;border:1px solid #d1d4c8;border-radius:12px;background:#f4f4ef}
+.ss-focus-total{grid-column:1/-1;display:flex;align-items:baseline;gap:9px}
+.ss-focus-total strong{font:700 48px/1 Manrope,sans-serif;letter-spacing:-2px;color:#343a32}
+.ss-focus-total span{color:#74796f;font-size:11px}
+.ss-focus-summary-divider{grid-column:1/-1;height:1px;background:#dedfd6}
+.ss-focus-detail{display:grid;gap:4px}
+.ss-focus-detail span{color:#7a7e74;font-size:9px;font-weight:600}
+.ss-focus-detail b{color:#41483d;font-size:11px;font-weight:700}
+.ss-banner-index,.ss-focus-art,.ss-art-orbit,.ss-art-core,.ss-art-star{display:none}
+.metric-purple .ss-metric-icon,.metric-blue .ss-metric-icon,.metric-green .ss-metric-icon,.metric-orange .ss-metric-icon{background:var(--ss-accent-soft);color:var(--ss-accent-strong)}
+.ss-subject-item i,.ss-subject-row>i{filter:grayscale(1);opacity:.72}
+.ss-trend-up{color:#66765e}
+.ss-live-pill i{background:#818a75;box-shadow:0 0 0 3px #818a7520}
+.ss-note-card{background:var(--ss-accent-soft);color:var(--ss-accent-strong)}
+@media(max-width:700px){.ss-focus-banner{grid-template-columns:1fr;gap:18px;padding:23px}.ss-focus-summary{grid-template-columns:1fr 1fr;padding:15px}.ss-focus-total strong{font-size:39px}}
