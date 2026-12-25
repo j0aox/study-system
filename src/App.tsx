@@ -120,7 +120,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [eventTime, setEventTime] = useState("14:00");
   const [agendaDate, setAgendaDate] = useState(() => { const now = new Date(); return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-"); });
   const [eventDate, setEventDate] = useState(() => { const now = new Date(); return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-"); });
-  const [savedEvents, setSavedEvents] = useState<{ id: number; date: string; title: string; time: string; type: string }[]>([]);
+  const [savedEvents, setSavedEvents] = useState<{ id: string; date: string; title: string; time: string; type: string }[]>([]);
   const [sessionLimit, setSessionLimit] = useState("20");
   const [sessionOrder, setSessionOrder] = useState("Urgência FSRS");
   const [sessionType, setSessionType] = useState("Todos");
@@ -148,6 +148,20 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
 
 
 
+
+  useEffect(() => {
+    if (!supabase) return;
+    let active = true;
+    void supabase.from("events").select("id,date,title,start_time,type").order("date").order("start_time")
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) { notify("Não foi possível carregar a agenda: " + error.message); return; }
+        setSavedEvents((data ?? []).map(event => ({
+          id: event.id, date: event.date, title: event.title, time: event.start_time?.slice(0, 5) ?? "—", type: event.type,
+        })));
+      });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const client = supabase;
