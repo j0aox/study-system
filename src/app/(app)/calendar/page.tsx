@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { LoadState, fetchAll, must, useApp, useLoad } from "@/components/app";
-import { Button, Card, cx, PageHeader, Stats, Title } from "@/components/ui";
+import { Button, Card, cx, PageHeader, Stats } from "@/components/ui";
 import { Agenda } from "./events";
 import { supabase } from "@/lib/supabase/client";
 import { addDays, dayKey, duration, weekStart, type AnswerDay, type ReviewDay } from "@/lib/stats";
@@ -40,8 +40,10 @@ export default function Calendar() {
   return (
     <>
       <PageHeader eyebrow="PLANEJAMENTO" title="Calendário de estudos" description="Visualize sua atividade e as revisões distribuídas ao longo do tempo." />
-      <Title actions={<><Button variant="outline" onClick={() => shift(-1)}>←</Button><Button variant="outline" onClick={() => { setMonth(today.slice(0, 7)); setSelected(today); }}>Hoje</Button><Button variant="outline" onClick={() => shift(1)}>→</Button></>}>
-        Calendário · {label}</Title>
+      <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div><p className="eyebrow uppercase tracking-[.18em]">VISÃO MENSAL</p><h2 className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight capitalize">{label}</h2><p className="mt-1 text-sm text-muted">Selecione um dia para consultar revisões, atividade e tempo dedicado.</p></div>
+        <div className="flex items-center gap-2"><Button variant="outline" onClick={() => shift(-1)}>← Anterior</Button><Button variant="outline" onClick={() => { setMonth(today.slice(0, 7)); setSelected(today); }}>Hoje</Button><Button variant="outline" onClick={() => shift(1)}>Próximo →</Button></div>
+      </section>
 {(() => {
         const studied = [...answers].filter(([d]) => d.startsWith(month));
         return <Stats className="grid-cols-2 sm:grid-cols-3" items={[["Respostas no mês", studied.reduce((n, [, v]) => n + v[0], 0)], ["Dias estudados", studied.length], ["Tempo no mês", duration(studied.reduce((n, [, v]) => n + v[1], 0))]]} />;
