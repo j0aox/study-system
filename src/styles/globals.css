@@ -999,3 +999,53 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
 .ss-app[data-theme="dark"] .ss-progress-track i{background:#8da3ff}
 .ss-app[data-theme="dark"] .ss-collapse-button{background:#252324;color:#f4f3f2;border-color:#302d2e}
 .ss-app[data-theme="dark"] .ss-collapse-button:hover{background:#3b5bdb;color:#ffffff;border-color:#3b5bdb}
+
+
+
+/* Sidebar: ícones Lucide mais discretos e controle de recolhimento minimalista */
+.ss-rail{gap:7px;padding-top:14px}
+.ss-rail-button{
+  width:34px;height:34px;min-width:34px;
+  border-radius:9px;
+  display:grid;place-items:center;
+}
+.ss-rail-button svg{
+  width:16px!important;height:16px!important;
+  stroke-width:1.75!important;
+}
+.ss-brand{width:34px;height:34px;min-width:34px;border-radius:10px}
+.ss-brand-symbol svg{width:18px!important;height:18px!important;stroke-width:1.8!important}
+.ss-nav-item{gap:10px;min-height:36px;padding:8px 10px}
+.ss-nav-item>svg{
+  width:15px!important;height:15px!important;min-width:15px;
+  stroke-width:1.75!important;
+}
+.ss-collapse-button{
+  width:28px;height:28px;min-width:28px;
+  border:0;border-radius:7px;
+  background:transparent!important;
+  color:var(--ss-muted)!important;
+  box-shadow:none;
+  transition:background .16s,color .16s;
+}
+.ss-collapse-button:hover{
+  background:var(--ss-accent-soft)!important;
+  color:var(--ss-text)!important;
+  border:0;
+  transform:none;
+}
+.ss-collapse-button svg{
+  width:15px!important;height:15px!important;
+  stroke-width:1.8!important;
+}
+.ss-nav-heading-actions{gap:3px}
+.ss-app[data-theme="dark"] .ss-collapse-button{
+  background:transparent!important;
+  color:var(--ss-muted)!important;
+  border:0;
+}
+.ss-app[data-theme="dark"] .ss-collapse-button:hover{
+  background:var(--ss-accent-soft)!important;
+  color:var(--ss-text)!important;
+  border:0;
+}
