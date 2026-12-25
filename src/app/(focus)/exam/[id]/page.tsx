@@ -97,12 +97,19 @@ export default function ExamPage({ params }: { params: Promise<{ id: string }> }
   }
 
   if (!running) return (
-    <main className="min-h-dvh grid place-items-center p-4"><Card className="text-center space-y-3 w-full max-w-md">
-      <h1 className="text-xl font-semibold">{exam.title}</h1>
-      <p className="text-sm text-muted">{items.length} questões · {items.filter((x) => x.selected).length} respondidas · {clock(elapsed)}{exam.time_limit_s ? ` de ${clock(exam.time_limit_s)}` : ""}</p>
-      <Button onClick={() => { setRunning(true); save({ status: "running" }); }}>{elapsed ? "Continuar" : "Iniciar"}</Button>
-      <div><Link href="/exams" className="underline text-sm">Voltar</Link></div>
-    </Card></main>
+    <main className="min-h-dvh bg-subtle p-4 md:p-8 grid place-items-center">
+      <section className="w-full max-w-3xl overflow-hidden rounded-[2rem] border border-line bg-card">
+        <div className="bg-fg text-bg p-7 md:p-10"><p className="text-xs uppercase tracking-[.2em] opacity-60">SALA DE AVALIAÇÃO</p><h1 className="mt-4 text-3xl md:text-4xl font-semibold tracking-tight">{exam.title}</h1><p className="mt-2 text-sm opacity-65">Prepare-se para começar. Suas respostas serão salvas durante a prova.</p></div>
+        <div className="p-6 md:p-10"><div className="grid grid-cols-3 gap-3">
+          <div className="rounded-2xl bg-subtle p-4"><span className="text-[10px] uppercase tracking-wider text-muted">Questões</span><b className="block mt-2 text-2xl tabular-nums">{items.length}</b></div>
+          <div className="rounded-2xl bg-subtle p-4"><span className="text-[10px] uppercase tracking-wider text-muted">Respondidas</span><b className="block mt-2 text-2xl tabular-nums">{items.filter((x)=>x.selected).length}</b></div>
+          <div className="rounded-2xl bg-subtle p-4"><span className="text-[10px] uppercase tracking-wider text-muted">Duração</span><b className="block mt-2 text-2xl tabular-nums">{exam.time_limit_s?clock(exam.time_limit_s):"Livre"}</b></div>
+        </div>
+        <div className="mt-7 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3"><Link href="/exams" className="text-sm text-muted underline underline-offset-4">Voltar aos simulados</Link>
+          <Button className="!rounded-xl !px-7 !py-3" onClick={() => { setRunning(true); save({ status: "running" }); }}>{elapsed ? "Continuar avaliação" : "Iniciar avaliação"} →</Button></div>
+        </div>
+      </section>
+    </main>
   );
 
   const item = items[i] ?? items[0];
