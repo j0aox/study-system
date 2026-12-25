@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Copy, History, Layers, Star, Trash2, Undo2 } from "lucide-react";
 import { fetchAll, LoadState, must, useApp, useLoad } from "@/components/app";
-import { button, Badge, Button, Card, Check, Empty, Input, Modal, Select } from "@/components/ui";
+import { button, Badge, Button, Card, Check, Empty, Input, Modal, PageHeader, Select } from "@/components/ui";
 import { supabase } from "@/lib/supabase/client";
 import { dedupeKey } from "@/lib/importer";
 import { DIFFICULTY, STATE, type Overview } from "@/lib/types";
@@ -96,14 +96,13 @@ function Library() {
   return (
     <>
       <div className="mx-auto max-w-[1440px] space-y-5">
-        <section className="flex flex-wrap items-end justify-between gap-4">
-          <div><p className="eyebrow mb-2">ACERVO DE APRENDIZAGEM</p><h2 className="text-3xl font-semibold tracking-tight">{trash ? "Lixeira" : "Biblioteca"}</h2><p className="text-sm text-muted mt-2">Encontre, revise e organize seu conhecimento em um só lugar.</p></div>
-          <div className="flex flex-wrap gap-2">
+        <PageHeader eyebrow="ACERVO DE APRENDIZAGEM" title={trash ? "Lixeira" : "Biblioteca"}
+          description="Encontre, revise e organize seu conhecimento em um só lugar."
+          actions={<>
             <Button variant="outline" onClick={findDupes}>Duplicatas</Button>
             <Button variant="outline" onClick={() => { setTrash(!trash); setPage(0); setPicked(new Set()); }}>{trash ? "Voltar" : "Lixeira"}</Button>
             <Link href="/editor/new" className={button()}>Nova questão</Link>
-          </div>
-        </section>
+          </>} />
 
       {!trash && subjects.length > 0 && <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-5">{subjects.map((s) =>
         <button key={s.id} aria-pressed={f.subject === s.id} onClick={() => set({ subject: f.subject === s.id ? "" : s.id, topic: "" })} className="text-left">

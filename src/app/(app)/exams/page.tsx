@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { fetchAll, must, useApp, useLoad } from "@/components/app";
-import { Button, Card, Check, Input, Select } from "@/components/ui";
+import { Button, Card, Check, Input, PageHeader, Select } from "@/components/ui";
 import { supabase } from "@/lib/supabase/client";
 import { shuffle } from "@/lib/session";
 import { mastery, pct, type TopicStat } from "@/lib/stats";
@@ -61,10 +61,9 @@ export default function Exams() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-5">
-      <section className="flex flex-wrap items-end justify-between gap-4 mb-5">
-        <div><p className="eyebrow mb-2">AVALIAÇÃO E PRÁTICA</p><h2 className="text-3xl font-semibold tracking-tight">Simulados</h2><p className="text-sm text-muted mt-2">Pratique em condições controladas e acompanhe seus resultados.</p></div>
-        <Button onClick={() => setSetup(!setup)}>{setup ? "Fechar configuração" : "＋ Novo simulado"}</Button>
-      </section>
+      <PageHeader eyebrow="AVALIAÇÃO E PRÁTICA" title="Simulados"
+        description="Pratique em condições controladas e acompanhe seus resultados."
+        actions={<Button onClick={() => setSetup(!setup)}>{setup ? "Fechar configuração" : "＋ Novo simulado"}</Button>} />
 
       <div className="space-y-5">
       <Card className="!p-0 overflow-hidden">

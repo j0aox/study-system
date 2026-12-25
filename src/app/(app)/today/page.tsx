@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { BookOpen, ChevronDown, ChevronUp, Clock3, Info, Play, SlidersHorizontal, Target } from "lucide-react";
 import { fetchAll, LoadState, must, useApp, useLoad } from "@/components/app";
-import { button, Button, Card, cx, Empty, Input, Progress, Segmented, Select } from "@/components/ui";
+import { button, Button, Card, cx, Empty, Input, PageHeader, Progress, Segmented, Select } from "@/components/ui";
 import { supabase } from "@/lib/supabase/client";
 import { createSession, loadDay } from "@/lib/study";
 import { shuffle } from "@/lib/session";
@@ -58,10 +58,9 @@ export default function Today() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-6">
-      <section className="flex flex-wrap items-end justify-between gap-4">
-        <div><p className="eyebrow mb-2">ROTINA DE APRENDIZAGEM</p><h2 className="text-3xl font-semibold tracking-tight">Meu dia</h2><p className="text-sm text-muted mt-2">Organize sua sessão e avance no seu ritmo.</p></div>
-        <div className="text-xs text-muted">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</div>
-      </section>
+      <PageHeader eyebrow="ROTINA DE APRENDIZAGEM" title="Meu dia"
+        description="Organize sua sessão e avance no seu ritmo."
+        actions={<span className="text-xs text-muted">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</span>} />
       <section className="grid gap-3 sm:grid-cols-3">
         <Card className="!p-4"><span className="text-xs text-muted">Na fila de hoje</span><p className="text-2xl font-semibold mt-2 tabular-nums">{data.day.queue.length}</p><p className="text-xs text-muted mt-1">Cartões aguardando</p></Card>
         <Card className="!p-4"><span className="text-xs text-muted">Concluídos</span><p className="text-2xl font-semibold mt-2 tabular-nums">{done}</p><p className="text-xs text-muted mt-1">Novos + revisões</p></Card>
