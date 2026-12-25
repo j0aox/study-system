@@ -1444,3 +1444,33 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
   background:#151415!important;
   color:#f4f3f2!important;
 }
+
+
+/* Navegação ativa: botão preto com ícone e texto brancos em ambos os temas */
+.ss-app .ss-nav-item.is-active,
+.ss-app[data-theme="dark"] .ss-nav-item.is-active{
+  background:#191817!important;
+  color:#ffffff!important;
+}
+.ss-app .ss-nav-item.is-active > svg,
+.ss-app .ss-nav-item.is-active > span,
+.ss-app[data-theme="dark"] .ss-nav-item.is-active > svg,
+.ss-app[data-theme="dark"] .ss-nav-item.is-active > span{
+  color:#ffffff!important;
+  stroke:#ffffff!important;
+}
+.ss-app .ss-nav-item.is-active .ss-nav-count,
+.ss-app[data-theme="dark"] .ss-nav-item.is-active .ss-nav-count{
+  color:#ffffff!important;
+  background:transparent!important;
+}
+
+/* Ícone de perfil no rodapé do menu */
+.ss-app .ss-account .ss-avatar{
+  background:#fafaf9!important;
+  color:#191817!important;
+}
+.ss-app[data-theme="dark"] .ss-account .ss-avatar{
+  background:#151415!important;
+  color:#f4f3f2!important;
+}
