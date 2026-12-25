@@ -1422,3 +1422,70 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
   background:#343233!important;
   color:#ffffff!important;
 }
+
+
+/* Design system — bloco de perfil no rodapé do sidebar */
+.ss-account{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin: auto 0 0;
+  padding:12px 9px;
+  border:1px solid var(--ss-border);
+  border-radius:12px;
+  background:var(--ss-card);
+  min-width:0;
+}
+.ss-avatar{
+  width:36px;
+  height:36px;
+  border:1px solid color-mix(in srgb,var(--ss-accent) 18%,var(--ss-border));
+  border-radius:10px;
+  background:var(--ss-accent-soft);
+  color:var(--ss-accent-strong);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.04em;
+}
+.ss-account-copy{
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  gap:2px;
+  min-width:0;
+  line-height:1.25;
+}
+.ss-account-label{
+  color:var(--ss-muted);
+  font-size:8px;
+  font-weight:700;
+  letter-spacing:.1em;
+}
+.ss-account-copy b{
+  overflow:hidden;
+  color:var(--ss-text);
+  font-size:11px;
+  font-weight:700;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.ss-account-copy small{
+  overflow:hidden;
+  color:var(--ss-muted);
+  font-size:9px;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.ss-app[data-theme="dark"] .ss-account{
+  border-color:var(--ss-border);
+  background:var(--ss-card);
+}
+.ss-app[data-theme="dark"] .ss-avatar{
+  border-color:#3b5bdb55;
+  background:#29283a;
+  color:#c5ceff;
+}
+.ss-sidebar.is-collapsed .ss-account{display:none}
+@media(max-width:900px){
+  .ss-account{margin-top:auto}
+}
