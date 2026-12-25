@@ -1105,3 +1105,22 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
 .ss-app[data-theme="dark"] .ss-nav-panel{background:#151415;border-right-color:#302d2e}
 .ss-app[data-theme="dark"] .ss-main,
 .ss-app[data-theme="dark"] .ss-page-wrap{background:#0e0d0e}
+
+
+/* Ajustes finais do sidebar: contadores sem badge e sem filete lateral */
+.ss-nav-count{
+  display:inline;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:var(--ss-muted);
+  font-size:11px;
+  font-weight:600;
+  line-height:1;
+}
+.ss-nav-item:before,
+.ss-nav-item.is-active:before{
+  display:none!important;
+  content:none!important;
+}
