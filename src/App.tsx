@@ -565,7 +565,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     {sidebar}
     {mobileOpen && <button type="button" className="ss-scrim is-visible" aria-label="Fechar menu" onClick={() => setMobileOpen(false)} />}
     <main className="ss-main">
-      <header className="ss-topbar"><button className="ss-mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Abrir navegação"><RiMenuLine /></button><div className="ss-breadcrumb"><span>STUDY SYSTEM</span><RiArrowRightSLine /><b>{pageTitle}</b></div><div className="ss-topbar-actions"><button className="ss-search-trigger" onClick={() => setSearchOpen(true)}><RiSearchLine size={16} /><span>Buscar em tudo</span><kbd>Ctrl K</kbd></button><IconButton label="Notificações" onPress={() => notify("Você está em dia com as notificações.")}><RiNotification3Line size={18} /></IconButton><span className="ss-top-avatar" title={displayName} aria-label={displayName}>{displayName.trim().split(/\s+/).slice(0,2).map(part => part[0]).join("").toUpperCase()}</span></div></header>
+      <header className="ss-topbar"><button className="ss-mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Abrir navegação"><RiMenuLine /></button><div className="ss-breadcrumb"><span>STUDY SYSTEM</span><RiArrowRightSLine /><b>{pageTitle}</b></div><div className="ss-topbar-actions"><button className="ss-search-trigger" onClick={() => setSearchOpen(true)}><RiSearchLine size={16} /><span>Buscar em tudo</span><kbd>Ctrl K</kbd></button><IconButton label="Notificações" onPress={() => notify("Você está em dia com as notificações.")}><RiNotification3Line size={18} /></IconButton></div></header>
       <div className="ss-page-wrap">
         {page === "Painel" && dashboard}
         {page === "Meu dia" && studyPage}
