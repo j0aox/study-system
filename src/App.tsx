@@ -1,210 +1,31 @@
 import { useState } from "react";
-import {
-  Activity, ArrowDownRight, ArrowRight, ArrowUpRight, BookOpen,
-  CalendarDays, Check, ChevronDown, CircleHelp, Clock3, Command,
-  Flame, GraduationCap, LayoutDashboard, Library, Menu, MoreHorizontal,
-  Plus, Search, Settings2, Sparkles, Target, TrendingUp, X, NotebookTabs, CalendarCheck, ChartNoAxesCombined,
-} from "lucide-react";
-
-type ThemeName = "lavanda" | "petroleo" | "orquidea" | "ardosia";
-
-const navigation = [
-  { label: "Painel", icon: LayoutDashboard, group: "ESTUDAR" },
-  { label: "Meu dia", icon: CalendarDays, group: "ESTUDAR" },
-  { label: "Simulados", icon: GraduationCap, group: "ESTUDAR" },
-  { label: "Calendário", icon: CalendarCheck, group: "ESTUDAR" },
-  { label: "Matérias", icon: NotebookTabs, group: "CONTEÚDO" },
-  { label: "Perguntas e respostas", icon: CircleHelp, group: "CONTEÚDO" },
-  { label: "Biblioteca", icon: Library, group: "CONTEÚDO" },
-  { label: "Importar", icon: BookOpen, group: "CONTEÚDO" },
-  { label: "Estatísticas", icon: ChartNoAxesCombined, group: "DESEMPENHO" },
-  { label: "Caderno de erros", icon: Activity, group: "DESEMPENHO" },
-  { label: "Metas", icon: Target, group: "DESEMPENHO" },
-];
-
-function App() {
-  const [theme, setTheme] = useState<ThemeName>("lavanda");
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("Painel");
-  const activeGroup = navigation.find(item => item.label === activeSection)?.group ?? "ESTUDAR";
-  const visibleNavigation = navigation.filter(item => item.group === activeGroup);
-
-  return (
-    <div className="app-shell" data-theme={theme}>
-      {sidebarOpen && <button className="sidebar-scrim" aria-label="Fechar menu" onClick={() => setSidebarOpen(false)} />}
-      <aside className={`sidebar-shell ${sidebarOpen ? "sidebar-open" : ""}`}>
-        <div className="sidebar-rail">
-          <div className="rail-brand" aria-label="Study System">S</div>
-          <button className={activeGroup === "ESTUDAR" ? "rail-button rail-active" : "rail-button"} onClick={() => { setActiveSection("Painel"); setSidebarOpen(false); }} aria-label="Estudar" title="Estudar"><LayoutDashboard size={19} /></button>
-          <button className={activeGroup === "CONTEÚDO" ? "rail-button rail-active" : "rail-button"} onClick={() => { setActiveSection("Matérias"); setSidebarOpen(false); }} aria-label="Conteúdo" title="Conteúdo"><NotebookTabs size={19} /></button>
-          <button className={activeGroup === "DESEMPENHO" ? "rail-button rail-active" : "rail-button"} onClick={() => { setActiveSection("Estatísticas"); setSidebarOpen(false); }} aria-label="Desempenho" title="Desempenho"><ChartNoAxesCombined size={19} /></button>
-          <div className="rail-spacer" />
-          <button className={activeSection === "Configurações" ? "rail-button rail-active" : "rail-button"} onClick={() => { setActiveSection("Configurações"); setSidebarOpen(false); }} aria-label="Configurações" title="Configurações"><Settings2 size={19} /></button>
-          <button className="rail-button" onClick={() => setActiveSection("Painel")} aria-label="Sair" title="Sair"><X size={19} /></button>
-        </div>
-        <div className="sidebar-panel">
-          <div className="sidebar-panel-heading">
-            <h2>{activeSection === "Configurações" ? "Configurações" : activeGroup}</h2>
-            <button className="icon-button sidebar-close" onClick={() => setSidebarOpen(false)} aria-label="Fechar menu"><X size={18} /></button>
-          </div>
-          {activeSection === "Configurações" ? (
-            <nav className="nav-list" aria-label="Configurações">
-              <button className="nav-item nav-active"><Settings2 size={17} /><span>Preferências gerais</span></button>
-            </nav>
-          ) : (
-            <nav className="nav-list" aria-label={activeGroup}>
-              {visibleNavigation.map(({ label, icon: Icon }) => (
-                <button key={label} onClick={() => { setActiveSection(label); setSidebarOpen(false); }} className={`nav-item ${activeSection === label ? "nav-active" : ""}`} aria-current={activeSection === label ? "page" : undefined}>
-                  <Icon size={17} strokeWidth={1.9} /><span>{label}</span>
-                  {label === "Meu dia" && <span className="nav-count">12</span>}
-                </button>
-              ))}
-            </nav>
-          )}
-          <div className="sidebar-subjects">
-            <div className="sidebar-subjects-heading">MATÉRIAS</div>
-            <button className="subject-nav-item"><span className="subject-nav-dot" />Nutrição Clínica</button>
-            <button className="subject-nav-item"><span className="subject-nav-dot subject-dot-blue" />Bioquímica</button>
-            <button className="subject-nav-item"><span className="subject-nav-dot subject-dot-green" />Avaliação Nutricional</button>
-            <button className="subject-add"><Plus size={14} />Adicionar matéria</button>
-          </div>
-          <div className="sidebar-account">
-            <div className="profile-avatar">JA</div>
-            <div className="profile-copy"><strong>Meu perfil</strong><span>Área pessoal</span></div>
-            <button className="account-logout" aria-label="Sair" title="Sair" onClick={() => setActiveSection("Painel")}><X size={16} /></button>
-          </div>
-        </div>
-      </aside>
-
-      <main className="main-area">
-        <header className="topbar">
-          <button className="icon-button mobile-menu" onClick={() => setSidebarOpen(true)} aria-label="Abrir menu"><Menu size={20} /></button>
-          <div className="breadcrumbs"><span>Meu espaço</span><span className="crumb-separator">/</span><strong>{activeSection}</strong></div>
-          <div className="topbar-actions">
-            <button className="search-trigger"><Search size={16} /><span>Buscar</span><kbd><Command size={10} /> K</kbd></button>
-            <button className="icon-button help-button" aria-label="Ajuda"><CircleHelp size={18} /></button>
-            <div className="topbar-avatar">JA</div>
-          </div>
-        </header>
-
-        <div className="page-wrap">
-          <section className="welcome-row">
-            <div>
-              <div className="eyebrow"><Sparkles size={13} /> QUINTA-FEIRA, 25 DE DEZEMBRO</div>
-              <h1>{activeSection === "Painel" ? <>Bom dia! <span>Vamos avançar?</span></> : activeSection}</h1>
-              <p>{activeSection === "Painel" ? "Um pouco de consistência hoje faz diferença amanhã." : "Seu espaço de aprendizagem, organizado para manter o foco."}</p>
-            </div>
-            <button className="primary-button" onClick={() => setActiveSection("Meu dia")}><Plus size={17} /> Nova sessão</button>
-          </section>
-
-          <section className="focus-banner">
-            <div className="focus-copy">
-              <div className="focus-label"><Target size={14} /> SUA META DE HOJE</div>
-              <h2>Você está no caminho certo.</h2>
-              <p>Complete mais uma sessão para alcançar sua meta diária.</p>
-              <div className="progress-line"><span style={{ width: "65%" }} /></div>
-              <div className="progress-meta"><strong>65% concluído</strong><span>39 de 60 minutos</span></div>
-            </div>
-            <div className="focus-illustration" aria-hidden="true">
-              <div className="orbit orbit-one" /><div className="orbit orbit-two" />
-              <div className="focus-book"><BookOpen size={42} strokeWidth={1.35} /></div>
-              <span className="sparkle sparkle-a">✳</span><span className="sparkle sparkle-b">✦</span>
-            </div>
-            <button className="focus-link">Continuar estudando <ArrowRight size={16} /></button>
-          </section>
-
-          <section className="metrics-grid" aria-label="Resumo de desempenho">
-            <article className="metric-card">
-              <div className="metric-top"><span>Tempo de estudo</span><div className="metric-icon purple"><Clock3 size={17} /></div></div>
-              <div className="metric-value">2h 45m</div>
-              <div className="metric-foot"><span className="trend-positive"><ArrowUpRight size={14} /> 12%</span><span>em relação à semana passada</span></div>
-            </article>
-            <article className="metric-card">
-              <div className="metric-top"><span>Questões respondidas</span><div className="metric-icon blue"><CircleHelp size={17} /></div></div>
-              <div className="metric-value">48</div>
-              <div className="metric-foot"><span className="trend-positive"><ArrowUpRight size={14} /> 8%</span><span>em relação à semana passada</span></div>
-            </article>
-            <article className="metric-card">
-              <div className="metric-top"><span>Taxa de acertos</span><div className="metric-icon green"><Target size={17} /></div></div>
-              <div className="metric-value">82<span className="metric-unit">%</span></div>
-              <div className="metric-foot"><span className="trend-positive"><ArrowUpRight size={14} /> 4%</span><span>em relação à semana passada</span></div>
-            </article>
-            <article className="metric-card">
-              <div className="metric-top"><span>Sequência atual</span><div className="metric-icon orange"><Flame size={17} /></div></div>
-              <div className="metric-value">7 <span className="metric-unit">dias</span></div>
-              <div className="metric-foot"><span className="trend-neutral"><ArrowDownRight size={14} /> Melhor: 12 dias</span></div>
-            </article>
-          </section>
-
-          <div className="content-grid">
-            <section className="panel weekly-panel">
-              <div className="panel-heading">
-                <div><h3>Ritmo de estudos</h3><p>Acompanhe sua evolução durante a semana.</p></div>
-                <button className="select-button">Esta semana <ChevronDown size={14} /></button>
-              </div>
-              <div className="chart-summary"><strong>12h 35m</strong><span className="trend-positive"><TrendingUp size={14} /> +18,4%</span><span className="summary-caption">tempo total de estudo</span></div>
-              <div className="week-chart">
-                {([["SEG",58],["TER",82],["QUA",42],["QUI",68],["SEX",0],["SÁB",0],["DOM",0]] as const).map(([day, height]) => (
-                  <div className="chart-column" key={day}>
-                    <div className="bar-track"><div className={`bar-fill ${day === "QUI" ? "bar-current" : ""}`} style={{ height: `${height}%` }} /></div>
-                    <span className={day === "QUI" ? "day-current" : ""}>{day}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="chart-footnote"><span className="chart-dot" /> Minutos estudados por dia</div>
-            </section>
-
-            <section className="panel sessions-panel">
-              <div className="panel-heading">
-                <div><h3>Continue de onde parou</h3><p>Retome seus estudos recentes.</p></div>
-                <button className="text-link">Ver todos <ArrowRight size={14} /></button>
-              </div>
-              <div className="recent-list">
-                <article className="recent-item">
-                  <div className="subject-icon subject-lilac"><BookOpen size={19} /></div>
-                  <div className="recent-copy"><strong>Nutrição Clínica</strong><span>Dietoterapia · 24 questões</span><div className="mini-progress"><span style={{ width: "72%" }} /></div></div>
-                  <button className="resume-button" aria-label="Retomar Nutrição Clínica"><ArrowRight size={17} /></button>
-                </article>
-                <article className="recent-item">
-                  <div className="subject-icon subject-blue"><Activity size={19} /></div>
-                  <div className="recent-copy"><strong>Bioquímica</strong><span>Metabolismo · 18 questões</span><div className="mini-progress"><span style={{ width: "38%" }} /></div></div>
-                  <button className="resume-button" aria-label="Retomar Bioquímica"><ArrowRight size={17} /></button>
-                </article>
-                <article className="recent-item">
-                  <div className="subject-icon subject-peach"><GraduationCap size={19} /></div>
-                  <div className="recent-copy"><strong>Avaliação Nutricional</strong><span>Antropometria · 32 questões</span><div className="mini-progress"><span style={{ width: "54%" }} /></div></div>
-                  <button className="resume-button" aria-label="Retomar Avaliação Nutricional"><ArrowRight size={17} /></button>
-                </article>
-              </div>
-            </section>
-          </div>
-
-          <section className="bottom-grid">
-            <div className="panel agenda-panel">
-              <div className="panel-heading"><div><h3>Próximas atividades</h3><p>Seu planejamento para os próximos dias.</p></div><button className="text-link">Abrir agenda <ArrowRight size={14} /></button></div>
-              <div className="agenda-row"><div className="agenda-date"><strong>26</strong><span>DEZ</span></div><div className="agenda-info"><strong>Revisão de micronutrientes</strong><span><Clock3 size={13} /> 09:00 · 40 minutos</span></div><span className="agenda-tag">Revisão</span></div>
-              <div className="agenda-row"><div className="agenda-date"><strong>27</strong><span>DEZ</span></div><div className="agenda-info"><strong>Simulado de Nutrição Clínica</strong><span><Clock3 size={13} /> 14:00 · 60 minutos</span></div><span className="agenda-tag agenda-tag-blue">Simulado</span></div>
-            </div>
-            <div className="panel calendar-panel">
-              <div className="panel-heading"><div><h3>Calendário</h3><p>Dezembro de 2026</p></div><button className="text-link" onClick={() => setActiveSection("Calendário")}>Ver calendário <ArrowRight size={14} /></button></div>
-              <div className="calendar-weekdays">{["D","S","T","Q","Q","S","S"].map((day, index) => <span key={index}>{day}</span>)}</div>
-              <div className="calendar-days">
-                {Array.from({ length: 35 }, (_, index) => {
-                  const day = index - 1;
-                  const date = day < 1 ? 30 + day : day > 31 ? day - 31 : day;
-                  const muted = day < 1 || day > 31;
-                  const marked = [5, 9, 12, 18, 22, 26, 27].includes(date) && !muted;
-                  return <button key={index} className={`calendar-day ${muted ? "calendar-muted" : ""} ${date === 25 && !muted ? "calendar-today" : ""} ${marked ? "calendar-marked" : ""}`} onClick={() => setActiveSection("Calendário")}>{date}</button>;
-                })}
-              </div>
-              <div className="calendar-legend"><span><i className="legend-dot legend-study" /> Estudo planejado</span><span><i className="legend-dot legend-today" /> Hoje</span></div>
-            </div>
-          </section>
-          <footer className="page-footer"><span>Study System <span className="footer-separator">·</span> Seu espaço de aprendizagem</span><span>Feito para manter o foco.</span></footer>
-        </div>
-      </main>
-    </div>
-  );
+import { Activity, BarChart3, BookOpen, CalendarDays, ChevronDown, FileUp, GraduationCap, Home, Library, ListChecks, LogOut, Menu, Moon, NotebookPen, Plus, Search, Settings, Sun, Target, Timer, X, Play, Bell, Sunrise } from "lucide-react";
+const subjects=[{name:"Bioquímica",color:"#10a870",due:9,topics:4,questions:82,share:48},{name:"Direito Constitucional",color:"#d98a06",due:6,topics:3,questions:55,share:32},{name:"Cálculo",color:"#7c6cf0",due:3,topics:2,questions:34,share:20}];
+const groups=[{name:"Estudar",icon:GraduationCap,items:["Painel","Meu dia","Simulados","Calendário"]},{name:"Conteúdo",icon:Library,items:["Matérias","Perguntas e Respostas","Biblioteca","Importar"]},{name:"Desempenho",icon:BarChart3,items:["Estatísticas","Caderno de erros","Metas"]}];
+const icons={"Painel":Home,"Meu dia":Sunrise,"Simulados":Timer,"Calendário":CalendarDays,"Matérias":BookOpen,"Perguntas e Respostas":ListChecks,"Biblioteca":Library,"Importar":FileUp,"Estatísticas":BarChart3,"Caderno de erros":NotebookPen,"Metas":Target};
+const months=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"]; const novos=[30,42,38,55,48,62,40,58,52,45,36,22]; const revisoes=[90,110,96,120,140,132,105,150,162,170,148,104];
+export default function App(){
+const [page,setPage]=useState("Painel"),[group,setGroup]=useState("Estudar"),[dark,setDark]=useState(false),[mobile,setMobile]=useState(false),[day,setDay]=useState(25),[month,setMonth]=useState(false),[table,setTable]=useState(false),[tab,setTab]=useState("Por Matéria"),[expanded,setExpanded]=useState(true),[picked,setPicked]=useState([]),[subject,setSubject]=useState(0),[demo,setDemo]=useState("dados"),[accent,setAccent]=useState("#3b5bdb"),[modal,setModal]=useState(""),[toast,setToast]=useState("");
+const empty=demo==="vazio"; const items=groups.find(g=>g.name===group).items; const notify=(s)=>{setToast(s);window.setTimeout(()=>setToast(""),2300)}; const choose=(s)=>{if(s==="Painel"||s==="Meu dia")setPage(s);else notify("Esta área ainda não foi prototipada nesta referência.");setMobile(false)};
+const btn=(label,action,cls="")=><button className={"v3-btn "+cls} onClick={action}>{label}</button>;
+const calendar=<><div className="v3-card-heading"><h2>Dezembro 2026</h2><div>{btn(month?"Semana":"Mês",()=>setMonth(!month))} {btn("Ver tudo",()=>notify("Calendário completo ainda não prototipado."))}</div></div><div className={month?"v3-month-grid":"v3-week-grid"}>{month&&["D","S","T","Q","Q","S","S"].map((d,i)=><span key={i}>{d}</span>)}{(month?Array.from({length:31},(_,i)=>i+1):Array.from({length:7},(_,i)=>Math.min(25,Math.max(1,day-3))+i)).map(d=><button key={d} className={"v3-day "+(day===d?"selected ":"")+(d>=25?"due":"")} onClick={()=>setDay(d)}>{month?d:<><small>{["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"][(d+1)%7]}</small>{d}</>}</button>)}</div></>;
+return <div className={"v3-app "+(dark?"v3-dark":"")} style={{"--v3-accent":accent} as React.CSSProperties}>
+{mobile&&<button className="v3-scrim" onClick={()=>setMobile(false)}/>}<aside className={"v3-sidebar "+(mobile?"open":"")}><div className="v3-rail"><b className="v3-logo">S</b>{groups.map(g=>{const Icon=g.icon;return <button key={g.name} className={group===g.name?"active":""} title={g.name} onClick={()=>{setGroup(g.name);notify("Grupo "+g.name+" selecionado.")}}><Icon size={18}/></button>})}<span className="v3-rail-spacer"/><button onClick={()=>setModal("config")}><Settings size={18}/></button><button onClick={()=>setDark(!dark)}>{dark?<Sun/>:<Moon/>}</button><button onClick={()=>notify("Saída simulada.")}><LogOut/></button></div>
+<nav className="v3-nav"><h3>{group}</h3>{items.map(item=>{const Icon=icons[item]||Home;return <button key={item} className={page===item?"active":""} onClick={()=>choose(item)}><Icon size={16}/>{item}{item==="Meu dia"&&<small>12</small>}</button>})}<p>Suas matérias</p>{subjects.map(s=><button className="v3-subject" key={s.name} onClick={()=>notify(s.name+" selecionada")}><i style={{background:s.color}}/>{s.name}</button>)}<div className="v3-account"><b>JA</b><span>Meu perfil<small>Área pessoal</small></span><button onClick={()=>notify("Saída simulada.")}><LogOut size={15}/></button></div></nav><button className="v3-close" onClick={()=>setMobile(false)}><X/></button></aside>
+<main className="v3-main"><button className="v3-mobile-menu" onClick={()=>setMobile(true)}><Menu/></button>
+{demo==="carregando"?<div className="v3-skeleton"/>:demo==="erro"?<section className="v3-card v3-card-pad"><h2>Não foi possível carregar</h2><p>Verifique sua conexão.</p>{btn("Tentar novamente",()=>setDemo("dados"),"v3-primary")}</section>:page==="Painel"?<>
+<header className="v3-top"><div><h1>Painel</h1><p>Visão geral do seu desempenho e agenda</p></div><div className="v3-actions">{btn(<><Search size={16}/> Ctrl K</>,()=>setModal("busca"))}{btn(<><Target size={16}/>12/30</>,()=>notify("Meta diária: 12 de 30."))}{btn(<Bell size={16}/>,()=>setModal("notas"))}{btn(<><Plus size={16}/> Nova Pergunta</>,()=>notify("Editor de perguntas será implementado."),"v3-primary")}</div></header>
+<section className="v3-kpis">{[["Revisões Pendentes",empty?"0":"18"],["Taxa de Acerto",empty?"—":"76%"],["Tempo Estudado Hoje",empty?"0 min":"34 min"]].map((x,i)=><button key={x[0]} className={"v3-card v3-kpi "+(i===0?"featured":"")} onClick={()=>i===0?setPage("Meu dia"):notify("Consulte desempenho.")}><span>{x[0]}</span><b>{x[1]}</b></button>)}</section>
+<div className="v3-quick">{["Nova Pergunta","Nova Matéria","Personalizar Hoje","Estatísticas"].map(x=>btn(x,()=>x==="Personalizar Hoje"?setPage("Meu dia"):notify(x+" ainda não prototipado.")))}</div>
+<div className="v3-dashboard-grid"><section className="v3-card v3-card-pad">{calendar}<div className="v3-card-heading v3-agenda-heading"><h2>Agenda e revisões, dia {day}</h2>{btn(<><Plus size={15}/>Evento</>,()=>setModal("evento"))}</div><div className="v3-timeline">{day===25&&!empty&&<div className="v3-timeline-item"><i/><button onClick={()=>setModal("editar")}><small>14:00 – 16:00, Prova</small><b>Prova de Bioquímica</b></button></div>}{day>=25&&!empty&&subjects.map(s=><div className="v3-timeline-item" key={s.name} style={{"--dot":s.color} as React.CSSProperties}><i/><div><small>Revisão FSRS</small><b>{s.name} <em>{s.due}</em></b></div></div>)}{(empty||day<25)&&<p>Nenhuma atividade prevista neste dia.</p>}</div></section>
+<div className="v3-stack"><section className="v3-card v3-card-pad"><div className="v3-card-heading"><h2>Visão Geral de Carga de Estudo</h2><div className="v3-segment">{btn("Gráfico",()=>setTable(false),!table?"active":"")}{btn("Tabela",()=>setTable(true),table?"active":"")}</div></div>{empty?<p>Sem revisões neste ano ainda.</p>:table?<div className="v3-table-wrap"><table><thead><tr><th>Mês</th><th>Novos</th><th>Revisões FSRS</th></tr></thead><tbody>{months.map((m,i)=><tr key={m}><td>{m}</td><td>{novos[i]}</td><td>{revisoes[i]}</td></tr>)}</tbody></table></div>:<><svg className="v3-chart" viewBox="0 0 710 225">{[0,50,100,150].map(v=><g key={v}><line x1="34" x2="690" y1={200-v} y2={200-v}/><text x="0" y={204-v}>{v}</text></g>)}<polyline points={revisoes.map((v,i)=>(40+i*58)+","+(200-v)).join(" ")} /><polyline className="dashed" points={novos.map((v,i)=>(40+i*58)+","+(200-v)).join(" ")}/>{months.map((m,i)=><text key={m} x={40+i*58} y="220" textAnchor="middle">{m}</text>)}</svg><small>Linha cheia: Revisões FSRS. Linha tracejada: Novos.</small></>}</section>
+<section className="v3-card"><div className="v3-card-pad"><h2>Distribuição por Matéria</h2></div>{empty?<p className="v3-card-pad">Sem questões ainda.</p>:<><div className="v3-distribution"><div className="v3-donut"/><div className="v3-table-wrap"><table><thead><tr><th>Matéria</th><th>Questões</th><th>Participação</th></tr></thead><tbody>{subjects.map((s,i)=><tr key={s.name} className={subject===i?"chosen":""} onClick={()=>setSubject(i)}><td><i className="v3-dot" style={{background:s.color}}/>{s.name}</td><td>{s.questions}</td><td>{s.share}%</td></tr>)}</tbody></table></div></div><p className="v3-card-pad">{subjects[subject].name}: {subjects[subject].topics} assuntos, {subjects[subject].questions} questões</p></>}</section></div></div>
+</>:<>
+<header className="v3-top"><div><h1>Meu dia</h1><p>O que revisar hoje e como montar sua sessão</p></div><div className="v3-actions">{btn(<><Search size={16}/> Ctrl K</>,()=>setModal("busca"))}{btn(<><Target size={16}/>12/30</>,()=>notify("Meta diária: 12 de 30."))}{btn(<Bell size={16}/>,()=>setModal("notas"))}{btn(<><Plus size={16}/> Nova Pergunta</>,()=>notify("Editor de perguntas será implementado."),"v3-primary")}</div></header>
+<div className="v3-builder"><div className="v3-stack"><section className="v3-card v3-card-pad"><div className="v3-card-heading"><div><h2>Personalizar Sessão de Estudo</h2><p>Escolha matérias, assuntos, limites e ordem</p></div><button className="v3-icon-btn" onClick={()=>setExpanded(!expanded)}><ChevronDown/></button></div>{expanded&&<><div className="v3-segment v3-tabs">{["Por Matéria","Por Assuntos","Personalização Avançada"].map(x=>btn(x,()=>setTab(x),tab===x?"active":""))}</div>{tab==="Por Matéria"?subjects.map(s=><label className="v3-check-row" key={s.name}><input type="checkbox" checked={picked.includes(s.name)} onChange={e=>setPicked(e.target.checked?[...picked,s.name]:picked.filter(x=>x!==s.name))}/><i className="v3-dot" style={{background:s.color}}/><span>{s.name}</span><b>{s.due} pendentes</b></label>):tab==="Por Assuntos"?["Metabolismo","Enzimas","Controle de constitucionalidade","Limites"].map(x=><label className="v3-check-row" key={x}><input type="checkbox" checked={picked.includes(x)} onChange={e=>setPicked(e.target.checked?[...picked,x]:picked.filter(v=>v!==x))}/><span>{x}</span></label>):<div className="v3-fields"><label>Limite da sessão<select><option>20 cards</option><option>10 cards</option><option>30 cards</option><option>50 cards</option><option>Sem limite</option></select></label><label>Ordem<select><option>Urgência FSRS</option><option>Aleatório</option><option>Mais errados</option></select></label><label>Dificuldade<select><option>Todas</option><option>Fácil</option><option>Média</option><option>Difícil</option></select></label><label>Tipo de item<select><option>Todos</option><option>Flashcards</option><option>Múltipla Escolha</option></select></label></div>}<div className="v3-session-footer"><b>{picked.length?picked.length*34:171} cards selecionados</b>{btn(<><Play size={15}/>Iniciar sessão personalizada</>,()=>notify("Sessão personalizada iniciada (demonstração)."),"v3-primary")}</div></>}</section>
+<section className="v3-card"><div className="v3-card-pad"><h2>Fila pendente FSRS</h2></div><div className="v3-table-wrap"><table><thead><tr><th>Matéria</th><th>Assuntos</th><th>Atrasadas</th><th>Ação</th></tr></thead><tbody>{subjects.map(s=><tr key={s.name}><td>{s.name}</td><td>{s.topics}</td><td>{s.due}</td><td>{btn("Revisar agora",()=>notify("Sessão de revisão iniciada."))}</td></tr>)}</tbody></table></div></section></div>
+<aside className="v3-card v3-ticket"><h2>Progresso Diário FSRS</h2><div className="v3-ring"><div><b>40%</b><span>12 / 30 cartões</span></div></div>{btn(<><Play size={15}/>Iniciar sessão (18)</>,()=>notify("Sessão iniciada (demonstração)."),"v3-primary v3-full")}<hr/><p>Sessão em andamento, 4/20</p>{btn("Continuar sessão",()=>notify("Sessão retomada."),"v3-full")}</aside></div>
+</>}
+<div className="v3-demo-controls"><span>Controles de demonstração</span><select value={demo} onChange={e=>setDemo(e.target.value)}><option>dados</option><option>vazio</option><option>carregando</option><option>erro</option></select><input type="color" value={accent} onChange={e=>setAccent(e.target.value)}/>{btn("Alternar tema",()=>setDark(!dark))}</div></main>
+{toast&&<div className="v3-toast">{toast}</div>}{modal&&<div className="v3-modal-backdrop" onClick={()=>setModal("")}><section className="v3-modal" onClick={e=>e.stopPropagation()}><div className="v3-card-heading"><h2>{modal==="evento"?"Novo evento":modal==="editar"?"Editar evento":modal==="busca"?"Ir para":modal==="config"?"Configurações":"Notificações"}</h2><button onClick={()=>setModal("")}><X/></button></div>{modal==="busca"? <div>{btn("Painel",()=>{setPage("Painel");setModal("")})} {btn("Meu dia",()=>{setPage("Meu dia");setModal("")})}</div>:<form onSubmit={e=>{e.preventDefault();setModal("");notify("Salvo (simulado).")}}><label>Título<input required defaultValue={modal==="editar"?"Prova de Bioquímica":""}/></label><div className="v3-fields"><label>Tipo<select><option>Estudo</option><option>Revisão FSRS</option><option>Prova</option></select></label><label>Matéria<select>{subjects.map(s=><option key={s.name}>{s.name}</option>)}</select></label><label>Data<input type="date" defaultValue="2026-12-25"/></label><label>Início<input type="time" defaultValue="14:00"/></label></div><div className="v3-modal-actions"><button type="button" onClick={()=>setModal("")}>Cancelar</button><button className="v3-primary">Salvar</button></div></form>}</section></div>}</div>;
 }
-
-export default App;
