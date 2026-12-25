@@ -35,6 +35,7 @@ type WorkspaceQuestion = { id: string; type: "mcq" | "flashcard"; statement: str
 type WorkspaceTopic = { id: string; subject_id: string; name: string; position: number };
 type QuestionDraft = { id?: string; type: "mcq" | "flashcard"; statement: string; back: string; options: string[]; correctIndex: number; explanation: string; subject_id: string; topic_id: string; tags: string; difficulty: number; source: string };
 type ImportRow = Item & { skip: boolean; duplicate: boolean };
+const emptyQuestionDraft = (): QuestionDraft => ({ type: "mcq", statement: "", back: "", options: ["", "", "", ""], correctIndex: 0, explanation: "", subject_id: "", topic_id: "", tags: "", difficulty: 2, source: "manual" });
 type WorkspaceError = { question_id: string; answered_at: string; questions: { statement: string; subject_id: string; topic_id: string | null; subjects?: { name: string } | null; topics?: { name: string } | null } | null };
 
 type DashboardSubject = { id: string; name: string; color: string; count: number; due: number; topics: number; answered: number; correct: number; accuracy: number | null };
@@ -175,9 +176,10 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   }, []);
 
   useEffect(() => {
-    if (!supabase || !goalPreferencesLoaded) return;
+    const client = supabase;
+    if (!client || !goalPreferencesLoaded) return;
     const timer = window.setTimeout(() => {
-      void supabase.from("preferences").upsert({
+      void client.from("preferences").upsert({
         data: { ...goalPreferences, daily_goal: dailyGoal, weekly_goal: weeklyGoal },
         updated_at: new Date().toISOString(),
       }).then(({ error }) => { if (error) notify("Não foi possível sincronizar suas metas: " + error.message); });
@@ -618,11 +620,12 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   };
 
   const exportBackup = async () => {
-    if (!supabase || backupBusy) return;
+    const client = supabase;
+    if (!client || backupBusy) return;
     setBackupBusy(true);
     try {
       const tables = ["subjects","topics","questions","question_versions","card_states","review_logs","answers","study_sessions","exams","exam_items","events","goals","achievements","tags","imports","activity_log","preferences"] as const;
-      const results = await Promise.all(tables.map(table => supabase.from(table).select("*")));
+      const results = await Promise.all(tables.map(table => client.from(table).select("*")));
       const failed = results.find(result => result.error);
       if (failed?.error) throw new Error(failed.error.message);
       const data = Object.fromEntries(tables.map((table,index) => [table, results[index].data ?? []]));
@@ -1074,7 +1077,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
           </div>
           <details className="ss-import-mapping"><summary>Mapeamento de campos</summary><div className="ss-import-mapping-grid">{(Object.keys(FIELD_LABELS) as Field[]).map(field => <label key={field}>{FIELD_LABELS[field]}<select value={importMapping[field] ?? ""} onChange={event => { const next = { ...importMapping, [field]: event.target.value || undefined }; setImportMapping(next); rebuildImportRows(importData.records, next, importExisting); }}><option value="">Não mapear</option>{fieldNames(importData.records).map(name => <option key={name} value={name}>{name}</option>)}</select></label>)}</div><p>Se alterar o mapeamento, confira novamente as duplicatas antes de importar.</p></details>
           <div className="ss-import-summary"><span>{importRows.filter(row => row.errors.length).length} com erro</span><span>{importRows.filter(row => row.duplicate).length} possíveis duplicatas</span><span>{importRows.filter(row => row.skip && !row.errors.length).length} ignoradas</span></div>
-          <div className="ss-import-rows">{importRows.map((row,index) => <article key={index} className="ss-import-row"><label><input type="checkbox" checked={!row.skip && !row.errors.length} disabled={!!row.errors.length} onChange={event => setImportRows(current => current.map((item,i) => i === index ? { ...item, skip: !event.target.checked } : item))} /><span><b>{index+1}. {row.statement || "Enunciado vazio"}</b><small>{row.topic ? "Assunto: " + row.topic + " · " : ""}{row.type === "mcq" ? row.options.map((option,i) => (option.id === row.correct_option ? "✓ " : "") + option.text).join(" · ") : row.back}</small>{row.errors.map(error => <em key={error}>{error}</em>)}{row.duplicate && <i>Possível duplicata</i>}</span></label></article>)}</div>
+          <div className="ss-import-rows">{importRows.map((row,index) => <article key={index} className="ss-import-row"><label><input type="checkbox" checked={!row.skip && !row.errors.length} disabled={!!row.errors.length} onChange={event => setImportRows(current => current.map((item,i) => i === index ? { ...item, skip: !event.target.checked } : item))} /><span><b>{index+1}. {row.statement || "Enunciado vazio"}</b><small>{row.topic ? "Assunto: " + row.topic + " · " : ""}{row.type === "mcq" ? row.options.map(option => (option.id === row.correct_option ? "✓ " : "") + option.text).join(" · ") : row.back}</small>{row.errors.map(error => <em key={error}>{error}</em>)}{row.duplicate && <i>Possível duplicata</i>}</span></label></article>)}</div>
           <button className="ss-primary-button" disabled={importBusy || !importSubject || !importRows.some(row => !row.skip && !row.errors.length)} onClick={() => void runImport()}>{importBusy ? "Importando…" : `Importar ${importRows.filter(row => !row.skip && !row.errors.length).length} questões`}</button>
         </>}
       </section>
