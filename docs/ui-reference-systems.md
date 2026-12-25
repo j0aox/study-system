@@ -59,3 +59,16 @@ O Study System mantém seu próprio Design System MONO e os componentes comparti
 - Tabelas, filtros e calendários densos: Ant Design como referência de comportamento e organização.
 
 Última revisão: 25/12/2026.
+
+
+## Componentes compartilhados já consolidados
+
+A primeira aplicação prática dessas referências está nos componentes próprios:
+
+- `PageHeader`: padroniza título, contexto e ações de cada página, com empilhamento responsivo em telas estreitas.
+- `MetricCard`: mantém métricas com rótulo, valor e explicação, evitando cartões que exibem apenas números sem contexto.
+- `Card`, `Button`, `Input`, `Select`, `Segmented` e `Modal`: continuam sendo a camada de implementação comum; novas telas devem preferi-los a estilos avulsos.
+
+O shell também foi simplificado: a barra global deixou de repetir a ação de criar questão e o anel de meta, que competiam com as ações contextuais e com o conteúdo do Painel. A busca e as notificações permanecem disponíveis. A criação de questões continua acessível na Biblioteca e nos fluxos em que é pertinente.
+
+Ao refatorar páginas existentes, migrar gradualmente para `PageHeader` e `MetricCard`; não fazer substituições em massa sem conferir o contexto e os estados de cada tela.

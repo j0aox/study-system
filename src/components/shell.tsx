@@ -9,7 +9,7 @@ import { dayKey, goalProgress, type AnswerDay } from "@/lib/stats";
 import type { Goal } from "@/lib/types";
 import { useApp } from "./app";
 import { Palette } from "./palette";
-import { button, Button, cx, Modal } from "./ui";
+import { Button, cx, Modal } from "./ui";
 
 const GROUPS = [
   ["Estudar", [["/", "Painel", Home], ["/today", "Meu dia", Sunrise], ["/exams", "Simulados", Timer], ["/calendar", "Calendário", CalendarDays]]],
