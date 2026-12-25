@@ -99,12 +99,12 @@ function Library() {
         <Button variant="outline" onClick={findDupes}>Duplicatas</Button>
         <Button variant="outline" onClick={() => { setTrash(!trash); setPage(0); setPicked(new Set()); }}>{trash ? "Voltar" : "Lixeira"}</Button>
         <Link href="/editor/new" className={button()}>Nova questão</Link>
-      </>}>{trash ? "Lixeira" : "Biblioteca"}</Title>
+      </div>\n      </section>
 
       {!trash && subjects.length > 0 && <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-5">{subjects.map((s) =>
         <button key={s.id} aria-pressed={f.subject === s.id} onClick={() => set({ subject: f.subject === s.id ? "" : s.id, topic: "" })} className="text-left">
-          <Card className={`h-full flex items-start gap-3 ${f.subject === s.id ? "!border-primary" : ""}`}>
-            <span className="grid place-items-center size-10 shrink-0 rounded-xl text-white" style={{ background: s.color }}><Layers size={16} aria-hidden /></span>
+          <Card className={`h-full flex items-start gap-3 transition-colors hover:border-muted/70 ${f.subject === s.id ? "!border-primary !bg-subtle" : ""}`}>
+            <span className="grid place-items-center size-10 shrink-0 rounded-xl bg-subtle text-fg"><Layers size={16} aria-hidden /></span>
             <span className="min-w-0"><b className="block truncate text-sm font-semibold">{s.name}</b>
               <span className="block text-xs text-muted">{topics.filter((t) => t.subject_id === s.id).length} assuntos · {(stats.data ?? []).filter((x) => x.subject_id === s.id).reduce((n, x) => n + x.questions, 0)} cards</span>
               <span className="block text-xs font-medium text-primary mt-2">Abrir perguntas →</span></span>
