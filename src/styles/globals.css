@@ -1550,16 +1550,7 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
 .ss-dashboard-toolbar>div span{font-size:10px;color:var(--ss-muted)}
 .ss-dashboard-toolbar .ss-outline-button{white-space:nowrap}
 .ss-dashboard-customizer{padding:19px}
-.ss-customizer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.ss-customizer-grid label,.ss-compact-toggle{display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--ss-border);border-radius:10px;background:var(--ss-panel);font-size:11px;font-weight:600;color:var(--ss-text);cursor:pointer}
-.ss-customizer-grid input,.ss-compact-toggle input{width:15px;height:15px;accent-color:var(--ss-accent)}
 .ss-customizer-footer{display:grid;gap:13px;margin-top:14px;padding-top:14px;border-top:1px solid var(--ss-border)}
-.ss-order-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.ss-order-controls>span{font-size:10px;color:var(--ss-muted);font-weight:700}
-.ss-order-controls>div{display:flex;align-items:center;gap:5px;padding:4px 5px 4px 9px;border:1px solid var(--ss-border);border-radius:9px}
-.ss-order-controls small{font-size:9px;font-weight:700}
-.ss-order-controls button{width:23px;height:23px;border:0;border-radius:6px;background:var(--ss-bg);color:var(--ss-text)}
-.ss-order-controls button:disabled{opacity:.3;cursor:not-allowed}
 .ss-dashboard-blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
 .ss-dashboard-block{min-width:0}
 .ss-dashboard-block.block-focus,.ss-dashboard-block.block-consistency{grid-column:1/-1}
@@ -2196,12 +2187,6 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
 .ss-dashboard-redesign .ss-subject-row small,.ss-dashboard-redesign .ss-subject-due small {color:var(--ss-muted)}
 .ss-dashboard-redesign .ss-subject-row>svg {color:var(--ss-muted)}
 .ss-dashboard-redesign .ss-dashboard-customizer {padding:19px}
-.ss-dashboard-redesign .ss-customizer-grid label,.ss-dashboard-redesign .ss-compact-toggle {
-  border-color:var(--ss-border);border-radius:8px;background:var(--ss-bg);color:var(--ss-text);font-size:11px;
-}
-.ss-dashboard-redesign .ss-customizer-grid input,.ss-dashboard-redesign .ss-compact-toggle input {accent-color:var(--ss-text)}
-.ss-dashboard-redesign .ss-order-controls>div {border-color:var(--ss-border);border-radius:7px}
-.ss-dashboard-redesign .ss-order-controls button {border-radius:5px;background:var(--ss-accent-soft)}
 .ss-dashboard-redesign .ss-empty-day {color:var(--ss-muted)}
 
 /* Ajustes para tablet e celular */
