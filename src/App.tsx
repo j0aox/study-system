@@ -11,7 +11,7 @@ import {
   RiLogoutBoxRLine, RiNotification3Line, RiSparkling2Line, RiStackLine
 } from "@remixicon/react";
 import { ActionButton } from "./components/ui/action-button";
-import { Activity, BookOpen, BookMarked, CalendarDays, ChartNoAxesColumn, CircleHelp, FileQuestion, FolderOpen, LayoutDashboard, PanelLeftClose, Settings2, Sun, Moon, Upload, Flag, Target } from "lucide-react";
+import { Activity, BookOpen, BookMarked, CalendarDays, ChartNoAxesColumn, CircleHelp, FileQuestion, FolderOpen, LayoutDashboard, PanelLeftClose, Settings2, Sun, Moon, Upload, Flag, Target, UserRound } from "lucide-react";
 
 type Page = "Painel" | "Meu dia" | "Simulados" | "Calendário" | "Matérias" | "Questões" | "Biblioteca" | "Importar" | "Estatísticas" | "Caderno de erros" | "Metas";
 type Theme = "light" | "dark";
@@ -167,7 +167,7 @@ function App() {
       <div className="ss-subject-block"><div className="ss-subject-heading"><span>SUAS MATÉRIAS</span><button onClick={() => notify("Cadastro de matéria será conectado ao módulo de conteúdo.")} aria-label="Adicionar matéria"><RiAddLine size={16} /></button></div>
         {subjects.map(subject => <button className="ss-subject-item" key={subject.name} onClick={() => { navigate("Matérias"); notify(subject.name + " selecionada."); }}><i style={{ background: subject.color }} /><span>{subject.name}</span><small>{subject.due}</small></button>)}
       </div>
-      <div className="ss-account"><span className="ss-avatar">SS</span><span className="ss-account-copy"><b>Área pessoal</b><small>Study System</small></span></div>
+      <div className="ss-account"><span className="ss-avatar" aria-label="Perfil do usuário"><UserRound size={17} strokeWidth={1.8} /></span><span className="ss-account-copy"><b>Área pessoal</b><small>Study System</small></span></div>
     </div>
     <button className="ss-scrim" aria-label="Fechar menu" onClick={() => setMobileOpen(false)} />
   </aside>;
