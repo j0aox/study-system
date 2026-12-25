@@ -26,58 +26,52 @@ function App() {
   const [theme, setTheme] = useState<ThemeName>("lavanda");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("Painel");
+  const activeGroup = navigation.find(item => item.label === activeSection)?.group ?? "ESTUDAR";
+  const visibleNavigation = navigation.filter(item => item.group === activeGroup);
 
   return (
     <div className="app-shell" data-theme={theme}>
       {sidebarOpen && <button className="sidebar-scrim" aria-label="Fechar menu" onClick={() => setSidebarOpen(false)} />}
       <aside className={`sidebar-shell ${sidebarOpen ? "sidebar-open" : ""}`}>
         <div className="sidebar-rail">
-          <div className="rail-brand"><BookOpen size={20} /></div>
-          <button className={activeSection === "Painel" ? "rail-button rail-active" : "rail-button"} onClick={() => setActiveSection("Painel")} aria-label="Painel"><LayoutDashboard size={19} /></button>
-          <button className="rail-button" onClick={() => setActiveSection("Meu dia")} aria-label="Meu dia"><CalendarDays size={19} /></button>
-          <button className="rail-button" onClick={() => setActiveSection("Simulados")} aria-label="Simulados"><GraduationCap size={19} /></button>
-          <div className="rail-divider" />
-          <button className="rail-button" onClick={() => setActiveSection("Matérias")} aria-label="Matérias"><NotebookTabs size={19} /></button>
-          <button className="rail-button" onClick={() => setActiveSection("Perguntas e respostas")} aria-label="Perguntas e respostas"><CircleHelp size={19} /></button>
-          <button className="rail-button" onClick={() => setActiveSection("Estatísticas")} aria-label="Estatísticas"><ChartNoAxesCombined size={19} /></button>
+          <div className="rail-brand" aria-label="Study System">S</div>
+          <button className={activeGroup === "ESTUDAR" ? "rail-button rail-active" : "rail-button"} onClick={() => { setActiveSection("Painel"); setSidebarOpen(false); }} aria-label="Estudar" title="Estudar"><LayoutDashboard size={19} /></button>
+          <button className={activeGroup === "CONTEÚDO" ? "rail-button rail-active" : "rail-button"} onClick={() => { setActiveSection("Matérias"); setSidebarOpen(false); }} aria-label="Conteúdo" title="Conteúdo"><NotebookTabs size={19} /></button>
+          <button className={activeGroup === "DESEMPENHO" ? "rail-button rail-active" : "rail-button"} onClick={() => { setActiveSection("Estatísticas"); setSidebarOpen(false); }} aria-label="Desempenho" title="Desempenho"><ChartNoAxesCombined size={19} /></button>
           <div className="rail-spacer" />
-          <button className="rail-button" onClick={() => setActiveSection("Configurações")} aria-label="Configurações"><Settings2 size={19} /></button>
-          <div className="rail-user">JA</div>
+          <button className={activeSection === "Configurações" ? "rail-button rail-active" : "rail-button"} onClick={() => { setActiveSection("Configurações"); setSidebarOpen(false); }} aria-label="Configurações" title="Configurações"><Settings2 size={19} /></button>
+          <button className="rail-button" onClick={() => setActiveSection("Painel")} aria-label="Sair" title="Sair"><X size={19} /></button>
         </div>
         <div className="sidebar-panel">
-          <div className="brand">
-            <div className="brand-mark"><BookOpen size={19} strokeWidth={2.2} /></div>
-            <span>study<span className="brand-light">system</span></span>
+          <div className="sidebar-panel-heading">
+            <h2>{activeSection === "Configurações" ? "Configurações" : activeGroup}</h2>
             <button className="icon-button sidebar-close" onClick={() => setSidebarOpen(false)} aria-label="Fechar menu"><X size={18} /></button>
           </div>
-          <button className="workspace-switch">
-            <div className="workspace-avatar">S</div>
-            <div className="workspace-copy"><strong>Meu espaço</strong><span>Área pessoal</span></div>
-            <ChevronDown size={15} />
-          </button>
-          {["ESTUDAR", "CONTEÚDO", "DESEMPENHO"].map(group => (
-            <div className="nav-group" key={group}>
-              <div className="nav-caption">{group}</div>
-              <nav className="nav-list" aria-label={group}>
-                {navigation.filter(item => item.group === group).map(({ label, icon: Icon }) => (
-                  <button key={label} onClick={() => { setActiveSection(label); setSidebarOpen(false); }} className={`nav-item ${activeSection === label ? "nav-active" : ""}`}>
-                    <Icon size={18} strokeWidth={1.8} /><span>{label}</span>
-                    {label === "Meu dia" && <span className="nav-count">12</span>}
-                  </button>
-                ))}
-              </nav>
-            </div>
-          ))}
-          <div className="sidebar-bottom">
-            <div className="streak-card">
-              <div className="streak-icon"><Flame size={17} /></div>
-              <div><strong>7 dias seguidos</strong><span>Continue nesse ritmo!</span></div>
-            </div>
-            <button className="profile-row" onClick={() => setActiveSection("Configurações")}>
-              <div className="profile-avatar">JA</div>
-              <div className="profile-copy"><strong>Meu perfil</strong><span>Plano pessoal</span></div>
-              <MoreHorizontal size={18} />
-            </button>
+          {activeSection === "Configurações" ? (
+            <nav className="nav-list" aria-label="Configurações">
+              <button className="nav-item nav-active"><Settings2 size={17} /><span>Preferências gerais</span></button>
+            </nav>
+          ) : (
+            <nav className="nav-list" aria-label={activeGroup}>
+              {visibleNavigation.map(({ label, icon: Icon }) => (
+                <button key={label} onClick={() => { setActiveSection(label); setSidebarOpen(false); }} className={`nav-item ${activeSection === label ? "nav-active" : ""}`} aria-current={activeSection === label ? "page" : undefined}>
+                  <Icon size={17} strokeWidth={1.9} /><span>{label}</span>
+                  {label === "Meu dia" && <span className="nav-count">12</span>}
+                </button>
+              ))}
+            </nav>
+          )}
+          <div className="sidebar-subjects">
+            <div className="sidebar-subjects-heading">MATÉRIAS</div>
+            <button className="subject-nav-item"><span className="subject-nav-dot" />Nutrição Clínica</button>
+            <button className="subject-nav-item"><span className="subject-nav-dot subject-dot-blue" />Bioquímica</button>
+            <button className="subject-nav-item"><span className="subject-nav-dot subject-dot-green" />Avaliação Nutricional</button>
+            <button className="subject-add"><Plus size={14} />Adicionar matéria</button>
+          </div>
+          <div className="sidebar-account">
+            <div className="profile-avatar">JA</div>
+            <div className="profile-copy"><strong>Meu perfil</strong><span>Área pessoal</span></div>
+            <button className="account-logout" aria-label="Sair" title="Sair" onClick={() => setActiveSection("Painel")}><X size={16} /></button>
           </div>
         </div>
       </aside>
