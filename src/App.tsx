@@ -711,10 +711,10 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
         throw new Error(completed.error.message);
       }
       setExamSavedId(created.data.id);
-      await refreshWorkspaceErrors();
-      await refreshExamHistory();
-      setDashboardRefresh(value => value + 1);
       setExamMode("result");
+      setDashboardRefresh(value => value + 1);
+      void refreshWorkspaceErrors().catch(error => notify(error instanceof Error ? error.message : "Falha ao atualizar o caderno de erros."));
+      void refreshExamHistory().catch(error => { setExamHistoryLoading(false); notify(error instanceof Error ? error.message : "Falha ao atualizar o histórico."); });
       notify("Simulado salvo no histórico da sua conta.");
     } catch (error) {
       notify(error instanceof Error ? error.message : "Não foi possível salvar o simulado.");
@@ -790,14 +790,14 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     if (statesError) return notify("Não foi possível consultar o agendamento FSRS: " + statesError.message);
     const cardMap = new Map<string, CardRow>((states ?? []).map(row => [row.question_id, row as CardRow] as [string, CardRow]));
     if (sessionOrder === "Urgência FSRS") {
-      pool = pool.filter(question => { const card = cardMap.get(question.id); return !card || new Date(card.due).getTime() <= Date.now(); });
+      pool = pool.filter(question => { const card = cardMap.get(question.id); return !card || new Date(card.due).getTime() <= Date.now() + ((card.state === 1 || card.state === 3) ? 20 * 60 * 1000 : 0); });
     }
     if (sessionOrder === "Aleatória") {
       for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
     } else if (sessionOrder === "Urgência FSRS") {
       pool.sort((a,b) => {
         const ca = cardMap.get(a.id), cb = cardMap.get(b.id);
-        const rank = (card: CardRow | undefined) => !card ? 2 : new Date(card.due).getTime() <= Date.now() ? (card.state === 1 || card.state === 3 ? 0 : 1) : 3;
+        const rank = (card: CardRow | undefined) => !card ? 2 : new Date(card.due).getTime() <= Date.now() + ((card.state === 1 || card.state === 3) ? 20 * 60 * 1000 : 0) ? (card.state === 1 || card.state === 3 ? 0 : 1) : 3;
         return rank(ca) - rank(cb) || (ca?.due ?? "").localeCompare(cb?.due ?? "");
       });
     } else pool.sort((a,b) => a.created_at.localeCompare(b.created_at));
