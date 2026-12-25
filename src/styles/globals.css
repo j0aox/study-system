@@ -1249,3 +1249,58 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
   outline:2px solid #ffffff!important;
   outline-offset:2px;
 }
+
+
+/* Sidebar sem filetes verticais; o primeiro botão da rail reabre o painel */
+@media (min-width:901px){
+  .ss-sidebar,
+  .ss-sidebar.is-collapsed{
+    border:0!important;
+    border-right:0!important;
+    box-shadow:none!important;
+    outline:0!important;
+    background-image:none!important;
+  }
+  .ss-rail,
+  .ss-sidebar.is-collapsed .ss-rail{
+    width:64px!important;
+    min-width:64px!important;
+    border:0!important;
+    border-right:0!important;
+    box-shadow:none!important;
+    outline:0!important;
+    background-image:none!important;
+  }
+  .ss-nav-panel,
+  .ss-sidebar.is-collapsed .ss-nav-panel{
+    border:0!important;
+    border-right:0!important;
+    box-shadow:none!important;
+    outline:0!important;
+    background-image:none!important;
+  }
+  .ss-sidebar.is-collapsed{
+    width:64px!important;
+    min-width:64px!important;
+    overflow:hidden!important;
+  }
+  .ss-sidebar.is-collapsed .ss-nav-panel{
+    display:none!important;
+    width:0!important;
+    min-width:0!important;
+    padding:0!important;
+  }
+  .ss-main{margin-left:282px}
+  .ss-sidebar.is-collapsed~.ss-main{margin-left:64px!important}
+}
+.ss-expand-button{display:none!important}
+.ss-brand{position:relative;z-index:1;cursor:pointer}
+.ss-sidebar::before,
+.ss-sidebar::after,
+.ss-rail::before,
+.ss-rail::after,
+.ss-nav-panel::before,
+.ss-nav-panel::after{
+  content:none!important;
+  display:none!important;
+}
