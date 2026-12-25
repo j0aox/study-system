@@ -324,8 +324,10 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const chartData = dashboardData?.chart ?? [];
   const subjectAccuracyData = dashboardSubjects.filter(subject => subject.accuracy !== null).map(subject => ({ name: subject.name, accuracy: subject.accuracy ?? 0, answered: subject.answered }));
   const activityDays = dashboardData?.activeDays ?? [];
-  const weeklyActivityData = activityDays.slice(-7).map(day => ({ day: new Date(day.date + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", ""), respostas: day.count }));
-  const last30DaysAnswers = activityDays.slice(-30).reduce((sum, day) => sum + day.count, 0);
+  const todayKey = [currentTime.getFullYear(), String(currentTime.getMonth() + 1).padStart(2, "0"), String(currentTime.getDate()).padStart(2, "0")].join("-");
+  const completedDays = activityDays.filter(day => day.date <= todayKey);
+  const weeklyActivityData = completedDays.slice(-7).map(day => ({ day: new Date(day.date + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", ""), respostas: day.count }));
+  const last30DaysAnswers = completedDays.slice(-30).reduce((sum, day) => sum + day.count, 0);
   const hour = String(Math.floor(secondsLeft / 3600)).padStart(2, "0");
   const minute = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, "0");
   const second = String(secondsLeft % 60).padStart(2, "0");
