@@ -114,7 +114,7 @@ for(const viewport of viewports){
   page.on("pageerror",e=>errors.push(`${viewport.name}: ${e.message}`));
   for(const route of routes){
     try{
-      await page.goto(`http://localhost:3000${route}`,{waitUntil:"networkidle",timeout:30000});
+      await page.goto(`http://localhost:3000${route}`,{waitUntil:"domcontentloaded",timeout:15000});
       await page.waitForTimeout(800);
       const file=route==="/"?"dashboard":route.slice(1).replaceAll("/","-");
       await page.screenshot({path:`visual-review/${file}-${viewport.name}.png`,fullPage:true});
