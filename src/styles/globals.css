@@ -224,3 +224,68 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
 .ss-live-pill i{background:#818a75;box-shadow:0 0 0 3px #818a7520}
 .ss-note-card{background:var(--ss-accent-soft);color:var(--ss-accent-strong)}
 @media(max-width:700px){.ss-focus-banner{grid-template-columns:1fr;gap:18px;padding:23px}.ss-focus-summary{grid-template-columns:1fr 1fr;padding:15px}.ss-focus-total strong{font-size:39px}}
+
+
+/* Study System — identidade acadêmica: azul mineral, papel e grafite */
+.ss-app{
+ --ss-bg:#f3f5f6;--ss-card:#ffffff;--ss-panel:#f7f8f8;--ss-text:#26333d;--ss-muted:#71808a;
+ --ss-border:#dce3e7;--ss-line:#e9eef0;--ss-accent:#647f91;--ss-accent-strong:#3e5b70;
+ --ss-accent-soft:#e8eef2;--ss-track:#e1e8ec;--ss-shadow:0 1px 2px #26374608,0 8px 24px #26374607;
+}
+.ss-app[data-theme="lavanda"]{--ss-bg:#f3f5f6;--ss-card:#fff;--ss-panel:#f7f8f8;--ss-text:#26333d;--ss-muted:#71808a;--ss-border:#dce3e7;--ss-line:#e9eef0;--ss-accent:#647f91;--ss-accent-strong:#3e5b70;--ss-accent-soft:#e8eef2;--ss-track:#e1e8ec}
+.ss-app[data-theme="orquidea"]{--ss-bg:#f5f3ef;--ss-card:#fffefa;--ss-panel:#f8f6f1;--ss-text:#37352f;--ss-muted:#817d72;--ss-border:#e5e0d5;--ss-line:#eeeae1;--ss-accent:#8c806d;--ss-accent-strong:#625746;--ss-accent-soft:#eeeae1;--ss-track:#e7e1d6}
+.ss-app[data-theme="petroleo"]{--ss-bg:#202a32;--ss-card:#293640;--ss-panel:#242f38;--ss-text:#e8edf0;--ss-muted:#aab7bf;--ss-border:#3c4b55;--ss-line:#33424c;--ss-accent:#9aafbb;--ss-accent-strong:#c1d0d8;--ss-accent-soft:#354752;--ss-track:#43545f;--ss-shadow:0 8px 28px #0002}
+.ss-app[data-theme="ardosia"]{--ss-bg:#24282d;--ss-card:#2d3339;--ss-panel:#282e34;--ss-text:#eceff0;--ss-muted:#aeb7bc;--ss-border:#424b52;--ss-line:#394249;--ss-accent:#a3b0b8;--ss-accent-strong:#cbd4d9;--ss-accent-soft:#3b454c;--ss-track:#48535b;--ss-shadow:0 8px 28px #0002}
+.ss-rail{background:#263541;color:#cbd5dc}
+.ss-brand{background:#526d80;box-shadow:none;border-radius:10px}
+.ss-rail-button{color:#aebdc7}
+.ss-rail-button:hover{background:#ffffff12;color:#fff}
+.ss-rail-button.is-active{background:#e8eef2;color:#334e61;box-shadow:none}
+.ss-nav-item.is-active:before{background:var(--ss-accent)}
+.ss-focus-banner{
+ position:relative;display:grid;grid-template-columns:minmax(0,1fr) 250px;align-items:center;gap:34px;
+ min-height:218px;padding:29px 32px;border:1px solid var(--ss-border);border-radius:12px;
+ background:var(--ss-card);color:var(--ss-text);box-shadow:var(--ss-shadow)
+}
+.ss-focus-copy{width:auto;max-width:680px}
+.ss-focus-kicker{color:var(--ss-accent-strong);font-size:9px;letter-spacing:1.05px}
+.ss-focus-copy h2{max-width:600px;margin:12px 0 8px;font:700 clamp(23px,2vw,29px)/1.2 Manrope,sans-serif;letter-spacing:-.8px;color:var(--ss-text)}
+.ss-focus-copy>p{max-width:590px;color:var(--ss-muted);font-size:12px;line-height:1.75}
+.ss-focus-progress{max-width:410px;margin-top:19px}
+.ss-focus-progress>div:first-child{color:var(--ss-muted)}
+.ss-focus-progress b{color:var(--ss-text)}
+.ss-progress-track{background:var(--ss-track)}
+.ss-progress-track i{background:var(--ss-accent)}
+.ss-banner-link{margin-top:16px;color:var(--ss-accent-strong);font-size:11px}
+.ss-banner-link:hover{color:var(--ss-text)}
+.ss-focus-summary{display:grid;grid-template-columns:1fr 1fr;gap:13px 16px;align-content:center;padding:19px;border:1px solid var(--ss-border);border-radius:10px;background:var(--ss-panel)}
+.ss-focus-total strong{color:var(--ss-text);font:700 46px/1 Manrope,sans-serif}
+.ss-focus-total span,.ss-focus-detail span{color:var(--ss-muted)}
+.ss-focus-summary-divider{background:var(--ss-border)}
+.ss-focus-detail b{color:var(--ss-text)}
+.ss-banner-index,.ss-focus-art,.ss-art-orbit,.ss-art-core,.ss-art-star{display:none!important}
+.ss-metric-card,.ss-surface{border-radius:11px;box-shadow:var(--ss-shadow)}
+.ss-metric-card{border-color:var(--ss-border);background:var(--ss-card)}
+.ss-metric-card .ss-metric-icon{background:var(--ss-accent-soft)!important;color:var(--ss-accent-strong)!important}
+.metric-purple .ss-metric-icon,.metric-blue .ss-metric-icon,.metric-green .ss-metric-icon,.metric-orange .ss-metric-icon{background:var(--ss-accent-soft)!important;color:var(--ss-accent-strong)!important}
+.ss-trend-up{color:#557c6b}
+.ss-subject-item i,.ss-subject-row>i{filter:grayscale(1);opacity:.7}
+.ss-exam-aside{background:#334957;color:#f4f6f7}
+.ss-exam-art{background:#3b5361;border-color:#607582}
+.ss-exam-art span,.ss-exam-aside p,.ss-exam-benefit{color:#d4dfe4}
+.ss-note-card{background:var(--ss-accent-soft);border-color:var(--ss-border);color:var(--ss-accent-strong)}
+.ss-live-pill i{background:#6c8c7c;box-shadow:0 0 0 3px #6c8c7c20}
+.ss-overlay,.ss-session-overlay{background:#18232ccc}
+.ss-app[data-theme="petroleo"] .ss-exam-aside,.ss-app[data-theme="ardosia"] .ss-exam-aside{background:#1d2b34;border:1px solid var(--ss-border)}
+.ss-app[data-theme="petroleo"] .ss-exam-art,.ss-app[data-theme="ardosia"] .ss-exam-art{background:#293b46}
+.ss-app[data-theme="petroleo"] .ss-exam-benefit,.ss-app[data-theme="ardosia"] .ss-exam-benefit{border-color:#ffffff20}
+.ss-app[data-theme="petroleo"] .ss-rail,.ss-app[data-theme="ardosia"] .ss-rail{background:#18232b}
+.ss-app[data-theme="petroleo"] .ss-brand,.ss-app[data-theme="ardosia"] .ss-brand{background:#526d80}
+.ss-app[data-theme="petroleo"] .ss-rail-button.is-active,.ss-app[data-theme="ardosia"] .ss-rail-button.is-active{background:#dbe4e9;color:#304757}
+.ss-app[data-theme="petroleo"] .ss-focus-banner,.ss-app[data-theme="ardosia"] .ss-focus-banner{background:var(--ss-card);border-color:var(--ss-border);color:var(--ss-text)}
+.ss-app[data-theme="petroleo"] .ss-focus-summary,.ss-app[data-theme="ardosia"] .ss-focus-summary{background:var(--ss-panel)}
+.ss-app[data-theme="petroleo"] .ss-focus-copy h2,.ss-app[data-theme="ardosia"] .ss-focus-copy h2{color:var(--ss-text)}
+.ss-app[data-theme="petroleo"] .ss-focus-copy>p,.ss-app[data-theme="ardosia"] .ss-focus-copy>p{color:var(--ss-muted)}
+.ss-app[data-theme="petroleo"] .ss-focus-kicker,.ss-app[data-theme="ardosia"] .ss-focus-kicker,.ss-app[data-theme="petroleo"] .ss-banner-link,.ss-app[data-theme="ardosia"] .ss-banner-link{color:var(--ss-accent-strong)}
+.ss-app[data-theme="petroleo"] .ss-focus-progress b,.ss-app[data-theme="ardosia"] .ss-focus-progress b{color:var(--ss-text)}
+@media(max-width:700px){.ss-focus-banner{grid-template-columns:1fr;gap:17px;padding:22px}.ss-focus-summary{grid-template-columns:1fr 1fr;padding:15px}}
