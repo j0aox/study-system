@@ -1,94 +1,204 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { useMemo } from "react";
+import { ArrowRight, BookOpen, CalendarDays, CirclePlay, ClipboardList, RotateCcw } from "lucide-react";
 import { LoadState, must, useApp, useLoad } from "@/components/app";
-import { Card } from "@/components/ui";
+import { Card, Progress } from "@/components/ui";
 import { Agenda } from "./calendar/events";
 import { supabase } from "@/lib/supabase/client";
 import { loadDay } from "@/lib/study";
-import { dayKey, duration, pct, type AnswerDay, type ReviewDay } from "@/lib/stats";
+import { addDays, dayKey, duration, pct, streak, weekStart, type AnswerDay, type ReviewDay } from "@/lib/stats";
 
 const MONTHS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+const WEEKDAYS = ["Seg", "", "Qua", "", "Sex", "", ""];
+
+function longestStreak(days: string[]) {
+  let best = 0, run = 0, previous = "";
+  for (const day of [...days].sort()) {
+    run = previous && addDays(previous, 1) === day ? run + 1 : 1;
+    best = Math.max(best, run);
+    previous = day;
+  }
+  return best;
+}
+
+function greeting() {
+  const hour = new Date().getHours();
+  return hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
+}
 
 export default function Dashboard() {
-  const { prefs, subjects } = useApp();
-  const [selected, setSelected] = useState("");
+  const { prefs, subjects, user } = useApp();
   const { data, error, reload } = useLoad(async () => {
-    const [day, stats] = await Promise.all([loadDay(prefs, subjects), supabase().rpc("stats_daily", { p_tz: prefs.timezone })]);
+    const [day, stats] = await Promise.all([
+      loadDay(prefs, subjects),
+      supabase().rpc("stats_daily", { p_tz: prefs.timezone }),
+    ]);
     return { day, ...(must(stats) as { answers: AnswerDay[]; reviews: ReviewDay[] }) };
-  }, [prefs.limits, subjects]);
+  }, [prefs.limits, prefs.timezone, subjects]);
+
   if (!data) return <LoadState error={error} retry={reload} />;
 
   const today = dayKey(new Date(), prefs.timezone);
-  const [year, month] = today.split("-").map(Number);
-  const sel = selected || today;
+  const name = user.user_metadata?.full_name?.trim().split(/\\s+/)[0] || user.email?.split("@")[0] || "estudante";
   const due = data.day.cards.filter((c) => c.state > 0 && c.due && new Date(c.due) <= new Date()).length;
-  const total = data.answers.reduce((n, a) => n + a.total, 0);
-  const correct = data.answers.reduce((n, a) => n + a.correct, 0);
-  const ms = data.answers.filter((a) => a.day === today).reduce((n, a) => n + Number(a.ms), 0);
+  const total = data.answers.reduce((n, a) => n + Number(a.total), 0);
+  const correct = data.answers.reduce((n, a) => n + Number(a.correct), 0);
+  const todayAnswers = data.answers.filter((a) => a.day === today);
+  const todayTotal = todayAnswers.reduce((n, a) => n + Number(a.total), 0);
+  const todayTime = todayAnswers.reduce((n, a) => n + Number(a.ms), 0);
+  const byDay = new Map<string, number>();
+  for (const a of data.answers) byDay.set(a.day, (byDay.get(a.day) ?? 0) + Number(a.total));
+  const activeDays = [...byDay.keys()].sort();
+  const currentStreak = streak(activeDays, today);
+  const bestStreak = longestStreak(activeDays);
+
+  const start = weekStart(addDays(today, -364));
+  const heat = Array.from({ length: 53 * 7 }, (_, i) => addDays(start, i)).filter((d) => d <= today);
+  const maxDay = Math.max(1, ...byDay.values());
+  const monthLabels = Array.from({ length: 53 }, (_, w) => {
+    const day = addDays(start, w * 7 + 6);
+    return day <= today && day.slice(8) <= "07" ? MONTHS[Number(day.slice(5, 7)) - 1] : "";
+  });
+
   const load = MONTHS.map((label, i) => {
-    const rows = data.reviews.filter((r) => r.day.startsWith(`${year}-${String(i + 1).padStart(2, "0")}`));
+    const rows = data.reviews.filter((r) => r.day.startsWith(`${today.slice(0, 4)}-${String(i + 1).padStart(2, "0")}`));
     return { label, fresh: rows.reduce((n, r) => n + Number(r.new), 0), review: rows.reduce((n, r) => n + Number(r.review) + Number(r.learning), 0) };
   });
-  const max = Math.max(1, ...load.flatMap((m) => [m.fresh, m.review]));
-  const perSubject = subjects.map((s) => ({ ...s, n: data.day.cards.filter((c) => c.subject_id === s.id).length })).filter((s) => s.n);
-  const cardsTotal = perSubject.reduce((n, s) => n + s.n, 0);
-  let angle = 0;
-  const donut = perSubject.map((s) => `${s.color} ${angle}% ${(angle += (100 * s.n) / cardsTotal)}%`).join(",");
-  const dueOn = (d: string) => data.day.cards.filter((c) => c.state > 0 && c.due && dayKey(new Date(c.due), prefs.timezone) === d);
-  const first = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
-  const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  const agenda = subjects.map((s) => ({ ...s, n: dueOn(sel).filter((c) => c.subject_id === s.id).length })).filter((s) => s.n);
+  const maxLoad = Math.max(1, ...load.flatMap((m) => [m.fresh, m.review]));
+  const perSubject = subjects.map((s) => ({ ...s, count: data.day.cards.filter((c) => c.subject_id === s.id).length }))
+    .filter((s) => s.count).sort((a, b) => b.count - a.count);
+  const totalCards = perSubject.reduce((n, s) => n + s.count, 0);
+  const dateLabel = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: prefs.timezone }).format(new Date());
+
+  const shortcuts = [
+    { href: "/today", title: "Continuar estudando", description: "Retome sua sessão de revisão.", icon: CirclePlay },
+    { href: "/library", title: "Explorar questões", description: "Encontre uma pergunta ou assunto.", icon: BookOpen },
+    { href: "/exams", title: "Fazer simulado", description: "Teste seu conhecimento.", icon: ClipboardList },
+    { href: "/subjects", title: "Abrir matérias", description: "Acesse seus cadernos de estudo.", icon: RotateCcw },
+  ];
 
   return (
-    <div className="grid gap-5 xl:grid-cols-12 items-start">
-      <div className="xl:col-span-8 space-y-5 min-w-0">
-        <div className="grid gap-4 sm:grid-cols-3">
-          {([["/today", "Revisões Pendentes", due], ["/stats", "Taxa de Acerto", total ? `${pct(correct, total)}%` : "—"], ["/goals", "Tempo Estudado Hoje", duration(ms)]] as const).map(([href, label, value]) =>
-            <Link key={href} href={href}><Card>
-              <div className="flex justify-between items-start"><p className="text-xs font-medium text-muted">{label}</p><span className="grid place-items-center size-8 rounded-full border border-line text-muted"><ArrowRight size={14} aria-hidden /></span></div>
-              <p className="text-2xl font-bold tabular-nums">{value}</p></Card></Link>)}
+    <div className="mx-auto max-w-[1440px] space-y-7">
+      <section className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-sm font-medium text-muted capitalize">{dateLabel}</p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight">{greeting()}, {name}.</h1>
+          <p className="mt-2 text-sm text-muted">Um passo de cada vez. Seu progresso começa com a próxima revisão.</p>
         </div>
-        <Card>
-          <div className="flex flex-wrap justify-between gap-2 mb-4"><h2 className="text-sm font-semibold">Visão Geral de Carga de Estudo</h2>
-            <p className="flex gap-4 text-xs text-muted"><span><i className="inline-block size-2.5 rounded-sm bg-primary/35 mr-1" />Novos</span><span><i className="inline-block size-2.5 rounded-sm bg-primary mr-1" />Revisões FSRS</span></p></div>
-          {!load.some((m) => m.fresh || m.review) ? <p className="h-56 grid place-items-center text-sm text-muted text-center">Sem revisões neste ano ainda.</p> : <div className="flex gap-2 h-56">{load.map((m) =>
-            <div key={m.label} className="flex-1 flex flex-col min-w-0" title={`${m.label}: ${m.fresh} novos, ${m.review} revisões`}>
-              <div className="flex-1 flex items-end justify-center gap-1 border-b border-line">
-                <div className="w-1/3 max-w-3 rounded-t bg-primary/35" style={{ height: `${(100 * m.fresh) / max}%` }} />
-                <div className="w-1/3 max-w-3 rounded-t bg-primary" style={{ height: `${(100 * m.review) / max}%` }} /></div>
-              <span className="text-center text-xs text-muted mt-2">{m.label}</span></div>)}</div>}
-        </Card>
-        <div className="grid gap-4 md:grid-cols-2">
-          <Card><h2 className="text-sm font-semibold mb-4">Distribuição por Matéria</h2>
-            {!cardsTotal ? <p className="text-sm text-muted">Sem questões ainda.</p> : <div className="flex items-center gap-5">
-              <div aria-hidden className="grid place-items-center size-28 shrink-0 rounded-full" style={{ background: `conic-gradient(${donut})` }}><div className="size-16 rounded-full bg-card" /></div>
-              <ul className="flex-1 min-w-0 space-y-1.5 text-xs">{perSubject.map((s) => <li key={s.id} className="flex items-center gap-2"><span className="size-2 rounded-full" style={{ background: s.color }} /><span className="flex-1 truncate">{s.name}</span><b>{pct(s.n, cardsTotal)}%</b></li>)}</ul></div>}
+        <Link href="/today" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-fg px-4 text-sm font-medium text-bg transition hover:opacity-85">
+          Começar a estudar <ArrowRight size={16} />
+        </Link>
+      </section>
+
+      <section aria-label="Resumo de desempenho" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {[
+          ["Revisões pendentes", due, "Na fila do FSRS"],
+          ["Questões respondidas", total, "No histórico"],
+          ["Taxa de acerto", total ? `${pct(correct, total)}%` : "—", total ? `${correct} acertos registrados` : "Ainda sem respostas"],
+          ["Tempo estudado hoje", duration(todayTime), todayTotal ? `${todayTotal} respostas hoje` : "Seu dia de estudo"],
+        ].map(([label, value, hint]) => (
+          <Card key={String(label)} className="!p-4">
+            <p className="text-xs font-medium text-muted">{label}</p>
+            <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">{value}</p>
+            <p className="mt-1 text-xs text-muted">{hint}</p>
           </Card>
-          <Card><h2 className="text-sm font-semibold mb-4">Atalhos Rápidos</h2><div className="grid grid-cols-2 gap-2.5">
-            {[["/editor/new", "Nova Pergunta"], ["/subjects", "Nova Matéria"], ["/today", "Personalizar Hoje"], ["/stats", "Estatísticas"]].map(([href, label]) =>
-              <Link key={href} href={href} className="rounded-xl bg-subtle border border-transparent p-4 text-xs font-semibold hover:border-primary">{label}</Link>)}
-          </div></Card>
+        ))}
+      </section>
+
+      <Card className="!p-5 sm:!p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 className="text-base font-semibold">Sua constância</h2>
+            <p className="mt-1 text-sm text-muted">Cada quadrado representa um dia com respostas registradas.</p>
+          </div>
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted">
+            <span><b className="font-semibold text-fg tabular-nums">{activeDays.length}</b> dias ativos</span>
+            <span><b className="font-semibold text-fg tabular-nums">{currentStreak}</b> dias seguidos</span>
+            <span><b className="font-semibold text-fg tabular-nums">{bestStreak}</b> maior sequência</span>
+          </div>
         </div>
-      </div>
-      <div className="xl:col-span-4 space-y-5">
-        <Card><div className="flex justify-between mb-3"><h2 className="text-sm font-semibold">{MONTHS[month - 1]} {year}</h2><Link href="/calendar" className="text-xs font-medium text-primary">Ver tudo</Link></div>
-          <div className="grid grid-cols-7 gap-y-1 text-center text-xs">
-            {["D", "S", "T", "Q", "Q", "S", "S"].map((d, i) => <span key={i} className="text-muted">{d}</span>)}
-            {Array.from({ length: first }, (_, i) => <span key={`v${i}`} />)}
-            {Array.from({ length: days }, (_, i) => {
-              const key = `${today.slice(0, 7)}-${String(i + 1).padStart(2, "0")}`;
-              return <button key={key} aria-pressed={sel === key} onClick={() => setSelected(key)} className={`mx-auto size-7 rounded-full ${sel === key ? "bg-primary text-on-primary" : dueOn(key).length ? "underline decoration-primary decoration-2 underline-offset-4" : ""}`}>{i + 1}</button>;
-            })}
-          </div></Card>
-        <Agenda date={sel} />
-        <Card><h2 className="text-sm font-semibold mb-3">Revisões do dia {sel.slice(8)}</h2>
-          {!agenda.length ? <p className="text-xs text-muted">Nenhuma revisão prevista neste dia.</p> : <ul className="space-y-2.5">{agenda.map((s) =>
-            <li key={s.id} className="flex items-center gap-3 rounded-xl bg-subtle p-3"><span className="grid place-items-center size-11 rounded-lg text-white text-xs font-bold" style={{ background: s.color }}>{s.n}</span>
-              <span className="text-xs"><span className="block text-muted">Revisão FSRS</span><b>{s.name}</b></span></li>)}</ul>}
-        </Card>
-      </div>
+        <div className="mt-5 overflow-x-auto pb-1">
+          <div className="min-w-[760px]">
+            <div className="ml-9 grid grid-flow-col auto-cols-[11px] gap-[3px] text-[10px] text-muted">
+              {monthLabels.map((m, i) => <span key={i} className="whitespace-nowrap">{m}</span>)}
+            </div>
+            <div className="mt-2 flex gap-3">
+              <div className="grid w-6 shrink-0 grid-rows-7 gap-[3px] text-[10px] leading-[11px] text-muted">
+                {WEEKDAYS.map((d, i) => <span key={i}>{d}</span>)}
+              </div>
+              <div className="grid grid-flow-col grid-rows-7 auto-cols-[11px] gap-[3px]">
+                {heat.map((d) => {
+                  const n = byDay.get(d) ?? 0;
+                  const level = n === 0 ? 0 : n / maxDay < .25 ? 1 : n / maxDay < .5 ? 2 : n / maxDay < .75 ? 3 : 4;
+                  return <span key={d} title={`${d}: ${n} respostas`} aria-label={`${d}: ${n} respostas`}
+                    className="size-[11px] rounded-[3px] border border-black/[0.04]"
+                    style={{ background: ["var(--subtle)", "#d4d4d8", "#a1a1aa", "#52525b", "#18181b"][level] }} />;
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="mt-3 flex items-center justify-end gap-1.5 text-[11px] text-muted">
+          Menos <i className="size-[11px] rounded-[3px] bg-subtle" />
+          {["#d4d4d8", "#a1a1aa", "#52525b", "#18181b"].map((c) => <i key={c} className="size-[11px] rounded-[3px]" style={{ background: c }} />)}
+          Mais
+        </div>
+      </Card>
+
+      <section className="grid items-start gap-5 xl:grid-cols-5">
+        <div className="space-y-5 xl:col-span-3">
+          <div className="flex items-center justify-between">
+            <div><h2 className="text-base font-semibold">Acesso rápido</h2><p className="mt-1 text-sm text-muted">Vá direto ao que precisa fazer.</p></div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {shortcuts.map(({ href, title, description, icon: Icon }) => (
+              <Link key={href} href={href} className="group rounded-xl border border-line bg-card p-4 transition hover:border-neutral-400 hover:bg-subtle">
+                <div className="flex items-center justify-between">
+                  <span className="grid size-9 place-items-center rounded-lg bg-subtle text-fg"><Icon size={18} /></span>
+                  <ArrowRight size={16} className="text-muted transition group-hover:translate-x-1" />
+                </div>
+                <h3 className="mt-4 text-sm font-semibold">{title}</h3>
+                <p className="mt-1 text-xs text-muted">{description}</p>
+              </Link>
+            ))}
+          </div>
+
+          <Card>
+            <div className="flex items-center justify-between gap-3">
+              <div><h2 className="text-base font-semibold">Carga de estudo</h2><p className="mt-1 text-xs text-muted">Novas questões e revisões FSRS por mês neste ano.</p></div>
+              <Link href="/stats" className="text-xs font-medium text-muted hover:text-fg">Estatísticas <ArrowRight className="inline" size={13} /></Link>
+            </div>
+            {!load.some((m) => m.fresh || m.review) ? <p className="grid h-44 place-items-center text-sm text-muted">Sem revisões registradas neste ano.</p> : (
+              <div className="mt-5 flex h-44 gap-2">
+                {load.map((m) => <div key={m.label} className="flex min-w-0 flex-1 flex-col">
+                  <div className="flex flex-1 items-end justify-center gap-1 border-b border-line">
+                    <span className="w-1/3 max-w-3 rounded-t bg-neutral-300" style={{ height: `${100 * m.fresh / maxLoad}%` }} />
+                    <span className="w-1/3 max-w-3 rounded-t bg-neutral-800 dark:bg-neutral-200" style={{ height: `${100 * m.review / maxLoad}%` }} />
+                  </div><span className="mt-2 text-center text-[10px] text-muted">{m.label}</span>
+                </div>)}
+              </div>
+            )}
+            <div className="mt-3 flex gap-4 text-[11px] text-muted"><span> <i className="mr-1 inline-block size-2 rounded-sm bg-neutral-300" />Novas</span><span><i className="mr-1 inline-block size-2 rounded-sm bg-neutral-800 dark:bg-neutral-200" />Revisões FSRS</span></div>
+          </Card>
+        </div>
+
+        <div className="space-y-5 xl:col-span-2">
+          <Agenda date={today} />
+          <Card>
+            <div className="flex items-center justify-between gap-3"><h2 className="text-base font-semibold">Suas matérias</h2><Link href="/subjects" className="text-xs text-muted hover:text-fg">Ver todas</Link></div>
+            {!perSubject.length ? <p className="mt-3 text-sm text-muted">Suas matérias e questões aparecerão aqui.</p> : <div className="mt-4 space-y-4">
+              {perSubject.slice(0, 5).map((s) => <Link href={`/library?subject=${s.id}`} key={s.id} className="block">
+                <div className="mb-2 flex items-center justify-between gap-3 text-sm"><span className="flex min-w-0 items-center gap-2 truncate"><i className="size-2 rounded-full" style={{ background: s.color }} />{s.name}</span><span className="shrink-0 text-xs tabular-nums text-muted">{s.count} questões</span></div>
+                <Progress percent={pct(s.count, totalCards)} label={`Distribuição de ${s.name}`} color={s.color} />
+              </Link>)}
+            </div>}
+          </Card>
+          <Card className="!p-4">
+            <div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-lg bg-subtle"><CalendarDays size={17} /></span><div className="min-w-0 flex-1"><p className="text-sm font-semibold">Planeje sua rotina</p><p className="mt-0.5 text-xs text-muted">Organize sessões, provas e compromissos.</p></div><Link href="/calendar" aria-label="Abrir calendário"><ArrowRight size={17} /></Link></div>
+          </Card>
+        </div>
+      </section>
     </div>
   );
 }
