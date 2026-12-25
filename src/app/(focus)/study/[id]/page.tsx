@@ -147,8 +147,8 @@ export default function Study({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="min-h-dvh flex flex-col" style={{ fontSize: `${prefs.fontScale}rem` }}>
-      <header className="w-full max-w-3xl mx-auto px-4 sm:px-6 pt-4 text-sm text-muted">
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-2 rounded-2xl border border-line bg-card px-2 py-1.5">
+      <header className="sticky top-0 z-30 w-full border-b border-line bg-bg/90 backdrop-blur text-sm text-muted">
+        <div className="mx-auto flex max-w-5xl flex-wrap sm:flex-nowrap items-center gap-x-2 px-4 sm:px-6 py-3">
           <Link href="/today" aria-label="Sair do modo foco (o progresso fica salvo)" className={button("ghost", "!px-3")}><X size={16} /></Link>
           <div className="order-last basis-full px-2 pb-2 sm:order-none sm:basis-0 sm:flex-1 sm:pb-0">
             <div className="h-1.5 rounded-full bg-subtle overflow-hidden" role="progressbar" aria-label="Progresso" aria-valuenow={index} aria-valuemax={total}>
@@ -162,12 +162,12 @@ export default function Study({ params }: { params: Promise<{ id: string }> }) {
           <Button variant="ghost" className="!px-3" aria-label="Tela cheia" onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()}><Maximize size={16} /></Button>
         </div>
       </header>
-      <main className="w-full max-w-3xl mx-auto flex-1 flex flex-col justify-center gap-4 p-4 sm:p-6">
+      <main className="w-full max-w-5xl mx-auto flex-1 flex flex-col justify-center gap-5 p-4 sm:p-6 lg:p-8">
 
       {!question ? <p role="status" className="text-muted">Carregando…</p> : (
         <>
-          <Card className={cx("space-y-5 md:!p-10 shadow-xl border-t-4 !border-t-primary", question.type === "flashcard" && "flip min-h-64")} key={`${question.id}-${question.type === "flashcard" && revealed}`}>
-            <div className="flex justify-between items-center">
+          <Card className={cx("space-y-6 md:!p-12 shadow-sm !rounded-3xl min-h-[360px] justify-center", question.type === "flashcard" && "flip")} key={`${question.id}-${question.type === "flashcard" && revealed}`}>
+            <div className="flex justify-between items-center border-b border-line pb-4">
               <div className="flex flex-wrap items-center gap-2"><span className={cx("rounded-full px-2.5 py-1 text-xs font-medium", revealed ? "bg-success/15 text-success" : "bg-primary/10 text-primary")}>{question.type === "flashcard" ? (revealed ? "Verso · Resposta" : "Frente · Pergunta") : "Múltipla escolha"}</span>
                 <Badge>{scheduled ? "Conta para o agendamento" : "Prática extra: não altera a data"}</Badge></div>
               <Button variant="ghost" aria-label="Favoritar" aria-pressed={question.favorite} onClick={() => patch({ favorite: !question.favorite })}>
@@ -193,7 +193,7 @@ export default function Study({ params }: { params: Promise<{ id: string }> }) {
           {revealed && <details><summary className="cursor-pointer text-sm text-muted">Anotações pessoais</summary>
             <Textarea aria-label="Anotações" defaultValue={question.notes} onBlur={(e) => e.target.value !== question.notes && patch({ notes: e.target.value })} /></details>}
 
-          <div className="sticky bottom-0 bg-bg py-3 mt-auto space-y-2">
+          <div className="sticky bottom-0 bg-bg/95 backdrop-blur py-4 mt-auto space-y-3 border-t border-line">
             {question.type === "flashcard" && !revealed && <Button className="w-full" onClick={() => setRevealed(true)}>Mostrar resposta (espaço)</Button>}
             {question.type === "mcq" && !revealed && <Button className="w-full" disabled={!selected} onClick={() => setRevealed(true)}>Confirmar resposta (Enter)</Button>}
             {revealed && question.type === "mcq" && !correct && <Button className="w-full" disabled={busy} onClick={() => record(1)}>Continuar (Enter)</Button>}
