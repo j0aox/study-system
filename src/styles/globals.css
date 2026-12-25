@@ -1304,3 +1304,15 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
   content:none!important;
   display:none!important;
 }
+
+
+/* Acabamento do painel lateral: sem divisor na borda direita */
+.ss-sidebar,
+.ss-nav-panel{
+  border-right:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+  background-image:none!important;
+}
+.ss-nav-heading{padding-top:0}
+.ss-nav-heading h2{margin-top:0!important}
