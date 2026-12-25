@@ -311,7 +311,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
 
   const sidebar = <aside className={"ss-sidebar " + (mobileOpen ? "is-open" : "") + (sidebarCollapsed ? " is-collapsed" : "")}>
     <div className="ss-rail">
-      <button className="ss-brand" onClick={() => sidebarCollapsed ? setSidebarCollapsed(false) : navigate("Painel")} aria-label={sidebarCollapsed ? "Expandir painel de navegação" : "Ir ao painel"} title={sidebarCollapsed ? "Expandir menu" : "Painel"}><span className="ss-brand-symbol"><BookOpen size={18} strokeWidth={1.8} /></span></button>
+      <button className="ss-brand" onClick={() => sidebarCollapsed ? setSidebarCollapsed(false) : navigate("Painel")} aria-label={sidebarCollapsed ? "Expandir painel de navegação" : "Ir ao painel"} title={sidebarCollapsed ? "Expandir menu" : "Painel"}><span className="ss-brand-symbol" aria-hidden="true">S</span></button>
       {navGroups.map(group => { const GroupIcon = group.icon; return <Tooltip key={group.title} title={group.title} placement="right"><button className={"ss-rail-button " + (activeGroup === group.title ? "is-active" : "")} onClick={() => { setActiveGroup(group.title); setPage(group.items[0].name as Page); setSidebarCollapsed(false); setMobileOpen(false); }} aria-label={group.title}><GroupIcon size={16} strokeWidth={1.8} /></button></Tooltip>; })}
       <div className="ss-rail-spacer" />
       <Tooltip title="Configurações" placement="right"><button className="ss-rail-button" onClick={() => notify("Configurações: preferências de aparência e estudo serão reunidas aqui.")}><Settings2 size={16} strokeWidth={1.8} /></button></Tooltip>
