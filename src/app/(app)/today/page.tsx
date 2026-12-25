@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { ChevronDown, ChevronUp, Info, Play, SlidersHorizontal } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronUp, Clock3, Info, Play, SlidersHorizontal, Target } from "lucide-react";
 import { fetchAll, LoadState, must, useApp, useLoad } from "@/components/app";
 import { button, Button, Card, cx, Empty, Input, Progress, Segmented, Select } from "@/components/ui";
 import { supabase } from "@/lib/supabase/client";
@@ -69,8 +69,8 @@ export default function Today() {
 
       <Card className="!p-0 overflow-hidden">
         <button aria-expanded={open} onClick={() => setOpen(!open)} className="w-full flex items-center gap-2.5 px-5 py-4 text-left">
-          <span className="grid place-items-center size-8 rounded-lg bg-primary/10 text-primary"><SlidersHorizontal size={16} /></span>
-          <span className="flex-1"><b className="block text-sm font-semibold">Personalizar Sessão de Estudo</b><span className="text-xs text-muted">Escolha matérias, assuntos, limites e ordem</span></span>
+          <span className="grid place-items-center size-9 rounded-xl bg-subtle text-fg"><SlidersHorizontal size={17} /></span>
+          <span className="flex-1"><b className="block text-base font-semibold">Montar uma sessão personalizada</b><span className="text-xs text-muted">Defina o conteúdo, o ritmo e a prioridade da sua prática.</span></span>
           {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </button>
         {open && <>
@@ -104,7 +104,7 @@ export default function Today() {
         <h2 className="text-xs font-semibold text-muted px-1">Fila pendente FSRS</h2>
         {subjects.map((s) => {
           const ids = data.all.filter((q) => q.subject_id === s.id && isDue(q)).map((q) => q.id);
-          return <Card key={s.id} className="!p-4 flex flex-wrap items-center gap-4">
+          return <Card key={s.id} className="!p-4 md:!p-5 flex flex-wrap items-center gap-4 hover:border-muted/60 transition-colors">
             <span className="grid place-items-center size-11 rounded-xl bg-neutral-700 dark:bg-neutral-300 text-white dark:text-neutral-900 text-sm font-bold tabular-nums">{ids.length}</span>
             <div className="flex-1 min-w-0"><h3 className="text-sm font-semibold truncate">{s.name}</h3><p className="text-xs text-muted">{topics.filter((t) => t.subject_id === s.id).length} assuntos</p></div>
             <Button variant="outline" disabled={!ids.length} onClick={() => createSession("subject", ids, prefs).catch(fail)}>Revisar agora</Button></Card>;
