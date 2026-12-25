@@ -26,6 +26,7 @@ const accentOptions: { id: Accent; label: string; color: string }[] = [
   { id: "ardosia", label: "Ardósia", color: "#475569" },
 ];
 type Question = { subject: string; topic: string; kind: "Múltipla escolha" | "Flashcard"; prompt: string; options?: string[]; answer: number; explanation: string; front?: string; back?: string };
+type ExamQuestion = Question & { id: string; optionIds: string[] };
 type WorkspaceQuestion = { id: string; type: "mcq" | "flashcard"; statement: string; back: string; options: { id: string; text: string }[]; correct_option: string | null; explanation: string; notes: string; subject_id: string; topic_id: string | null; tags: string[]; difficulty: number; source: string; favorite: boolean; created_at: string; subjects?: { name: string } | null; topics?: { name: string } | null };
 type QuestionDraft = { id?: string; type: "mcq" | "flashcard"; statement: string; back: string; options: string[]; correctIndex: number; explanation: string; subject_id: string; topic_id: string; tags: string; difficulty: number; source: string };
 type ImportRow = Item & { skip: boolean; duplicate: boolean };
@@ -112,7 +113,10 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [examAnswers, setExamAnswers] = useState<Record<number, number>>({});
   const [examMarked, setExamMarked] = useState<number[]>([]);
   const [examDuration, setExamDuration] = useState("30");
-  const [examCount, setExamCount] = useState("4");
+  const [examCount, setExamCount] = useState("20");
+  const [examName, setExamName] = useState("Revisão de Nutrição");
+  const [examSaving, setExamSaving] = useState(false);
+  const [examSavedId, setExamSavedId] = useState<string | null>(null);
   const [examSubject, setExamSubject] = useState("Todas as matérias");
   const [secondsLeft, setSecondsLeft] = useState(1800);
   const [eventTitle, setEventTitle] = useState("");
@@ -582,9 +586,37 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     const targetIndex = Math.max(0, Math.min(dashboardDraftMetricOrder.length - 1, index + (direction === "left" ? -1 : 1)));
     if (index >= 0 && targetIndex !== index) moveDashboardMetric(id, dashboardDraftMetricOrder[targetIndex]);
   };
-  const finishExam = () => {
+  const finishExam = async () => {
     if (!examQuestions.length) { notify("Não há questões disponíveis para concluir este simulado."); setExamMode("setup"); return; }
-    setExamMode("result");
+    if (!supabase || examSaving || examSavedId) return;
+    setExamSaving(true);
+    try {
+      const elapsed = Math.max(0, Number(examDuration) * 60 - secondsLeft);
+      const created = await supabase.from("exams").insert({
+        title: examName.trim() || `Simulado · ${new Date().toLocaleDateString("pt-BR")}`,
+        config: { subject: examSubject, count: Number(examCount), marked: examMarked.map(index => examQuestions[index]?.id).filter(Boolean) },
+        time_limit_s: Number(examDuration) * 60, elapsed_s: elapsed, status: "paused",
+      }).select("id").single();
+      if (created.error) throw new Error(created.error.message);
+      const items = await supabase.from("exam_items").insert(examQuestions.map((question, index) => ({
+        exam_id: created.data.id, question_id: question.id, position: index,
+        selected: examAnswers[index] === undefined ? null : question.optionIds[examAnswers[index]] ?? null,
+      })));
+      if (items.error) {
+        await supabase.from("exams").delete().eq("id", created.data.id);
+        throw new Error(items.error.message);
+      }
+      const completed = await supabase.rpc("finish_exam", { p_exam: created.data.id, p_elapsed: elapsed });
+      if (completed.error) {
+        await supabase.from("exams").delete().eq("id", created.data.id);
+        throw new Error(completed.error.message);
+      }
+      setExamSavedId(created.data.id);
+      setExamMode("result");
+      notify("Simulado salvo no histórico da sua conta.");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Não foi possível salvar o simulado.");
+    } finally { setExamSaving(false); }
   };
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -620,7 +652,16 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   useEffect(() => { if (secondsLeft === 0 && examMode === "running") finishExam(); }, [secondsLeft, examMode]);
 
   const activeQuestion = sessionQuestions[sessionIndex] ?? questions[0];
-  const examQuestions = useMemo(() => questions.filter(question => question.kind === "Múltipla escolha" && (examSubject === "Todas as matérias" || question.subject === examSubject)).slice(0, Number(examCount)), [examCount, examSubject]);
+  const examQuestions = useMemo<ExamQuestion[]>(() => workspaceQuestions
+    .filter(question => question.type === "mcq" && (examSubject === "Todas as matérias" || question.subjects?.name === examSubject))
+    .slice(0, Number(examCount))
+    .map(question => ({
+      id: question.id, optionIds: (question.options ?? []).map(option => option.id),
+      subject: question.subjects?.name ?? "Sem matéria", topic: question.topics?.name ?? "Sem assunto",
+      kind: "Múltipla escolha", prompt: question.statement, options: (question.options ?? []).map(option => option.text),
+      answer: Math.max(0, (question.options ?? []).findIndex(option => option.id === question.correct_option)),
+      explanation: question.explanation ?? "",
+    })), [workspaceQuestions, examCount, examSubject]);
   const examScore = examQuestions.reduce((total, question, index) => total + (examAnswers[index] === question.answer ? 1 : 0), 0);
   const examProgress = examQuestions.length ? Math.round((Object.keys(examAnswers).length / examQuestions.length) * 100) : 0;
   const examAccuracy = examQuestions.length ? Math.round((examScore / examQuestions.length) * 100) : 0;
@@ -636,7 +677,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const nextSessionQuestion = (rating: string) => setSessionRating(rating);
   const startExam = () => {
     if (!examQuestions.length) { notify("Nenhuma questão de múltipla escolha disponível para este filtro."); return; }
-    setExamAnswers({}); setExamMarked([]); setExamIndex(0); setSecondsLeft(Number(examDuration) * 60); setExamMode("running");
+    setExamAnswers({}); setExamMarked([]); setExamIndex(0); setExamSavedId(null); setSecondsLeft(Number(examDuration) * 60); setExamMode("running");
   };
   const toggleSubject = (name: string) => setSelectedSubjects(current => current.includes(name) ? current.filter(item => item !== name) : [...current, name]);
   const filteredQuestions = questions.filter(question => selectedSubjects.includes(question.subject) && (!selectedTopics.length || selectedTopics.includes(question.topic)));
@@ -799,9 +840,9 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
 
   const examsPage = <>
     {pageHeader("AVALIAÇÃO DE DESEMPENHO", "Simulados com propósito.", "Monte uma prova, acompanhe seu tempo e transforme o resultado em revisão.", <span className="ss-live-pill"><i />MODO DE TREINO</span>)}
-    {examMode === "setup" && <div className="ss-exam-layout"><section className="ss-surface ss-exam-setup"><div className="ss-section-heading"><div><span className="ss-overline">NOVA AVALIAÇÃO</span><h3>Configure seu simulado</h3><p>Escolha o tamanho e o tempo disponível.</p></div><span className="ss-step-mark">01</span></div><div className="ss-exam-fields"><label>Nome do simulado<input defaultValue="Revisão de Nutrição" /></label><label>Quantidade de questões<select value={examCount} onChange={event => setExamCount(event.target.value)}><option value="4">4 questões (demonstração)</option><option value="20">Todas disponíveis</option></select></label><label>Tempo limite<select value={examDuration} onChange={event => setExamDuration(event.target.value)}><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="45">45 minutos</option><option value="60">60 minutos</option></select></label><label>Conteúdo<select value={examSubject} onChange={event => setExamSubject(event.target.value)}><option>Todas as matérias</option><option>Bioquímica</option><option>Nutrição Clínica</option><option>Avaliação Nutricional</option></select></label></div><div className="ss-exam-summary"><div><span>Questões disponíveis</span><b>{examQuestions.length}</b></div><div><span>Tempo total</span><b>{examDuration} min</b></div><div><span>Ritmo sugerido</span><b>{examQuestions.length ? Math.round(Number(examDuration) / examQuestions.length) + " min/questão" : "—"}</b></div></div><ActionButton disabled={!examQuestions.length} onPress={startExam}><RiPlayFill size={16} />{examQuestions.length ? "Começar simulado" : "Sem questões disponíveis"}</ActionButton><p className="ss-helper-text">{examQuestions.length ? "O simulado usa as questões disponíveis no recorte selecionado." : "Cadastre ou importe questões de múltipla escolha para habilitar os simulados."}</p></section><aside className="ss-surface ss-exam-aside"><div className="ss-exam-art"><RiFileList3Line size={38} /><span>TESTE SEU DOMÍNIO</span></div><h3>Simular também é estudar.</h3><p>Responda sem consultar materiais, marque questões para voltar e use o relatório final para identificar lacunas.</p><div className="ss-exam-benefit"><RiBookmarkLine /> Marcação para revisão</div><div className="ss-exam-benefit"><RiTimeLine /> Cronômetro visível</div><div className="ss-exam-benefit"><RiBarChartBoxLine /> Resultado por questão</div></aside></div>}
-    {examMode === "running" && <section className="ss-surface ss-exam-running"><div className="ss-exam-run-top"><div><span className="ss-overline">SIMULADO EM ANDAMENTO</span><h3>Revisão de Nutrição</h3></div><div className="ss-exam-clock"><RiTimeLine />{hour}:{minute}:{second}</div><button className="ss-finish-button" onClick={finishExam}>Finalizar prova</button></div><Progress percent={examProgress} showInfo={false} strokeColor="var(--ss-accent)" /><div className="ss-exam-body"><nav className="ss-exam-question-nav"><b>QUESTÕES</b><div>{examQuestions.map((_, index) => <button key={index} onClick={() => setExamIndex(index)} className={(examIndex === index ? "is-current " : "") + (examAnswers[index] !== undefined ? "is-answered" : "") + (examMarked.includes(index) ? "is-marked" : "")}>{index + 1}</button>)}</div><small>{Object.keys(examAnswers).length} de {examQuestions.length} respondidas</small></nav><article className="ss-exam-question"><div className="ss-question-meta"><span>QUESTÃO {examIndex + 1} / {examQuestions.length}</span><button onClick={() => setExamMarked(current => current.includes(examIndex) ? current.filter(value => value !== examIndex) : [...current, examIndex])}><RiBookmarkLine />{examMarked.includes(examIndex) ? "Marcada" : "Marcar para revisar"}</button></div><span className="ss-question-subject">{examQuestions[examIndex].subject} · {examQuestions[examIndex].topic}</span><h2>{examQuestions[examIndex].prompt}</h2><div className="ss-exam-options">{(examQuestions[examIndex].options || [examQuestions[examIndex].front || "", examQuestions[examIndex].back || ""]).map((option, index) => <button key={index} className={examAnswers[examIndex] === index ? "is-selected" : ""} onClick={() => setExamAnswers(current => ({ ...current, [examIndex]: index }))}><b>{String.fromCharCode(65 + index)}</b><span>{option}</span>{examAnswers[examIndex] === index && <RiCheckLine />}</button>)}</div><div className="ss-exam-question-footer"><button onClick={() => setExamIndex(index => Math.max(0, index - 1))} disabled={examIndex === 0}><RiArrowLeftLine />Anterior</button><button onClick={() => examIndex === examQuestions.length - 1 ? finishExam() : setExamIndex(index => index + 1)}>{examIndex === examQuestions.length - 1 ? "Concluir" : "Próxima questão"}<RiArrowRightLine /></button></div></article></div></section>}
-    {examMode === "result" && <section className="ss-surface ss-exam-result"><span className="ss-overline">RELATÓRIO DO SIMULADO</span><div className="ss-result-score"><div><b>{examAccuracy}%</b><span>{examScore} de {examQuestions.length} acertos</span></div></div><h2>{examAccuracy >= 70 ? "Bom trabalho. Continue refinando." : "Seu próximo avanço começa aqui."}</h2><p>Revise as questões erradas e retome os assuntos com maior dificuldade.</p><div className="ss-result-grid">{examQuestions.map((question, index) => <article key={index} className={examAnswers[index] === question.answer ? "is-correct" : "is-wrong"}><span>Questão {index + 1}</span><b>{examAnswers[index] === question.answer ? "Correta" : "Rever"}</b><small>{question.topic}</small></article>)}</div><div className="ss-result-actions"><button className="ss-outline-button" onClick={() => { setExamMode("setup"); setExamAnswers({}); }}>Novo simulado</button><ActionButton onPress={() => { setExamMode("setup"); navigate("Meu dia"); }}>Revisar conteúdo</ActionButton></div></section>}
+    {examMode === "setup" && <div className="ss-exam-layout"><section className="ss-surface ss-exam-setup"><div className="ss-section-heading"><div><span className="ss-overline">NOVA AVALIAÇÃO</span><h3>Configure seu simulado</h3><p>Escolha o tamanho e o tempo disponível.</p></div><span className="ss-step-mark">01</span></div><div className="ss-exam-fields"><label>Nome do simulado<input defaultValue="Revisão de Nutrição" /></label><label>Quantidade de questões<select value={examCount} onChange={event => setExamCount(event.target.value)}><option value="10">10 questões</option><option value="20">20 questões</option><option value="40">40 questões</option></select></label><label>Tempo limite<select value={examDuration} onChange={event => setExamDuration(event.target.value)}><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="45">45 minutos</option><option value="60">60 minutos</option></select></label><label>Conteúdo<select value={examSubject} onChange={event => setExamSubject(event.target.value)}><option>Todas as matérias</option>{dashboardSubjects.map(subject => <option key={subject.id} value={subject.name}>{subject.name}</option>)}</select></label></div><div className="ss-exam-summary"><div><span>Questões disponíveis</span><b>{examQuestions.length}</b></div><div><span>Tempo total</span><b>{examDuration} min</b></div><div><span>Ritmo sugerido</span><b>{examQuestions.length ? Math.round(Number(examDuration) / examQuestions.length) + " min/questão" : "—"}</b></div></div><ActionButton disabled={!examQuestions.length} onPress={startExam}><RiPlayFill size={16} />{examQuestions.length ? "Começar simulado" : "Sem questões disponíveis"}</ActionButton><p className="ss-helper-text">{examQuestions.length ? "O simulado usa as questões disponíveis no recorte selecionado." : "Cadastre ou importe questões de múltipla escolha para habilitar os simulados."}</p></section><aside className="ss-surface ss-exam-aside"><div className="ss-exam-art"><RiFileList3Line size={38} /><span>TESTE SEU DOMÍNIO</span></div><h3>Simular também é estudar.</h3><p>Responda sem consultar materiais, marque questões para voltar e use o relatório final para identificar lacunas.</p><div className="ss-exam-benefit"><RiBookmarkLine /> Marcação para revisão</div><div className="ss-exam-benefit"><RiTimeLine /> Cronômetro visível</div><div className="ss-exam-benefit"><RiBarChartBoxLine /> Resultado por questão</div></aside></div>}
+    {examMode === "running" && <section className="ss-surface ss-exam-running"><div className="ss-exam-run-top"><div><span className="ss-overline">SIMULADO EM ANDAMENTO</span><h3>{examName.trim() || "Simulado"}</h3></div><div className="ss-exam-clock"><RiTimeLine />{hour}:{minute}:{second}</div><button className="ss-finish-button" onClick={() => void finishExam()} disabled={examSaving}>{examSaving ? "Salvando…" : "Finalizar prova"}</button></div><Progress percent={examProgress} showInfo={false} strokeColor="var(--ss-accent)" /><div className="ss-exam-body"><nav className="ss-exam-question-nav"><b>QUESTÕES</b><div>{examQuestions.map((_, index) => <button key={index} onClick={() => setExamIndex(index)} className={(examIndex === index ? "is-current " : "") + (examAnswers[index] !== undefined ? "is-answered" : "") + (examMarked.includes(index) ? "is-marked" : "")}>{index + 1}</button>)}</div><small>{Object.keys(examAnswers).length} de {examQuestions.length} respondidas</small></nav><article className="ss-exam-question"><div className="ss-question-meta"><span>QUESTÃO {examIndex + 1} / {examQuestions.length}</span><button onClick={() => setExamMarked(current => current.includes(examIndex) ? current.filter(value => value !== examIndex) : [...current, examIndex])}><RiBookmarkLine />{examMarked.includes(examIndex) ? "Marcada" : "Marcar para revisar"}</button></div><span className="ss-question-subject">{examQuestions[examIndex].subject} · {examQuestions[examIndex].topic}</span><h2>{examQuestions[examIndex].prompt}</h2><div className="ss-exam-options">{(examQuestions[examIndex].options || [examQuestions[examIndex].front || "", examQuestions[examIndex].back || ""]).map((option, index) => <button key={index} className={examAnswers[examIndex] === index ? "is-selected" : ""} onClick={() => setExamAnswers(current => ({ ...current, [examIndex]: index }))}><b>{String.fromCharCode(65 + index)}</b><span>{option}</span>{examAnswers[examIndex] === index && <RiCheckLine />}</button>)}</div><div className="ss-exam-question-footer"><button onClick={() => setExamIndex(index => Math.max(0, index - 1))} disabled={examIndex === 0}><RiArrowLeftLine />Anterior</button><button onClick={() => examIndex === examQuestions.length - 1 ? finishExam() : setExamIndex(index => index + 1)}>{examIndex === examQuestions.length - 1 ? "Concluir" : "Próxima questão"}<RiArrowRightLine /></button></div></article></div></section>}
+    {examMode === "result" && <section className="ss-surface ss-exam-result"><span className="ss-overline">RELATÓRIO DO SIMULADO · {examSavedId ? "SALVO" : "NÃO SALVO"}</span><div className="ss-result-score"><div><b>{examAccuracy}%</b><span>{examScore} de {examQuestions.length} acertos</span></div></div><h2>{examAccuracy >= 70 ? "Bom trabalho. Continue refinando." : "Seu próximo avanço começa aqui."}</h2><p>Revise as questões erradas e retome os assuntos com maior dificuldade.</p><div className="ss-result-grid">{examQuestions.map((question, index) => <article key={index} className={examAnswers[index] === question.answer ? "is-correct" : "is-wrong"}><span>Questão {index + 1}</span><b>{examAnswers[index] === question.answer ? "Correta" : "Rever"}</b><small>{question.topic}</small></article>)}</div><div className="ss-result-actions"><button className="ss-outline-button" onClick={() => { setExamMode("setup"); setExamAnswers({}); setExamSavedId(null); }}>Novo simulado</button><ActionButton onPress={() => { setExamMode("setup"); navigate("Meu dia"); }}>Revisar conteúdo</ActionButton></div></section>}
   </>;
 
 
