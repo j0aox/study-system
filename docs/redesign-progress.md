@@ -15,7 +15,7 @@ Este documento registra o estado real do redesign. A branch permanece isolada de
 - **Meu dia:** área de sessão recomendada em dois painéis, progresso e retomada de sessões; mantém seleção de matéria/assunto e filtros personalizados.
 - **Simulados:** histórico em cartões responsivos com resultado, status e ação principal; configuração de prova mantida.
 - **Biblioteca:** área de visão do acervo, busca principal e filtros avançados recolhíveis.
-- **Matérias:** cartões de coleção com indicadores, precisão, assuntos e ações de estudo.
+- **Matérias:** cartões de coleção com indicadores, precisão, assuntos e ações de estudo; formulário de criação com identificação e estrutura inicial em painéis separados.
 - **Caderno de erros:** fila de recuperação em cartões selecionáveis, com métricas e painel de contexto.
 - **Metas:** destaque para consistência, sequência e metas individuais.
 - **Estatísticas:** hero de desempenho e indicadores analíticos.
@@ -24,7 +24,7 @@ Este documento registra o estado real do redesign. A branch permanece isolada de
 - **Editor de questões:** espaço de autoria em colunas, painel contextual e escolha visual de formato.
 - **Importação:** fluxo de três etapas com seleção, conferência e confirmação.
 - **Login:** composição dividida, editorial e responsiva.
-- **Modo de estudo:** trilho contextual com matéria, assunto, progresso e atalhos em telas largas.
+- **Modo de estudo:** trilho contextual com matéria, assunto, progresso e atalhos em telas largas.\n- **Simulado em execução:** tela de preparação e retomada com resumo da avaliação.\n- **Resultado do simulado:** relatório com aproveitamento, indicadores e análise por matéria/assunto.\n- **Recuperação de senha:** tela alinhada à nova experiência de conta.
 
 ## Funcionalidade preservada
 
