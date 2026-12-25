@@ -31,7 +31,7 @@ const accentOptions: { id: Accent; label: string; color: string }[] = [
 type Question = { subject: string; topic: string; kind: "Múltipla escolha" | "Flashcard"; prompt: string; options?: string[]; answer: number; explanation: string; front?: string; back?: string; id?: string; subject_id?: string; topic_id?: string | null; optionIds?: string[]; cardState?: CardRow | null };
 type ExamQuestion = Question & { id: string; optionIds: string[] };
 type ExamHistory = { id: string; title: string; started_at: string; elapsed_s: number; time_limit_s: number | null; items: { question_id: string; selected: string | null; correct: boolean | null; position: number; questions?: { statement: string; subjects?: { name: string } | null; topics?: { name: string } | null } | null }[] };
-type WorkspaceQuestion = { id: string; type: "mcq" | "flashcard"; statement: string; back: string; options: { id: string; text: string }[]; correct_option: string | null; explanation: string; notes: string; subject_id: string; topic_id: string | null; tags: string[]; difficulty: number; source: string; favorite: boolean; created_at: string; subjects?: { name: string } | null; topics?: { name: string } | null };
+type WorkspaceQuestion = { id: string; type: "mcq" | "flashcard"; statement: string; back: string; options: { id: string; text: string }[]; correct_option: string | null; explanation: string; notes: string; subject_id: string; topic_id: string | null; tags: string[]; difficulty: number; source: string; favorite: boolean; dedupe_key: string; created_at: string; subjects?: { name: string } | null; topics?: { name: string } | null };
 type WorkspaceTopic = { id: string; subject_id: string; name: string; position: number };
 type TrashQuestion = { id: string; type: "mcq" | "flashcard"; statement: string; deleted_at: string; subjects?: { name: string } | null };
 type QuestionDraft = { id?: string; type: "mcq" | "flashcard"; statement: string; back: string; options: string[]; correctIndex: number; explanation: string; subject_id: string; topic_id: string; tags: string; difficulty: number; source: string };
@@ -221,7 +221,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     let active = true;
     const loadQuestions = async () => {
       const { data, error } = await client.from("questions")
-        .select("id,type,statement,back,options,correct_option,explanation,notes,subject_id,topic_id,tags,difficulty,source,favorite,created_at,subjects(name),topics(name)")
+        .select("id,type,statement,back,options,correct_option,explanation,notes,subject_id,topic_id,tags,difficulty,source,favorite,dedupe_key,created_at,subjects(name),topics(name)")
         .is("deleted_at", null).order("created_at", { ascending: false }).limit(500);
       if (!active) return;
       if (error) { setWorkspaceQuestionsLoading(false); return; }
@@ -488,6 +488,49 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       notify(subjectEditor.id ? "Matéria atualizada." : "Matéria criada.");
     } catch (error) { notify(error instanceof Error ? error.message : "Não foi possível salvar a matéria."); }
     finally { setSubjectSaving(false); }
+  };
+  const exportSubjectCSV = (subject: DashboardSubject) => {
+    const rows = workspaceQuestions.filter(question => question.subject_id === subject.id);
+    const columns = ["tipo","materia","assunto","enunciado","resposta","alternativas","gabarito","explicacao","etiquetas","dificuldade","origem"];
+    const cell = (value: unknown) => '"' + String(value ?? "").replace(/"/g, '""') + '"';
+    const csv = [columns.map(cell).join(","), ...rows.map(question => [
+      question.type, subject.name, question.topics?.name ?? "", question.statement, question.back,
+      (question.options ?? []).map(option => option.text).join(" | "), question.correct_option ?? "",
+      question.explanation, (question.tags ?? []).join(" | "), question.difficulty, question.source,
+    ].map(cell).join(","))].join("\r\n");
+    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob); const link = document.createElement("a");
+    link.href = url; link.download = "study-system-" + subject.name.toLowerCase().replace(/[^a-z0-9]+/g,"-") + ".csv";
+    document.body.appendChild(link); link.click(); link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    notify(rows.length + " questões exportadas em CSV.");
+  };
+  const duplicateSubject = async (subject: DashboardSubject) => {
+    if (!supabase || !window.confirm("Duplicar a matéria, seus assuntos e suas questões? O histórico de revisão não será copiado.")) return;
+    try {
+      const created = await supabase.from("subjects").insert({ name: subject.name + " (cópia)", color: subject.color, position: dashboardSubjects.length }).select("id").single();
+      if (created.error || !created.data) throw new Error(created.error?.message ?? "Não foi possível duplicar a matéria.");
+      const sourceTopics = workspaceTopics.filter(topic => topic.subject_id === subject.id);
+      const topicMap = new Map<string,string>();
+      if (sourceTopics.length) {
+        const topicResult = await supabase.from("topics").insert(sourceTopics.map(topic => ({ subject_id: created.data.id, name: topic.name, position: topic.position }))).select("id,name");
+        if (topicResult.error) { await supabase.from("subjects").delete().eq("id", created.data.id); throw new Error(topicResult.error.message); }
+        for (const oldTopic of sourceTopics) { const copy = topicResult.data?.find(topic => topic.name === oldTopic.name); if (copy) topicMap.set(oldTopic.id, copy.id); }
+      }
+      const sourceQuestions = workspaceQuestions.filter(question => question.subject_id === subject.id);
+      if (sourceQuestions.length) {
+        const rows = sourceQuestions.map(question => ({
+          type: question.type, statement: question.statement, back: question.back, options: question.options,
+          correct_option: question.correct_option, explanation: question.explanation, notes: question.notes,
+          subject_id: created.data.id, topic_id: question.topic_id ? topicMap.get(question.topic_id) ?? null : null,
+          tags: question.tags, difficulty: question.difficulty, source: "Duplicado de " + subject.name,
+          favorite: false, dedupe_key: question.dedupe_key + "::copy::" + crypto.randomUUID(),
+        }));
+        const copied = await supabase.from("questions").insert(rows);
+        if (copied.error) { await supabase.from("subjects").delete().eq("id", created.data.id); throw new Error(copied.error.message); }
+      }
+      await refreshWorkspaceQuestions(); await refreshWorkspaceTopics(); setDashboardRefresh(value => value + 1);
+      setSelectedSubjectName(subject.name + " (cópia)"); notify("Matéria duplicada com " + sourceQuestions.length + " questões.");
+    } catch (error) { notify(error instanceof Error ? error.message : "Não foi possível duplicar a matéria."); }
   };
   const saveTopic = async () => {
     if (!supabase || !topicEditor) return;
