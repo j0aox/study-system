@@ -5,7 +5,7 @@ import {
   RiAddLine, RiArrowLeftLine, RiArrowRightLine, RiArrowRightSLine,
   RiBarChartBoxLine, RiBookOpenLine, RiCheckLine, RiCloseLine,
   RiEyeLine, RiFileList3Line, RiFlashlightLine,
-  RiHome5Line, RiMenuLine, RiMore2Fill, RiPlayFill,
+  RiHome5Line, RiMenuLine, RiPlayFill,
   RiSearchLine, RiTargetLine,
   RiTimeLine, RiBookmarkLine, RiCheckDoubleLine,
   RiLogoutBoxRLine, RiNotification3Line, RiSparkling2Line, RiStackLine
@@ -132,7 +132,8 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
 
 
   useEffect(() => {
-    if (!supabase) { setDashboardError("Supabase não está configurado."); setDashboardLoading(false); return; }
+    const client = supabase;
+    if (!client) { setDashboardError("Supabase não está configurado."); setDashboardLoading(false); return; }
     let active = true;
     const loadDashboard = async () => {
       setDashboardLoading(true);
@@ -143,13 +144,13 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1).toISOString();
       const yearAgo = new Date(now.getTime() - 364 * 24 * 60 * 60 * 1000).toISOString();
       const [subjectsResult, questionsResult, topicsResult, dueResult, answersResult, sessionsResult, reviewsResult] = await Promise.all([
-        supabase.from("subjects").select("id,name,color").order("position"),
-        supabase.from("questions").select("id,subject_id,created_at").is("deleted_at", null),
-        supabase.from("topics").select("id,subject_id"),
-        supabase.from("card_states").select("question_id,due").lte("due", now.toISOString()),
-        supabase.from("answers").select("question_id,correct,answered_at").gte("answered_at", yearAgo),
-        supabase.from("study_sessions").select("active_ms,started_at").gte("started_at", todayStart),
-        supabase.from("review_logs").select("review").gte("review", sixMonthsAgo),
+        client.from("subjects").select("id,name,color").order("position"),
+        client.from("questions").select("id,subject_id,created_at").is("deleted_at", null),
+        client.from("topics").select("id,subject_id"),
+        client.from("card_states").select("question_id,due").lte("due", now.toISOString()),
+        client.from("answers").select("question_id,correct,answered_at").gte("answered_at", yearAgo),
+        client.from("study_sessions").select("active_ms,started_at").gte("started_at", todayStart),
+        client.from("review_logs").select("review").gte("review", sixMonthsAgo),
       ]);
       const failure = subjectsResult.error || questionsResult.error || topicsResult.error || dueResult.error || answersResult.error || sessionsResult.error || reviewsResult.error;
       if (failure) {
