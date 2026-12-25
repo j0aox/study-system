@@ -46,8 +46,8 @@ export default function Errors() {
   };
 
   return (
-    <div className="space-y-4">
-      <h1 className="sr-only">Caderno de erros</h1>
+    <div className="mx-auto max-w-[1440px] space-y-5">
+      <section><p className="eyebrow mb-2">APRENDIZAGEM ADAPTATIVA</p><h2 className="text-3xl font-semibold tracking-tight">Caderno de erros</h2><p className="text-sm text-muted mt-2">Priorize os assuntos que ainda exigem atenção e acompanhe sua evolução.</p></section>
       {!data.length ? <Empty title="Nenhum erro registrado.">Erros em estudos e simulados aparecem aqui automaticamente.</Empty> : <>
         <div className="flex flex-wrap items-center gap-3">
           <Segmented label="Situação" value={view} onChange={setView} options={[["all", "Todos"], ["open", "Ainda errando"], ["better", "Melhorando"], ["problem", "3+ erros"]]} />
