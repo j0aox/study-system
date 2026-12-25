@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { LoadState, fetchAll, must, useApp, useLoad } from "@/components/app";
-import { Button, Card, cx, Stats, Title } from "@/components/ui";
+import { Button, Card, cx, PageHeader, Stats, Title } from "@/components/ui";
 import { Agenda } from "./events";
 import { supabase } from "@/lib/supabase/client";
 import { addDays, dayKey, duration, weekStart, type AnswerDay, type ReviewDay } from "@/lib/stats";
@@ -39,7 +39,7 @@ export default function Calendar() {
 
   return (
     <>
-      <section className="mb-4"><p className="eyebrow mb-2">PLANEJAMENTO</p><h2 className="text-3xl font-semibold tracking-tight">Calendário de estudos</h2><p className="text-sm text-muted mt-2">Visualize sua atividade e as revisões distribuídas ao longo do tempo.</p></section>
+      <PageHeader eyebrow="PLANEJAMENTO" title="Calendário de estudos" description="Visualize sua atividade e as revisões distribuídas ao longo do tempo." />
       <Title actions={<><Button variant="outline" onClick={() => shift(-1)}>←</Button><Button variant="outline" onClick={() => { setMonth(today.slice(0, 7)); setSelected(today); }}>Hoje</Button><Button variant="outline" onClick={() => shift(1)}>→</Button></>}>
         Calendário · {label}</Title>
 {(() => {

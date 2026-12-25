@@ -2,7 +2,7 @@
 import { Gauge } from "@/components/ui";
 import { useState } from "react";
 import { LoadState, must, useApp, useLoad } from "@/components/app";
-import { Bar, Button, Card, Input, Progress, Select, Title } from "@/components/ui";
+import { Bar, Button, Card, Input, PageHeader, Progress, Select, Title } from "@/components/ui";
 import { supabase } from "@/lib/supabase/client";
 import { achievements, dayKey, goalProgress, streak, suggestDaily, type AnswerDay } from "@/lib/stats";
 import type { Goal } from "@/lib/types";
@@ -36,7 +36,7 @@ export default function Goals() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-5">
-      <section><p className="eyebrow mb-2">RITMO E CONSISTÊNCIA</p><h2 className="text-3xl font-semibold tracking-tight">Metas</h2><p className="text-sm text-muted mt-2">Defina um ritmo sustentável e acompanhe seu progresso.</p></section>
+      <PageHeader eyebrow="RITMO E CONSISTÊNCIA" title="Metas" description="Defina um ritmo sustentável e acompanhe seu progresso." />
       <div className="grid md:grid-cols-3 gap-4 mb-4">{data.goals.map((g) => {
         const value = goalProgress(g, data.answers, data.today);
         const p = Math.min(100, Math.round((100 * value) / g.target));
