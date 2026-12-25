@@ -1484,3 +1484,17 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
 .ss-app[data-theme="dark"] .ss-account .ss-avatar{
   border-color:#f4f3f2!important;
 }
+
+
+/* Avatar preenchido: iniciais brancas sobre fundo preto nos dois temas */
+.ss-app .ss-account .ss-avatar,
+.ss-app[data-theme="dark"] .ss-account .ss-avatar{
+  display:grid!important;
+  place-items:center!important;
+  background:#191817!important;
+  color:#ffffff!important;
+  font-size:11px!important;
+  font-weight:700!important;
+  letter-spacing:.04em!important;
+  line-height:1!important;
+}
