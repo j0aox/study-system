@@ -481,7 +481,7 @@ body:has(.ss-app[data-theme="dark"]) { background:#0d0d0d!important; }
 .ss-dashboard-toolbar>div { display:grid;gap:2px; }
 .ss-dashboard-toolbar>div b { color:var(--ss-text);font-size:13px;font-weight:700; }
 .ss-dashboard-toolbar>div span { color:var(--ss-muted);font-size:10px; }
-.ss-dashboard-customizer,.ss-dashboard-redesign .ss-surface {
+.ss-dashboard-redesign .ss-surface {
   border:1px solid var(--ss-border)!important;
   border-radius:18px!important;
   background:var(--ss-card)!important;
