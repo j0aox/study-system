@@ -18,7 +18,7 @@ type Page = "Painel" | "Meu dia" | "Simulados" | "Calendário" | "Matérias" | "
 type Theme = "light" | "dark";
 type Question = { subject: string; topic: string; kind: "Múltipla escolha" | "Flashcard"; prompt: string; options?: string[]; answer: number; explanation: string; front?: string; back?: string };
 type DashboardSubject = { id: string; name: string; color: string; count: number; due: number; topics: number };
-type DashboardSnapshot = { pendingReviews: number; accuracy: number | null; studyMinutes: number; todayAnswered: number; subjects: DashboardSubject[]; chart: { month: string; revisoes: number; novas: number }[] };
+type DashboardSnapshot = { pendingReviews: number; accuracy: number | null; studyMinutes: number; todayAnswered: number; activeDays: { date: string; count: number }[]; currentStreak: number; longestStreak: number; totalActiveDays: number; subjects: DashboardSubject[]; chart: { month: string; revisoes: number; novas: number }[] };
 const subjects = [
   { name: "Bioquímica", color: "#6B8290", count: 82, due: 9, topics: ["Metabolismo energético", "Enzimas", "Vitaminas"] },
   { name: "Nutrição Clínica", color: "#9A8063", count: 64, due: 6, topics: ["Avaliação nutricional", "Terapia nutricional", "DRIs"] },
@@ -57,6 +57,16 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [dashboardError, setDashboardError] = useState("");
   const [selectedDay, setSelectedDay] = useState(() => new Date().getDate());
   const [dailyGoal, setDailyGoal] = useState(() => Number(window.localStorage.getItem("study-system:daily-goal")) || 30);
+  const [dashboardCustomizeOpen, setDashboardCustomizeOpen] = useState(false);
+  const [dashboardCompact, setDashboardCompact] = useState(() => window.localStorage.getItem("study-system:dashboard-compact") === "true");
+  const [dashboardVisible, setDashboardVisible] = useState<string[]>(() => {
+    try { return JSON.parse(window.localStorage.getItem("study-system:dashboard-visible") || '["focus","consistency","agenda","performance","subjects"]'); }
+    catch { return ["focus","consistency","agenda","performance","subjects"]; }
+  });
+  const [dashboardOrder, setDashboardOrder] = useState<string[]>(() => {
+    try { return JSON.parse(window.localStorage.getItem("study-system:dashboard-order") || '["focus","consistency","agenda","performance","subjects"]'); }
+    catch { return ["focus","consistency","agenda","performance","subjects"]; }
+  });
   const [monthView, setMonthView] = useState(false);
   const [chartView, setChartView] = useState<"chart" | "table">("chart");
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>(["Bioquímica", "Nutrição Clínica"]);
@@ -94,6 +104,18 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   }, [dailyGoal]);
 
   useEffect(() => {
+    window.localStorage.setItem("study-system:dashboard-visible", JSON.stringify(dashboardVisible));
+  }, [dashboardVisible]);
+
+  useEffect(() => {
+    window.localStorage.setItem("study-system:dashboard-order", JSON.stringify(dashboardOrder));
+  }, [dashboardOrder]);
+
+  useEffect(() => {
+    window.localStorage.setItem("study-system:dashboard-compact", String(dashboardCompact));
+  }, [dashboardCompact]);
+
+  useEffect(() => {
     window.localStorage.setItem("study-system:page", page);
     const group = navGroups.find(item => item.items.some(entry => entry.name === page));
     if (group) setActiveGroup(group.title);
@@ -115,12 +137,13 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
       const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
       const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1).toISOString();
+      const yearAgo = new Date(now.getTime() - 364 * 24 * 60 * 60 * 1000).toISOString();
       const [subjectsResult, questionsResult, topicsResult, dueResult, answersResult, sessionsResult, reviewsResult] = await Promise.all([
         supabase.from("subjects").select("id,name,color").order("position"),
         supabase.from("questions").select("id,subject_id,created_at").is("deleted_at", null),
         supabase.from("topics").select("id,subject_id"),
         supabase.from("card_states").select("question_id,due").lte("due", now.toISOString()),
-        supabase.from("answers").select("correct,answered_at").gte("answered_at", sixMonthsAgo),
+        supabase.from("answers").select("correct,answered_at").gte("answered_at", yearAgo),
         supabase.from("study_sessions").select("active_ms,started_at").gte("started_at", todayStart),
         supabase.from("review_logs").select("review").gte("review", sixMonthsAgo),
       ]);
@@ -141,6 +164,30 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       const recentAnswers = answerRows.filter(row => row.answered_at >= thirtyDaysAgo);
       const correctAnswers = recentAnswers.filter(row => row.correct).length;
       const studyMs = sessionRows.reduce((total, row) => total + Number(row.active_ms || 0), 0);
+      const dateKey = (date: Date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+      const activityCounts = new Map<string, number>();
+      answerRows.forEach(row => {
+        const key = dateKey(new Date(row.answered_at));
+        activityCounts.set(key, (activityCounts.get(key) ?? 0) + 1);
+      });
+      const activeDays = Array.from({ length: 364 }, (_, index) => {
+        const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (363 - index));
+        const key = dateKey(date);
+        return { date: key, count: activityCounts.get(key) ?? 0 };
+      });
+      const activeDateSet = new Set(activeDays.filter(day => day.count > 0).map(day => day.date));
+      let currentStreak = 0;
+      for (let offset = activeDateSet.has(dateKey(now)) ? 0 : 1; offset < 364; offset++) {
+        const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+        if (!activeDateSet.has(dateKey(date))) break;
+        currentStreak++;
+      }
+      let longestStreak = 0;
+      let runningStreak = 0;
+      activeDays.forEach(day => {
+        runningStreak = day.count > 0 ? runningStreak + 1 : 0;
+        longestStreak = Math.max(longestStreak, runningStreak);
+      });
       const chart = Array.from({ length: 6 }, (_, index) => {
         const monthDate = new Date(now.getFullYear(), now.getMonth() - 5 + index, 1);
         const year = monthDate.getFullYear();
@@ -168,6 +215,10 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
           accuracy: recentAnswers.length ? Math.round(correctAnswers / recentAnswers.length * 100) : null,
           studyMinutes: Math.round(studyMs / 60000),
           todayAnswered: answerRows.filter(row => row.answered_at >= todayStart).length,
+          activeDays,
+          currentStreak,
+          longestStreak,
+          totalActiveDays: activeDays.filter(day => day.count > 0).length,
           subjects: subjectsData,
           chart,
         });
@@ -250,6 +301,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const allDays = Array.from({ length: monthView ? daysInMonth : 7 }, (_, index) => monthView ? index + 1 : Math.min(daysInMonth - 6, Math.max(1, selectedDay - 3)) + index);
   const dashboardSubjects = dashboardData?.subjects ?? [];
   const chartData = dashboardData?.chart ?? [];
+  const activityDays = dashboardData?.activeDays ?? [];
   const hour = String(Math.floor(secondsLeft / 3600)).padStart(2, "0");
   const minute = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, "0");
   const second = String(secondsLeft % 60).padStart(2, "0");
@@ -283,63 +335,42 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const greeting = greetingHour < 5 || greetingHour >= 18 ? "Boa noite" : greetingHour < 12 ? "Bom dia" : "Boa tarde";
   const todayAnswered = dashboardData?.todayAnswered ?? 0;
   const dailyProgress = Math.min(100, Math.round(todayAnswered / Math.max(1, dailyGoal) * 100));
-  const dashboard = <>
-    <section className="ss-dashboard-welcome">
-      <div className="ss-dashboard-welcome-copy">
-        <span className="ss-overline">SEU ESPAÇO DE APRENDIZAGEM</span>
-        <h1>{greeting}, {displayName.split(/\s+/)[0]}.</h1>
-        <p>Um passo de cada vez. Veja suas prioridades e continue de onde parou.</p>
-        <div className="ss-dashboard-date"><CalendarDays size={15} />{currentTime.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</div>
-      </div>
-      <div className="ss-dashboard-welcome-actions">
-        <ActionButton onPress={() => startSession()}><RiPlayFill size={16} />Começar a estudar</ActionButton>
-        <span>Seu ritmo, no seu tempo.</span>
-      </div>
-      <div className="ss-welcome-decoration" aria-hidden="true"><span /><span /><span /></div>
-    </section>
-
-    <section className="ss-dashboard-metrics" aria-label="Resumo de desempenho">
-      <article className="ss-dashboard-metric"><span className="ss-dashboard-metric-icon"><RiFlashlightLine size={17} /></span><div><small>Revisões pendentes</small><b>{dashboardLoading ? "…" : dashboardData?.pendingReviews ?? "—"}</b><span>Cartões com revisão vencida</span></div></article>
-      <article className="ss-dashboard-metric"><span className="ss-dashboard-metric-icon"><RiTargetLine size={17} /></span><div><small>Taxa de acerto</small><b>{dashboardLoading ? "…" : dashboardData?.accuracy == null ? "—" : dashboardData.accuracy + "%"}</b><span>Últimos 30 dias</span></div></article>
-      <article className="ss-dashboard-metric"><span className="ss-dashboard-metric-icon"><RiTimeLine size={17} /></span><div><small>Tempo de estudo hoje</small><b>{dashboardLoading ? "…" : (dashboardData?.studyMinutes ?? 0) + " min"}</b><span>Tempo registrado em sessões</span></div></article>
-    </section>
-
-    <section className="ss-dashboard-focus ss-surface">
-      <div className="ss-dashboard-focus-main">
-        <div className="ss-section-heading"><div><span className="ss-overline">OBJETIVO DIÁRIO</span><h3>Foco de hoje</h3><p>Acompanhe seu progresso de aprendizagem.</p></div><span className="ss-focus-status"><i />{dailyProgress >= 100 ? "Meta alcançada" : "Em andamento"}</span></div>
-        <div className="ss-focus-progress-row"><strong>{dashboardLoading ? "—" : todayAnswered}<small> / {dailyGoal} respostas</small></strong><b>{dashboardLoading ? "—" : dailyProgress + "%"}</b></div>
-        <div className="ss-focus-progress-track"><i style={{ width: dailyProgress + "%" }} /></div>
-        <div className="ss-focus-bottom"><span>{dashboardLoading ? "Carregando atividade…" : todayAnswered >= dailyGoal ? "Você concluiu a meta de hoje." : "Faltam " + Math.max(0, dailyGoal - todayAnswered) + " respostas para sua meta."}</span><div className="ss-goal-controls" aria-label="Ajustar meta diária"><button type="button" onClick={() => setDailyGoal(value => Math.max(5, value - 5))} aria-label="Diminuir meta em cinco">−</button><span>Meta: {dailyGoal}</span><button type="button" onClick={() => setDailyGoal(value => Math.min(100, value + 5))} aria-label="Aumentar meta em cinco">+</button></div></div>
-      </div>
+  const dashboardBlocks: Record<string, ReactNode> = {
+    focus: <section className="ss-dashboard-focus ss-surface">
+      <div className="ss-dashboard-focus-main"><div className="ss-section-heading"><div><span className="ss-overline">OBJETIVO DIÁRIO</span><h3>Foco de hoje</h3><p>Acompanhe seu progresso de aprendizagem.</p></div><span className="ss-focus-status"><i />{dailyProgress >= 100 ? "Meta alcançada" : "Em andamento"}</span></div>
+      <div className="ss-focus-progress-row"><strong>{dashboardLoading ? "—" : todayAnswered}<small> / {dailyGoal} respostas</small></strong><b>{dashboardLoading ? "—" : dailyProgress + "%"}</b></div><div className="ss-focus-progress-track"><i style={{ width: dailyProgress + "%" }} /></div>
+      <div className="ss-focus-bottom"><span>{dashboardLoading ? "Carregando atividade…" : todayAnswered >= dailyGoal ? "Você concluiu a meta de hoje." : "Faltam " + Math.max(0, dailyGoal - todayAnswered) + " respostas para sua meta."}</span><div className="ss-goal-controls" aria-label="Ajustar meta diária"><button type="button" onClick={() => setDailyGoal(value => Math.max(5, value - 5))} aria-label="Diminuir meta em cinco">−</button><span>Meta: {dailyGoal}</span><button type="button" onClick={() => setDailyGoal(value => Math.min(100, value + 5))} aria-label="Aumentar meta em cinco">+</button></div></div></div>
       <div className="ss-dashboard-focus-action"><span className="ss-focus-action-icon"><RiBookOpenLine size={22} /></span><b>Pronto para continuar?</b><p>Retome suas questões e avance no seu próprio ritmo.</p><ActionButton fullWidth onPress={() => navigate("Meu dia")}>Organizar sessão <RiArrowRightLine size={15} /></ActionButton></div>
+    </section>,
+    consistency: <section className="ss-surface ss-consistency-card">
+      <div className="ss-section-heading"><div><span className="ss-overline">HÁBITO DE ESTUDO</span><h3>Sua constância</h3><p>Atividade diária nos últimos 12 meses.</p></div><span className="ss-consistency-badge"><Activity size={14} /> {dashboardLoading ? "…" : dashboardData?.currentStreak ?? 0} dias seguidos</span></div>
+      {dashboardError ? <p className="ss-empty-day">Não foi possível carregar a atividade: {dashboardError}</p> : dashboardLoading ? <p className="ss-empty-day">Carregando sua atividade…</p> : <div className="ss-activity-scroll"><div className="ss-activity-months"><span>Últimos 12 meses</span><span>Hoje</span></div><div className="ss-activity-grid" role="img" aria-label="Mapa de respostas diárias nos últimos 12 meses">{activityDays.map(day => <span key={day.date} className={"ss-activity-cell level-" + (day.count === 0 ? 0 : day.count < 5 ? 1 : day.count < 15 ? 2 : day.count < 30 ? 3 : 4)} title={day.date + " · " + day.count + (day.count === 1 ? " resposta" : " respostas")} />)}</div></div>}
+      <div className="ss-consistency-stats"><div><b>{dashboardLoading ? "—" : dashboardData?.totalActiveDays ?? 0}</b><span>dias ativos</span></div><div><b>{dashboardLoading ? "—" : dashboardData?.longestStreak ?? 0}</b><span>maior sequência</span></div><div><b>{dashboardLoading ? "—" : activityDays.reduce((sum, day) => sum + day.count, 0)}</b><span>respostas no período</span></div></div>
+      <div className="ss-activity-legend"><span>Menos</span>{[0,1,2,3,4].map(level => <i key={level} className={"level-" + level} />)}<span>Mais</span><small>· Cada quadrado representa um dia</small></div>
+    </section>,
+    agenda: <section className="ss-surface ss-agenda-card">
+      <div className="ss-section-heading"><div><span className="ss-overline">PLANEJAMENTO</span><h3>Agenda de estudo</h3><p>{currentTime.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}</p></div><button className="ss-text-button" onClick={() => setMonthView(value => !value)}>{monthView ? "Ver semana" : "Ver mês"}</button></div>
+      <div className={"ss-calendar " + (monthView ? "is-month" : "")}>{monthView && ["D","S","T","Q","Q","S","S"].map((day,index) => <span className="ss-weekday" key={index}>{day}</span>)}{allDays.map(day => <button key={day} onClick={() => setSelectedDay(day)} className={"ss-calendar-day " + (selectedDay === day ? "is-selected" : "") + (savedEvents.some(event => event.day === day) ? " has-activity" : "")}><small>{monthView ? "" : ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"][new Date(currentTime.getFullYear(), currentTime.getMonth(), day).getDay()]}</small><b>{day}</b></button>)}</div>
+      <div className="ss-agenda-divider"><div><span className="ss-overline">COMPROMISSOS</span><h4>Dia {selectedDay}</h4></div><button className="ss-add-event" onClick={() => setEventOpen(true)}><RiAddLine size={15} />Adicionar</button></div>
+      <div className="ss-timeline">{savedEvents.filter(event => event.day === selectedDay).map(event => <div className="ss-timeline-item" key={event.id}><i className="timeline-amber" /><div><small>{event.time} · {event.type.toUpperCase()}</small><b>{event.title}</b><span>Compromisso adicionado por você</span></div><button onClick={() => setSavedEvents(current => current.filter(item => item.id !== event.id))} aria-label="Remover evento"><RiCloseLine /></button></div>)}{savedEvents.every(event => event.day !== selectedDay) && <p className="ss-empty-day">Nenhuma atividade planejada para este dia.</p>}</div>
+    </section>,
+    performance: <section className="ss-surface ss-chart-card">
+      <div className="ss-section-heading"><div><span className="ss-overline">DESEMPENHO</span><h3>Evolução dos estudos</h3><p>Questões cadastradas e revisões FSRS por mês.</p></div><div className="ss-chart-tabs" role="tablist" aria-label="Visualização da carga de estudo"><button type="button" role="tab" aria-selected={chartView === "chart"} className={chartView === "chart" ? "is-active" : ""} onClick={() => setChartView("chart")}>Gráfico</button><button type="button" role="tab" aria-selected={chartView === "table"} className={chartView === "table" ? "is-active" : ""} onClick={() => setChartView("table")}>Tabela</button></div></div>
+      {chartView === "chart" ? <><div className="ss-chart-legend"><span><i className="legend-main" />Revisões FSRS</span><span><i className="legend-soft" />Novas questões</span></div>{dashboardError ? <p className="ss-empty-day">Não foi possível carregar o histórico: {dashboardError}</p> : dashboardLoading ? <p className="ss-empty-day">Carregando histórico...</p> : chartData.every(row => row.revisoes === 0 && row.novas === 0) ? <p className="ss-empty-day">Ainda não há atividade registrada para exibir.</p> : <div className="ss-chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData} margin={{ top: 8, right: 4, left: -24, bottom: 0 }}><defs><linearGradient id="reviewFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--ss-accent)" stopOpacity={0.18} /><stop offset="100%" stopColor="var(--ss-accent)" stopOpacity={0.01} /></linearGradient></defs><CartesianGrid strokeDasharray="3 5" vertical={false} stroke="var(--ss-border)" /><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "var(--ss-muted)", fontSize: 10 }} /><YAxis axisLine={false} tickLine={false} tick={{ fill: "var(--ss-muted)", fontSize: 10 }} /><RechartsTooltip contentStyle={{ borderRadius: 10, border: "1px solid var(--ss-border)", background: "var(--ss-card)", color: "var(--ss-text)", fontSize: 12 }} /><Area type="monotone" dataKey="revisoes" name="Revisões FSRS" stroke="var(--ss-accent)" strokeWidth={2.5} fill="url(#reviewFill)" /><Area type="monotone" dataKey="novas" name="Novas questões" stroke="var(--ss-chart-secondary)" strokeWidth={2} fill="transparent" strokeDasharray="5 4" /></AreaChart></ResponsiveContainer></div>}</> : <div className="ss-chart-table-wrap"><table className="ss-data-table"><thead><tr><th>Mês</th><th>Revisões FSRS</th><th>Novas questões</th></tr></thead><tbody>{chartData.map(row => <tr key={row.month}><th scope="row">{row.month}</th><td>{row.revisoes}</td><td>{row.novas}</td></tr>)}</tbody></table></div>}
+    </section>,
+    subjects: <section className="ss-surface ss-subject-card">
+      <div className="ss-section-heading"><div><span className="ss-overline">CONTEÚDO</span><h3>Matérias</h3><p>Seu acervo de questões por disciplina.</p></div><button className="ss-more-button" onClick={() => navigate("Matérias")} aria-label="Ver matérias"><RiArrowRightLine /></button></div>
+      {dashboardSubjects.map(subject => <button key={subject.id} className="ss-subject-row" onClick={() => { setSelectedSubjects([subject.name]); navigate("Meu dia"); }}><i style={{ background: subject.color }} /><span><b>{subject.name}</b><small>{subject.count} questões · {subject.topics} assuntos</small></span><span className="ss-subject-due">{subject.due}<small>pendentes</small></span><RiArrowRightSLine /></button>)}
+      {!dashboardLoading && dashboardSubjects.length === 0 && <p className="ss-empty-day">Cadastre uma matéria para visualizar sua distribuição.</p>}
     </section>
-
-    <div className="ss-dashboard-grid ss-dashboard-grid-new">
-      <section className="ss-surface ss-agenda-card">
-        <div className="ss-section-heading"><div><span className="ss-overline">PLANEJAMENTO</span><h3>Agenda de estudo</h3><p>{currentTime.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}</p></div><button className="ss-text-button" onClick={() => setMonthView(value => !value)}>{monthView ? "Ver semana" : "Ver mês"}</button></div>
-        <div className={"ss-calendar " + (monthView ? "is-month" : "")}>{monthView && ["D","S","T","Q","Q","S","S"].map((day,index) => <span className="ss-weekday" key={index}>{day}</span>)}{allDays.map(day => <button key={day} onClick={() => setSelectedDay(day)} className={"ss-calendar-day " + (selectedDay === day ? "is-selected" : "") + (savedEvents.some(event => event.day === day) ? " has-activity" : "")}><small>{monthView ? "" : ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"][new Date(currentTime.getFullYear(), currentTime.getMonth(), day).getDay()]}</small><b>{day}</b></button>)}</div>
-        <div className="ss-agenda-divider"><div><span className="ss-overline">COMPROMISSOS</span><h4>Dia {selectedDay}</h4></div><button className="ss-add-event" onClick={() => setEventOpen(true)}><RiAddLine size={15} />Adicionar</button></div>
-        <div className="ss-timeline">
-          {savedEvents.filter(event => event.day === selectedDay).map(event => <div className="ss-timeline-item" key={event.id}><i className="timeline-amber" /><div><small>{event.time} · {event.type.toUpperCase()}</small><b>{event.title}</b><span>Compromisso adicionado por você</span></div><button onClick={() => setSavedEvents(current => current.filter(item => item.id !== event.id))} aria-label="Remover evento"><RiCloseLine /></button></div>)}
-          {savedEvents.every(event => event.day !== selectedDay) && <p className="ss-empty-day">Nenhuma atividade planejada para este dia.</p>}
-        </div>
-      </section>
-      <div className="ss-dashboard-side">
-        <section className="ss-surface ss-chart-card">
-          <div className="ss-section-heading"><div><span className="ss-overline">CONSISTÊNCIA</span><h3>Carga de estudo</h3><p>Questões cadastradas e revisões FSRS por mês</p></div><div className="ss-chart-tabs" role="tablist" aria-label="Visualização da carga de estudo"><button type="button" role="tab" aria-selected={chartView === "chart"} className={chartView === "chart" ? "is-active" : ""} onClick={() => setChartView("chart")}>Gráfico</button><button type="button" role="tab" aria-selected={chartView === "table"} className={chartView === "table" ? "is-active" : ""} onClick={() => setChartView("table")}>Tabela</button></div></div>
-          {chartView === "chart" ? <>
-            <div className="ss-chart-legend"><span><i className="legend-main" />Revisões FSRS</span><span><i className="legend-soft" />Novas questões</span></div>
-            {dashboardError ? <p className="ss-empty-day">Não foi possível carregar o histórico: {dashboardError}</p> : dashboardLoading ? <p className="ss-empty-day">Carregando histórico...</p> : chartData.every(row => row.revisoes === 0 && row.novas === 0) ? <p className="ss-empty-day">Ainda não há atividade registrada para exibir.</p> : <div className="ss-chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData} margin={{ top: 8, right: 4, left: -24, bottom: 0 }}><defs><linearGradient id="reviewFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--ss-accent)" stopOpacity={0.18} /><stop offset="100%" stopColor="var(--ss-accent)" stopOpacity={0.01} /></linearGradient></defs><CartesianGrid strokeDasharray="3 5" vertical={false} stroke="var(--ss-border)" /><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "var(--ss-muted)", fontSize: 10 }} /><YAxis axisLine={false} tickLine={false} tick={{ fill: "var(--ss-muted)", fontSize: 10 }} /><RechartsTooltip contentStyle={{ borderRadius: 10, border: "1px solid var(--ss-border)", background: "var(--ss-card)", color: "var(--ss-text)", fontSize: 12 }} /><Area type="monotone" dataKey="revisoes" name="Revisões FSRS" stroke="var(--ss-accent)" strokeWidth={2.5} fill="url(#reviewFill)" /><Area type="monotone" dataKey="novas" name="Novas questões" stroke="var(--ss-chart-secondary)" strokeWidth={2} fill="transparent" strokeDasharray="5 4" /></AreaChart></ResponsiveContainer></div>}
-          </> : <div className="ss-chart-table-wrap"><table className="ss-data-table"><thead><tr><th>Mês</th><th>Revisões FSRS</th><th>Novas questões</th></tr></thead><tbody>{chartData.map(row => <tr key={row.month}><th scope="row">{row.month}</th><td>{row.revisoes}</td><td>{row.novas}</td></tr>)}</tbody></table></div>}
-        </section>
-        <section className="ss-surface ss-subject-card">
-          <div className="ss-section-heading"><div><span className="ss-overline">CONTEÚDO</span><h3>Matérias</h3><p>Seu acervo de questões por disciplina.</p></div><button className="ss-more-button" onClick={() => navigate("Matérias")} aria-label="Ver matérias"><RiArrowRightLine /></button></div>
-          {dashboardSubjects.map(subject => <button key={subject.id} className="ss-subject-row" onClick={() => { setSelectedSubjects([subject.name]); navigate("Meu dia"); }}><i style={{ background: subject.color }} /><span><b>{subject.name}</b><small>{subject.count} questões · {subject.topics} assuntos</small></span><span className="ss-subject-due">{subject.due}<small>pendentes</small></span><RiArrowRightSLine /></button>)}
-          {!dashboardLoading && dashboardSubjects.length === 0 && <p className="ss-empty-day">Cadastre uma matéria para visualizar sua distribuição.</p>}
-        </section>
-      </div>
-    </div>
-  </>;
+  };
+  const dashboard = <div className={"ss-dashboard-layout " + (dashboardCompact ? "is-compact" : "")}>
+    <section className="ss-dashboard-welcome"><div className="ss-dashboard-welcome-copy"><span className="ss-overline">SEU ESPAÇO DE APRENDIZAGEM</span><h1>{greeting}, {displayName.split(/\s+/)[0]}.</h1><p>Um passo de cada vez. Veja suas prioridades e continue de onde parou.</p><div className="ss-dashboard-date"><CalendarDays size={15} />{currentTime.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</div></div><div className="ss-dashboard-welcome-actions"><ActionButton onPress={() => startSession()}><RiPlayFill size={16} />Começar a estudar</ActionButton></div></section>
+    <div className="ss-dashboard-toolbar"><div><b>Visão geral</b><span>Organize seu estudo e acompanhe sua evolução.</span></div><button type="button" className="ss-outline-button" onClick={() => setDashboardCustomizeOpen(value => !value)}><Settings2 size={15} />{dashboardCustomizeOpen ? "Fechar personalização" : "Personalizar painel"}</button></div>
+    {dashboardCustomizeOpen && <section className="ss-surface ss-dashboard-customizer"><div className="ss-section-heading"><div><span className="ss-overline">PREFERÊNCIAS DO PAINEL</span><h3>Personalize sua tela inicial</h3><p>Escolha os blocos visíveis e ajuste a ordem de exibição.</p></div><button className="ss-text-button" onClick={() => { setDashboardVisible(["focus","consistency","agenda","performance","subjects"]); setDashboardOrder(["focus","consistency","agenda","performance","subjects"]); setDashboardCompact(false); }}>Restaurar padrão</button></div><div className="ss-customizer-grid">{[{id:"focus",label:"Foco diário"},{id:"consistency",label:"Mapa de constância"},{id:"agenda",label:"Agenda de estudo"},{id:"performance",label:"Evolução dos estudos"},{id:"subjects",label:"Matérias"}].map(item => <label key={item.id}><input type="checkbox" checked={dashboardVisible.includes(item.id)} onChange={() => setDashboardVisible(current => current.includes(item.id) ? current.filter(id => id !== item.id) : [...current,item.id])} /><span>{item.label}</span></label>)}</div><div className="ss-customizer-footer"><label className="ss-compact-toggle"><input type="checkbox" checked={dashboardCompact} onChange={event => setDashboardCompact(event.target.checked)} /><span>Usar espaçamento compacto</span></label><div className="ss-order-controls"><span>Ordem dos blocos:</span>{dashboardOrder.map((id,index) => <div key={id}><small>{index+1}. {({focus:"Foco",consistency:"Constância",agenda:"Agenda",performance:"Desempenho",subjects:"Matérias"} as Record<string,string>)[id]}</small><button type="button" disabled={index===0} onClick={() => setDashboardOrder(current => { const next=[...current]; [next[index-1],next[index]]=[next[index],next[index-1]]; return next; })} aria-label="Mover bloco para cima">↑</button><button type="button" disabled={index===dashboardOrder.length-1} onClick={() => setDashboardOrder(current => { const next=[...current]; [next[index+1],next[index]]=[next[index],next[index+1]]; return next; })} aria-label="Mover bloco para baixo">↓</button></div>)}</div></div></section>}
+    <section className="ss-dashboard-metrics" aria-label="Resumo de desempenho"><article className="ss-dashboard-metric"><span className="ss-dashboard-metric-icon"><RiFlashlightLine size={17} /></span><div><small>Revisões pendentes</small><b>{dashboardLoading ? "…" : dashboardData?.pendingReviews ?? "—"}</b><span>Cartões com revisão vencida</span></div></article><article className="ss-dashboard-metric"><span className="ss-dashboard-metric-icon"><RiTargetLine size={17} /></span><div><small>Taxa de acerto</small><b>{dashboardLoading ? "…" : dashboardData?.accuracy == null ? "—" : dashboardData.accuracy + "%"}</b><span>Últimos 30 dias</span></div></article><article className="ss-dashboard-metric"><span className="ss-dashboard-metric-icon"><RiTimeLine size={17} /></span><div><small>Tempo de estudo hoje</small><b>{dashboardLoading ? "…" : (dashboardData?.studyMinutes ?? 0) + " min"}</b><span>Tempo registrado em sessões</span></div></article></section>
+    <div className="ss-dashboard-blocks">{dashboardOrder.filter(id => dashboardVisible.includes(id)).map(id => <div className={"ss-dashboard-block block-" + id} key={id}>{dashboardBlocks[id]}</div>)}</div>
+  </div>;
   const studyPage = <>
     {pageHeader("SESSÃO PERSONALIZADA", "Prepare seu próximo bloco.", "Defina o recorte de conteúdo. O Study System organiza o restante.", <span className="ss-live-pill"><i />FILA DE REVISÃO · EXEMPLO</span>)}
     <div className="ss-study-layout">
