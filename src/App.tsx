@@ -60,11 +60,11 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [dashboardCustomizeOpen, setDashboardCustomizeOpen] = useState(false);
   const [dashboardCompact, setDashboardCompact] = useState(() => window.localStorage.getItem("study-system:dashboard-compact") === "true");
   const [dashboardVisible, setDashboardVisible] = useState<string[]>(() => {
-    try { return JSON.parse(window.localStorage.getItem("study-system:dashboard-visible") || '["focus","consistency","agenda","performance","insights","subjects"]'); }
+    try { const saved = JSON.parse(window.localStorage.getItem("study-system:dashboard-visible") || '["focus","consistency","agenda","performance","insights","subjects"]'); return window.localStorage.getItem("study-system:dashboard-insights-v1") === "true" ? saved : Array.from(new Set([...saved, "insights"])); }
     catch { return ["focus","consistency","agenda","performance","insights","subjects"]; }
   });
   const [dashboardOrder, setDashboardOrder] = useState<string[]>(() => {
-    try { return JSON.parse(window.localStorage.getItem("study-system:dashboard-order") || '["focus","consistency","agenda","performance","insights","subjects"]'); }
+    try { const saved = JSON.parse(window.localStorage.getItem("study-system:dashboard-order") || '["focus","consistency","agenda","performance","insights","subjects"]'); return window.localStorage.getItem("study-system:dashboard-insights-v1") === "true" ? saved : Array.from(new Set([...saved, "insights"])); }
     catch { return ["focus","consistency","agenda","performance","insights","subjects"]; }
   });
   const [monthView, setMonthView] = useState(false);
@@ -102,6 +102,10 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   useEffect(() => {
     window.localStorage.setItem("study-system:daily-goal", String(dailyGoal));
   }, [dailyGoal]);
+
+  useEffect(() => {
+    window.localStorage.setItem("study-system:dashboard-insights-v1", "true");
+  }, []);
 
   useEffect(() => {
     window.localStorage.setItem("study-system:dashboard-visible", JSON.stringify(dashboardVisible));
@@ -370,7 +374,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
         <div className="ss-insight-panel"><div className="ss-insight-heading"><b>Respostas por mês</b><span>Últimos 6 meses</span></div>
           {dashboardError ? <p className="ss-empty-day">Não foi possível carregar os dados.</p> : dashboardLoading ? <p className="ss-empty-day">Carregando respostas…</p> : chartData.every(row => row.respostas === 0) ? <p className="ss-empty-day">Ainda não há respostas registradas nesse período.</p> : <div className="ss-insight-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}><CartesianGrid strokeDasharray="3 5" vertical={false} stroke="var(--ss-border)" /><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "var(--ss-muted)", fontSize: 10 }} /><YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: "var(--ss-muted)", fontSize: 10 }} /><RechartsTooltip contentStyle={{ borderRadius: 8, border: "1px solid var(--ss-border)", background: "var(--ss-card)", color: "var(--ss-text)", fontSize: 12 }} /><Bar dataKey="respostas" name="Respostas" fill="var(--ss-chart-primary)" radius={[4,4,0,0]} maxBarSize={28} /></BarChart></ResponsiveContainer></div>}
         </div>
-        <div className="ss-insight-panel"><div className="ss-insight-heading"><b>Precisão por matéria</b><span>Acertos sobre respostas</span></div>
+        <div className="ss-insight-panel"><div className="ss-insight-heading"><b>Precisão por matéria</b><span>Acertos · últimos 12 meses</span></div>
           {dashboardError ? <p className="ss-empty-day">Não foi possível carregar os dados.</p> : dashboardLoading ? <p className="ss-empty-day">Calculando precisão…</p> : subjectAccuracyData.length === 0 ? <p className="ss-empty-day">Responda algumas questões para comparar seu desempenho entre matérias.</p> : <div className="ss-insight-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={subjectAccuracyData} layout="vertical" margin={{ top: 4, right: 20, left: 8, bottom: 0 }}><CartesianGrid strokeDasharray="3 5" horizontal={false} stroke="var(--ss-border)" /><XAxis type="number" domain={[0,100]} tickFormatter={value => value + "%"} axisLine={false} tickLine={false} tick={{ fill: "var(--ss-muted)", fontSize: 10 }} /><YAxis type="category" dataKey="name" width={112} axisLine={false} tickLine={false} tick={{ fill: "var(--ss-muted)", fontSize: 10 }} /><RechartsTooltip formatter={(value) => [value + "%", "Precisão"]} contentStyle={{ borderRadius: 8, border: "1px solid var(--ss-border)", background: "var(--ss-card)", color: "var(--ss-text)", fontSize: 12 }} /><Bar dataKey="accuracy" name="Precisão" fill="var(--ss-chart-primary)" radius={[0,4,4,0]} maxBarSize={20} /></BarChart></ResponsiveContainer></div>}
           <div className="ss-insight-footnote">{subjectAccuracyData.map(subject => <span key={subject.name}>{subject.name}: {subject.answered} respostas</span>)}</div>
         </div>
