@@ -1316,3 +1316,53 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
 }
 .ss-nav-heading{padding-top:0}
 .ss-nav-heading h2{margin-top:0!important}
+
+
+/* Eliminar qualquer divisor residual entre trilho, navegação e conteúdo */
+@media (min-width:901px){
+  .ss-app .ss-sidebar,
+  .ss-app .ss-sidebar > .ss-rail,
+  .ss-app .ss-sidebar > .ss-nav-panel{
+    border-left:0!important;
+    border-right:0!important;
+    outline:0!important;
+    box-shadow:none!important;
+    background-image:none!important;
+  }
+  .ss-app .ss-sidebar > .ss-rail,
+  .ss-app .ss-sidebar > .ss-nav-panel{
+    background-clip:padding-box!important;
+  }
+  .ss-app .ss-sidebar > .ss-rail::before,
+  .ss-app .ss-sidebar > .ss-rail::after,
+  .ss-app .ss-sidebar > .ss-nav-panel::before,
+  .ss-app .ss-sidebar > .ss-nav-panel::after{
+    content:none!important;
+    display:none!important;
+    border:0!important;
+    box-shadow:none!important;
+  }
+}
+
+/* Hover mais perceptível e claro no tema escuro, sem azul */
+.ss-app[data-theme="dark"] .ss-rail-button:not(.is-active):hover,
+.ss-app[data-theme="dark"] .ss-rail-button:not(.is-active):focus-visible{
+  background:#343233!important;
+  color:#ffffff!important;
+}
+.ss-app[data-theme="dark"] .ss-nav-item:not(.is-active):hover,
+.ss-app[data-theme="dark"] .ss-nav-item:not(.is-active):focus-visible{
+  background:#343233!important;
+  color:#ffffff!important;
+}
+.ss-app[data-theme="dark"] .ss-collapse-button:hover,
+.ss-app[data-theme="dark"] .ss-collapse-button:focus-visible{
+  background:#343233!important;
+  color:#ffffff!important;
+}
+.ss-app[data-theme="dark"] .ss-subject-item:hover,
+.ss-app[data-theme="dark"] .ss-subject-heading button:hover,
+.ss-app[data-theme="dark"] .ss-account button:hover{
+  background:#343233!important;
+  color:#ffffff!important;
+}
