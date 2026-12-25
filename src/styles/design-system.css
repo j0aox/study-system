@@ -1544,3 +1544,8 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 .ss-setting-note b{font-size:12px;color:var(--ss-text)}
 .ss-setting-note p{font-size:11px;line-height:1.6;color:var(--ss-muted);margin:6px 0 0}
 @media(max-width:760px){.ss-settings-grid{grid-template-columns:1fr}}
+
+
+.ss-subject-detail-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.ss-subject-detail-actions .ss-outline-button{white-space:nowrap}
+@media(max-width:760px){.ss-subject-detail-actions{width:100%;justify-content:flex-start}.ss-subject-detail-actions .ss-outline-button{flex:1}}
