@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import Papa from "papaparse";
 import { fetchAll, must, useApp, useLoad } from "@/components/app";
-import { Button, Card, Check, Input, Segmented, Select, Title } from "@/components/ui";
+import { Button, Card, Check, Input, Select } from "@/components/ui";
 import { supabase } from "@/lib/supabase/client";
 import { createBackup, download, readBackup, restoreBackup } from "@/lib/backup-client";
 import { DEFAULT_PREFS } from "@/lib/prefs";
@@ -65,9 +65,13 @@ export default function Settings() {
   return (
     <div className="mx-auto max-w-4xl space-y-5">
       <section><p className="eyebrow mb-2">PREFERÊNCIAS DO SISTEMA</p><h2 className="text-3xl font-semibold tracking-tight">Configurações</h2><p className="text-sm text-muted mt-2">Ajuste sua experiência, seus métodos de estudo e seus dados.</p></section>
-<div className="grid grid-cols-[minmax(0,1fr)] gap-4 max-w-3xl mx-auto items-start">
-      <Segmented label="Seções" className="min-w-0" value={tab} onChange={setTab} options={TABS.map((t) => [t, t] as const)} />
-      <Card className="space-y-4 md:p-6 min-w-0">
+<div className="grid gap-4 lg:grid-cols-[14rem_minmax(0,1fr)] items-start max-w-5xl mx-auto">
+      <nav aria-label="Seções de configuração" className="rounded-2xl border border-line bg-card p-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1 lg:sticky lg:top-24">
+        {TABS.map((t,i)=><button key={t} type="button" aria-current={tab===t?"page":undefined} onClick={()=>setTab(t)} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${tab===t?"bg-fg text-bg font-semibold":"text-muted hover:bg-subtle hover:text-fg"}`}>
+          <span className={`grid size-7 shrink-0 place-items-center rounded-lg text-[10px] ${tab===t?"bg-bg/15":"bg-subtle"}`}>{String(i+1).padStart(2,"0")}</span><span className="min-w-0 leading-tight">{t}</span>
+        </button>)}
+      </nav>
+      <Card className="space-y-5 md:!p-7 min-w-0">
         {tab === "Minha conta" && <>
           <Input label="Nome" value={name} onChange={(e) => setName(e.target.value)} />
           <Button disabled={busy} onClick={() => task(async () => {
