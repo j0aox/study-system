@@ -2532,3 +2532,27 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
 .ss-app.ss-dashboard-page[data-theme="dark"] > .ss-dashboard-sidebar .ss-nav-item.is-active {
   background:var(--ss-accent-soft)!important;color:var(--ss-accent-strong)!important;
 }
+
+
+/* Heatmap do painel — alinhamento semanal e rolagem controlada */
+.ss-dashboard-redesign .ss-activity-scroll {
+  max-width:100%;
+  overflow-x:auto;
+  overflow-y:hidden;
+  overscroll-behavior-x:contain;
+  scrollbar-width:thin;
+  scrollbar-color:var(--ss-border-strong, var(--ss-border)) transparent;
+  padding:3px 0 7px;
+}
+.ss-dashboard-redesign .ss-activity-grid {
+  width:max-content;
+  min-width:max-content;
+  grid-auto-flow:column;
+  grid-auto-columns:12px;
+  grid-template-rows:repeat(7,12px);
+}
+.ss-dashboard-redesign .ss-activity-cell {flex:none}
+@media(max-width:700px) {
+  .ss-dashboard-redesign .ss-consistency-card {min-width:0}
+  .ss-dashboard-redesign .ss-activity-scroll {margin-inline:-2px}
+}
