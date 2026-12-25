@@ -281,8 +281,6 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
 
   const greetingHour = currentTime.getHours();
   const greeting = greetingHour < 5 || greetingHour >= 18 ? "Boa noite" : greetingHour < 12 ? "Bom dia" : "Boa tarde";
-  const greetingHour = currentTime.getHours();
-  const greeting = greetingHour < 5 || greetingHour >= 18 ? "Boa noite" : greetingHour < 12 ? "Bom dia" : "Boa tarde";
   const todayAnswered = dashboardData?.todayAnswered ?? 0;
   const dailyProgress = Math.min(100, Math.round(todayAnswered / Math.max(1, dailyGoal) * 100));
   const dashboard = <>
