@@ -1,31 +1,233 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { BarChart3, BookOpen, CalendarDays, ChevronDown, FileUp, GraduationCap, Home, Library, ListChecks, LogOut, Menu, Moon, NotebookPen, Plus, Search, Settings, Sun, Target, Timer, X, Play, Bell, Sunrise } from "lucide-react";
-const subjects=[{name:"Bioquímica",color:"#10a870",due:9,topics:4,questions:82,share:48},{name:"Direito Constitucional",color:"#d98a06",due:6,topics:3,questions:55,share:32},{name:"Cálculo",color:"#7c6cf0",due:3,topics:2,questions:34,share:20}];
-const groups=[{name:"Estudar",icon:GraduationCap,items:["Painel","Meu dia","Simulados","Calendário"]},{name:"Conteúdo",icon:Library,items:["Matérias","Perguntas e Respostas","Biblioteca","Importar"]},{name:"Desempenho",icon:BarChart3,items:["Estatísticas","Caderno de erros","Metas"]}];
-const icons: Record<string, typeof Home>={"Painel":Home,"Meu dia":Sunrise,"Simulados":Timer,"Calendário":CalendarDays,"Matérias":BookOpen,"Perguntas e Respostas":ListChecks,"Biblioteca":Library,"Importar":FileUp,"Estatísticas":BarChart3,"Caderno de erros":NotebookPen,"Metas":Target};
-const months=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"]; const novos=[30,42,38,55,48,62,40,58,52,45,36,22]; const revisoes=[90,110,96,120,140,132,105,150,162,170,148,104];
-export default function App(){
-const [page,setPage]=useState("Painel"),[group,setGroup]=useState("Estudar"),[dark,setDark]=useState(false),[mobile,setMobile]=useState(false),[day,setDay]=useState(25),[month,setMonth]=useState(false),[table,setTable]=useState(false),[tab,setTab]=useState("Por Matéria"),[expanded,setExpanded]=useState(true),[picked,setPicked]=useState<string[]>([]),[subject,setSubject]=useState(0),[demo,setDemo]=useState("dados"),[accent,setAccent]=useState("#3b5bdb"),[modal,setModal]=useState(""),[toast,setToast]=useState("");
-useEffect(()=>{const onKeyDown=(event:KeyboardEvent)=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){event.preventDefault();setModal("busca")}if(event.key==="Escape")setModal("")};window.addEventListener("keydown",onKeyDown);return()=>window.removeEventListener("keydown",onKeyDown)},[]); const empty=demo==="vazio"; const items=groups.find(g=>g.name===group)?.items ?? []; const notify=(s: string)=>{setToast(s);window.setTimeout(()=>setToast(""),2300)}; const choose=(s: string)=>{if(s==="Painel"||s==="Meu dia")setPage(s);else notify("Esta área ainda não foi prototipada nesta referência.");setMobile(false)};
-const btn=(label: ReactNode,action: () => void,cls="")=><button type="button" className={"v3-btn "+cls} onClick={action}>{label}</button>;
-const calendar=<><div className="v3-card-heading"><h2>Dezembro 2026</h2><div>{btn(month?"Semana":"Mês",()=>setMonth(!month))} {btn("Ver tudo",()=>notify("Calendário completo ainda não prototipado."))}</div></div><div className={month?"v3-month-grid":"v3-week-grid"}>{month&&["D","S","T","Q","Q","S","S"].map((d,i)=><span key={i}>{d}</span>)}{(month?Array.from({length:31},(_,i)=>i+1):Array.from({length:7},(_,i)=>Math.min(25,Math.max(1,day-3))+i)).map(d=><button key={d} className={"v3-day "+(day===d?"selected ":"")+(d>=25?"due":"")} onClick={()=>setDay(d)}>{month?d:<><small>{["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"][(d+1)%7]}</small>{d}</>}</button>)}</div></>;
-return <div className={"v3-app "+(dark?"v3-dark":"")} style={{"--v3-accent":accent} as React.CSSProperties}>
-{mobile&&<button className="v3-scrim" onClick={()=>setMobile(false)}/>}<aside className={"v3-sidebar "+(mobile?"open":"")}><div className="v3-rail"><b className="v3-logo">S</b>{groups.map(g=>{const Icon=g.icon;return <button key={g.name} className={group===g.name?"active":""} title={g.name} onClick={()=>{setGroup(g.name);notify("Grupo "+g.name+" selecionado.")}}><Icon size={18}/></button>})}<span className="v3-rail-spacer"/><button onClick={()=>setModal("config")}><Settings size={18}/></button><button onClick={()=>setDark(!dark)}>{dark?<Sun/>:<Moon/>}</button><button onClick={()=>notify("Saída simulada.")}><LogOut/></button></div>
-<nav className="v3-nav"><h3>{group}</h3>{items.map(item=>{const Icon=icons[item]||Home;return <button key={item} className={page===item?"active":""} onClick={()=>choose(item)}><Icon size={16}/>{item}{item==="Meu dia"&&<small>12</small>}</button>})}<p>Suas matérias</p>{subjects.map(s=><button className="v3-subject" key={s.name} onClick={()=>notify(s.name+" selecionada")}><i style={{background:s.color}}/>{s.name}</button>)}<div className="v3-account"><b>JA</b><span>Meu perfil<small>Área pessoal</small></span><button onClick={()=>notify("Saída simulada.")}><LogOut size={15}/></button></div></nav><button className="v3-close" onClick={()=>setMobile(false)}><X/></button></aside>
-<main className="v3-main"><button className="v3-mobile-menu" onClick={()=>setMobile(true)}><Menu/></button>
-{demo==="carregando"?<div className="v3-skeleton"/>:demo==="erro"?<section className="v3-card v3-card-pad"><h2>Não foi possível carregar</h2><p>Verifique sua conexão.</p>{btn("Tentar novamente",()=>setDemo("dados"),"v3-primary")}</section>:page==="Painel"?<>
-<header className="v3-top"><div><h1>Painel</h1><p>Visão geral do seu desempenho e agenda</p></div><div className="v3-actions">{btn(<><Search size={16}/> Ctrl K</>,()=>setModal("busca"))}{btn(<><Target size={16}/>12/30</>,()=>notify("Meta diária: 12 de 30."))}{btn(<Bell size={16}/>,()=>setModal("notas"))}{btn(<><Plus size={16}/> Nova Pergunta</>,()=>notify("Editor de perguntas será implementado."),"v3-primary")}</div></header>
-<section className="v3-kpis">{[["Revisões Pendentes",empty?"0":"18"],["Taxa de Acerto",empty?"—":"76%"],["Tempo Estudado Hoje",empty?"0 min":"34 min"]].map((x,i)=><button key={x[0]} className={"v3-card v3-kpi "+(i===0?"featured":"")} onClick={()=>i===0?setPage("Meu dia"):notify("Consulte desempenho.")}><span>{x[0]}</span><b>{x[1]}</b></button>)}</section>
-<div className="v3-quick">{["Nova Pergunta","Nova Matéria","Personalizar Hoje","Estatísticas"].map(x=>btn(x,()=>x==="Personalizar Hoje"?setPage("Meu dia"):notify(x+" ainda não prototipado.")))}</div>
-<div className="v3-dashboard-grid"><section className="v3-card v3-card-pad">{calendar}<div className="v3-card-heading v3-agenda-heading"><h2>Agenda e revisões, dia {day}</h2>{btn(<><Plus size={15}/>Evento</>,()=>setModal("evento"))}</div><div className="v3-timeline">{day===25&&!empty&&<div className="v3-timeline-item"><i/><button onClick={()=>setModal("editar")}><small>14:00 – 16:00, Prova</small><b>Prova de Bioquímica</b></button></div>}{day>=25&&!empty&&subjects.map(s=><div className="v3-timeline-item" key={s.name} style={{"--dot":s.color} as React.CSSProperties}><i/><div><small>Revisão FSRS</small><b>{s.name} <em>{s.due}</em></b></div></div>)}{(empty||day<25)&&<p>Nenhuma atividade prevista neste dia.</p>}</div></section>
-<div className="v3-stack"><section className="v3-card v3-card-pad"><div className="v3-card-heading"><h2>Visão Geral de Carga de Estudo</h2><div className="v3-segment">{btn("Gráfico",()=>setTable(false),!table?"active":"")}{btn("Tabela",()=>setTable(true),table?"active":"")}</div></div>{empty?<p>Sem revisões neste ano ainda.</p>:table?<div className="v3-table-wrap"><table><thead><tr><th>Mês</th><th>Novos</th><th>Revisões FSRS</th></tr></thead><tbody>{months.map((m,i)=><tr key={m}><td>{m}</td><td>{novos[i]}</td><td>{revisoes[i]}</td></tr>)}</tbody></table></div>:<><svg className="v3-chart" viewBox="0 0 710 225">{[0,50,100,150].map(v=><g key={v}><line x1="34" x2="690" y1={200-v} y2={200-v}/><text x="0" y={204-v}>{v}</text></g>)}<polyline points={revisoes.map((v,i)=>(40+i*58)+","+(200-v)).join(" ")} /><polyline className="dashed" points={novos.map((v,i)=>(40+i*58)+","+(200-v)).join(" ")}/>{months.map((m,i)=><text key={m} x={40+i*58} y="220" textAnchor="middle">{m}</text>)}</svg><small>Linha cheia: Revisões FSRS. Linha tracejada: Novos.</small></>}</section>
-<section className="v3-card"><div className="v3-card-pad"><h2>Distribuição por Matéria</h2></div>{empty?<p className="v3-card-pad">Sem questões ainda.</p>:<><div className="v3-distribution"><div className="v3-donut"/><div className="v3-table-wrap"><table><thead><tr><th>Matéria</th><th>Questões</th><th>Participação</th></tr></thead><tbody>{subjects.map((s,i)=><tr key={s.name} className={subject===i?"chosen":""} onClick={()=>setSubject(i)}><td><i className="v3-dot" style={{background:s.color}}/>{s.name}</td><td>{s.questions}</td><td>{s.share}%</td></tr>)}</tbody></table></div></div><p className="v3-card-pad">{subjects[subject].name}: {subjects[subject].topics} assuntos, {subjects[subject].questions} questões</p></>}</section></div></div>
-</>:<>
-<header className="v3-top"><div><h1>Meu dia</h1><p>O que revisar hoje e como montar sua sessão</p></div><div className="v3-actions">{btn(<><Search size={16}/> Ctrl K</>,()=>setModal("busca"))}{btn(<><Target size={16}/>12/30</>,()=>notify("Meta diária: 12 de 30."))}{btn(<Bell size={16}/>,()=>setModal("notas"))}{btn(<><Plus size={16}/> Nova Pergunta</>,()=>notify("Editor de perguntas será implementado."),"v3-primary")}</div></header>
-<div className="v3-builder"><div className="v3-stack"><section className="v3-card v3-card-pad"><div className="v3-card-heading"><div><h2>Personalizar Sessão de Estudo</h2><p>Escolha matérias, assuntos, limites e ordem</p></div><button className="v3-icon-btn" onClick={()=>setExpanded(!expanded)}><ChevronDown/></button></div>{expanded&&<><div className="v3-segment v3-tabs">{["Por Matéria","Por Assuntos","Personalização Avançada"].map(x=>btn(x,()=>setTab(x),tab===x?"active":""))}</div>{tab==="Por Matéria"?subjects.map(s=><label className="v3-check-row" key={s.name}><input type="checkbox" checked={picked.includes(s.name)} onChange={e=>setPicked(e.target.checked?[...picked,s.name]:picked.filter(x=>x!==s.name))}/><i className="v3-dot" style={{background:s.color}}/><span>{s.name}</span><b>{s.due} pendentes</b></label>):tab==="Por Assuntos"?["Metabolismo","Enzimas","Controle de constitucionalidade","Limites"].map(x=><label className="v3-check-row" key={x}><input type="checkbox" checked={picked.includes(x)} onChange={e=>setPicked(e.target.checked?[...picked,x]:picked.filter(v=>v!==x))}/><span>{x}</span></label>):<div className="v3-fields"><label>Limite da sessão<select><option>20 cards</option><option>10 cards</option><option>30 cards</option><option>50 cards</option><option>Sem limite</option></select></label><label>Ordem<select><option>Urgência FSRS</option><option>Aleatório</option><option>Mais errados</option></select></label><label>Dificuldade<select><option>Todas</option><option>Fácil</option><option>Média</option><option>Difícil</option></select></label><label>Tipo de item<select><option>Todos</option><option>Flashcards</option><option>Múltipla Escolha</option></select></label></div>}<div className="v3-session-footer"><b>{picked.length?picked.length*34:171} cards selecionados</b>{btn(<><Play size={15}/>Iniciar sessão personalizada</>,()=>notify("Sessão personalizada iniciada (demonstração)."),"v3-primary")}</div></>}</section>
-<section className="v3-card"><div className="v3-card-pad"><h2>Fila pendente FSRS</h2></div><div className="v3-table-wrap"><table><thead><tr><th>Matéria</th><th>Assuntos</th><th>Atrasadas</th><th>Ação</th></tr></thead><tbody>{subjects.map(s=><tr key={s.name}><td>{s.name}</td><td>{s.topics}</td><td>{s.due}</td><td>{btn("Revisar agora",()=>notify("Sessão de revisão iniciada."))}</td></tr>)}</tbody></table></div></section></div>
-<aside className="v3-card v3-ticket"><h2>Progresso Diário FSRS</h2><div className="v3-ring"><div><b>40%</b><span>12 / 30 cartões</span></div></div>{btn(<><Play size={15}/>Iniciar sessão (18)</>,()=>notify("Sessão iniciada (demonstração)."),"v3-primary v3-full")}<hr/><p>Sessão em andamento, 4/20</p>{btn("Continuar sessão",()=>notify("Sessão retomada."),"v3-full")}</aside></div>
-</>}
-<div className="v3-demo-controls"><span>Controles de demonstração</span><select value={demo} onChange={e=>setDemo(e.target.value)}><option>dados</option><option>vazio</option><option>carregando</option><option>erro</option></select><input type="color" value={accent} onChange={e=>setAccent(e.target.value)}/>{btn("Alternar tema",()=>setDark(!dark))}</div></main>
-{toast&&<div className="v3-toast">{toast}</div>}{modal&&<div className="v3-modal-backdrop" onClick={()=>setModal("")}><section className="v3-modal" onClick={e=>e.stopPropagation()}><div className="v3-card-heading"><h2>{modal==="evento"?"Novo evento":modal==="editar"?"Editar evento":modal==="busca"?"Ir para":modal==="config"?"Configurações":"Notificações"}</h2><button onClick={()=>setModal("")}><X/></button></div>{modal==="busca"? <div>{btn("Painel",()=>{setPage("Painel");setModal("")})} {btn("Meu dia",()=>{setPage("Meu dia");setModal("")})}</div>:modal==="config"?<div className="v3-settings"><p>Preferências de aparência</p>{btn(dark?"Usar tema claro":"Usar tema escuro",()=>setDark(!dark),"v3-primary")}</div>:modal==="notas"?<div className="v3-empty-state"><p>Você não tem notificações no momento.</p></div>:<form onSubmit={e=>{e.preventDefault();setModal("");notify("Evento salvo apenas nesta demonstração.")}}><label>Título<input required defaultValue={modal==="editar"?"Prova de Bioquímica":""}/></label><div className="v3-fields"><label>Tipo<select><option>Estudo</option><option>Revisão FSRS</option><option>Prova</option></select></label><label>Matéria<select>{subjects.map(s=><option key={s.name}>{s.name}</option>)}</select></label><label>Data<input type="date" defaultValue="2026-12-25"/></label><label>Início<input type="time" defaultValue="14:00"/></label></div><div className="v3-modal-actions"><button type="button" onClick={()=>setModal("")}>Cancelar</button><button className="v3-primary">Salvar</button></div></form>}</section></div>}</div>;
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Button as HeroButton } from "@heroui/react";
+import { Progress, Segmented, Tooltip } from "antd";
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis } from "recharts";
+import {
+  RiAddLine, RiArrowLeftLine, RiArrowRightLine, RiArrowRightSLine,
+  RiBarChartBoxLine, RiBookOpenLine, RiCalendar2Line, RiCheckLine, RiCloseLine,
+  RiDashboardLine, RiEyeLine, RiFileList3Line, RiFireLine, RiFlagLine, RiFlashlightLine,
+  RiFolderOpenLine, RiHome5Line, RiMenuLine, RiMoonLine, RiMore2Fill, RiPlayFill,
+  RiQuestionAnswerLine, RiSearchLine, RiSettings3Line, RiSunLine, RiTargetLine,
+  RiTimeLine, RiUploadCloud2Line, RiBookmarkLine, RiCheckDoubleLine,
+  RiLogoutBoxRLine, RiNotification3Line, RiSparkling2Line, RiStackLine
+} from "@remixicon/react";
+import { ActionButton } from "./components/ui/action-button";
+
+type Page = "Painel" | "Meu dia" | "Simulados" | "Calendário" | "Matérias" | "Questões" | "Biblioteca" | "Importar" | "Estatísticas" | "Caderno de erros" | "Metas";
+type Theme = "lavanda" | "petroleo" | "orquidea" | "ardosia";
+type Question = { subject: string; topic: string; kind: "Múltipla escolha" | "Flashcard"; prompt: string; options?: string[]; answer: number; explanation: string; front?: string; back?: string };
+const subjects = [
+  { name: "Bioquímica", color: "#8D5CC6", count: 82, due: 9, topics: ["Metabolismo energético", "Enzimas", "Vitaminas"] },
+  { name: "Nutrição Clínica", color: "#D18A58", count: 64, due: 6, topics: ["Avaliação nutricional", "Terapia nutricional", "DRIs"] },
+  { name: "Avaliação Nutricional", color: "#4F9B83", count: 48, due: 3, topics: ["Antropometria", "Composição corporal", "ASG-PPP"] },
+];
+const questions: Question[] = [
+  { subject: "Bioquímica", topic: "Metabolismo energético", kind: "Múltipla escolha", prompt: "Qual é o saldo líquido de ATP produzido na glicólise por molécula de glicose?", options: ["1 ATP", "2 ATP", "4 ATP", "36 ATP"], answer: 1, explanation: "A glicólise consome 2 ATP nas etapas iniciais e produz 4 ATP por fosforilação em nível de substrato. O saldo líquido é de 2 ATP." },
+  { subject: "Nutrição Clínica", topic: "DRIs", kind: "Flashcard", prompt: "O que representa a EAR (Estimated Average Requirement)?", answer: 0, explanation: "É o valor de ingestão estimado para atender à necessidade de 50% dos indivíduos saudáveis de determinado estágio de vida e sexo.", front: "Defina EAR nas Dietary Reference Intakes.", back: "Necessidade média estimada para atender 50% dos indivíduos saudáveis de um grupo." },
+  { subject: "Avaliação Nutricional", topic: "ASG-PPP", kind: "Múltipla escolha", prompt: "Na ASG-PPP, qual dimensão é investigada diretamente pelo relato do paciente?", options: ["Somente albumina sérica", "Mudança de peso, ingestão e sintomas", "Apenas IMC atual", "Somente diagnóstico médico"], answer: 1, explanation: "A avaliação subjetiva global produzida pelo próprio paciente inclui mudanças de peso, ingestão alimentar, sintomas de impacto nutricional e capacidade funcional, entre outros aspectos." },
+  { subject: "Bioquímica", topic: "Enzimas", kind: "Flashcard", prompt: "Qual é o efeito de um inibidor competitivo sobre Km aparente e Vmax?", answer: 0, explanation: "O Km aparente aumenta porque é necessária maior concentração de substrato para atingir metade da Vmax. A Vmax não se altera.", front: "Inibição competitiva: o que acontece com Km e Vmax?", back: "Km aparente aumenta; Vmax permanece inalterada." },
+];
+const chartData = [
+  { month: "Jul", revisoes: 74, novas: 26 }, { month: "Ago", revisoes: 92, novas: 34 },
+  { month: "Set", revisoes: 86, novas: 29 }, { month: "Out", revisoes: 118, novas: 43 },
+  { month: "Nov", revisoes: 106, novas: 38 }, { month: "Dez", revisoes: 142, novas: 51 },
+];
+const navGroups = [
+  { title: "Estudar", icon: RiFlashlightLine, items: [{ name: "Painel", icon: RiDashboardLine }, { name: "Meu dia", icon: RiSunLine }, { name: "Simulados", icon: RiFileList3Line }, { name: "Calendário", icon: RiCalendar2Line }] },
+  { title: "Conteúdo", icon: RiBookOpenLine, items: [{ name: "Matérias", icon: RiFolderOpenLine }, { name: "Questões", icon: RiQuestionAnswerLine }, { name: "Biblioteca", icon: RiBookOpenLine }, { name: "Importar", icon: RiUploadCloud2Line }] },
+  { title: "Desempenho", icon: RiBarChartBoxLine, items: [{ name: "Estatísticas", icon: RiBarChartBoxLine }, { name: "Caderno de erros", icon: RiFlagLine }, { name: "Metas", icon: RiTargetLine }] },
+] as const;
+
+function App() {
+  const [page, setPage] = useState<Page>("Painel");
+  const [activeGroup, setActiveGroup] = useState("Estudar");
+  const [theme, setTheme] = useState<Theme>("lavanda");
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [eventOpen, setEventOpen] = useState(false);
+  const [toast, setToast] = useState("");
+  const [selectedDay, setSelectedDay] = useState(25);
+  const [monthView, setMonthView] = useState(false);
+  const [selectedSubjects, setSelectedSubjects] = useState<string[]>(["Bioquímica", "Nutrição Clínica"]);
+  const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
+  const [builderTab, setBuilderTab] = useState("Matérias");
+  const [session, setSession] = useState(false);
+  const [sessionIndex, setSessionIndex] = useState(0);
+  const [revealed, setRevealed] = useState(false);
+  const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
+  const [confirmed, setConfirmed] = useState(false);
+  const [sessionRating, setSessionRating] = useState<string | null>(null);
+  const [examMode, setExamMode] = useState<"setup" | "running" | "result">("setup");
+  const [examIndex, setExamIndex] = useState(0);
+  const [examAnswers, setExamAnswers] = useState<Record<number, number>>({});
+  const [examMarked, setExamMarked] = useState<number[]>([]);
+  const [examDuration, setExamDuration] = useState("30");
+  const [examCount, setExamCount] = useState("4");
+  const [secondsLeft, setSecondsLeft] = useState(1800);
+  const [eventTitle, setEventTitle] = useState("");
+  const [eventType, setEventType] = useState("Estudo");
+  const [eventTime, setEventTime] = useState("14:00");
+
+  const notify = (message: string) => {
+    setToast(message);
+    window.setTimeout(() => setToast(""), 2600);
+  };
+  const navigate = (next: Page) => {
+    setPage(next);
+    setActiveGroup(navGroups.find(group => group.items.some(item => item.name === next))?.title ?? "Estudar");
+    setMobileOpen(false);
+    if (next !== "Simulados") setExamMode("setup");
+  };
+  const finishExam = () => setExamMode("result");
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); setSearchOpen(true); }
+      if (event.key === "Escape") { setSearchOpen(false); setEventOpen(false); setMobileOpen(false); }
+      if (session) {
+        if (event.code === "Space" && questions[sessionIndex].kind === "Flashcard") { event.preventDefault(); setRevealed(value => !value); }
+        if (event.key === "Enter" && questions[sessionIndex].kind === "Múltipla escolha" && selectedAnswer !== null && !confirmed) setConfirmed(true);
+        if (/^[1-4]$/.test(event.key) && questions[sessionIndex].kind === "Múltipla escolha" && !confirmed) setSelectedAnswer(Number(event.key) - 1);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [session, sessionIndex, selectedAnswer, confirmed]);
+  useEffect(() => {
+    if (!session || sessionRating === null) return;
+    const timer = window.setTimeout(() => {
+      if (sessionIndex + 1 >= questions.length) { setSession(false); setSessionIndex(0); notify("Sessão de demonstração concluída."); }
+      else { setSessionIndex(index => index + 1); setRevealed(false); setSelectedAnswer(null); setConfirmed(false); setSessionRating(null); }
+    }, 260);
+    return () => window.clearTimeout(timer);
+  }, [sessionRating]);
+  useEffect(() => {
+    if (examMode !== "running") return;
+    const timer = window.setInterval(() => setSecondsLeft(value => Math.max(0, value - 1)), 1000);
+    return () => window.clearInterval(timer);
+  }, [examMode]);
+  useEffect(() => { if (secondsLeft === 0 && examMode === "running") finishExam(); }, [secondsLeft, examMode]);
+
+  const activeQuestion = questions[sessionIndex];
+  const examQuestions = useMemo(() => questions.slice(0, Math.min(questions.length, Number(examCount))), [examCount]);
+  const examScore = examQuestions.reduce((total, question, index) => total + (examAnswers[index] === question.answer ? 1 : 0), 0);
+  const startSession = () => { setSession(true); setSessionIndex(0); setRevealed(false); setSelectedAnswer(null); setConfirmed(false); setSessionRating(null); };
+  const nextSessionQuestion = (rating: string) => setSessionRating(rating);
+  const startExam = () => { setExamAnswers({}); setExamMarked([]); setExamIndex(0); setSecondsLeft(Number(examDuration) * 60); setExamMode("running"); };
+  const toggleSubject = (name: string) => setSelectedSubjects(current => current.includes(name) ? current.filter(item => item !== name) : [...current, name]);
+  const filteredQuestions = questions.filter(question => selectedSubjects.includes(question.subject) && (!selectedTopics.length || selectedTopics.includes(question.topic)));
+  const chosenQuestionCount = Math.max(1, Math.min(filteredQuestions.length || questions.length, 20));
+  const pageTitle = page === "Questões" ? "Perguntas e respostas" : page;
+  const allDays = Array.from({ length: monthView ? 31 : 7 }, (_, index) => monthView ? index + 1 : Math.min(28, Math.max(1, selectedDay - 3)) + index);
+  const hour = String(Math.floor(secondsLeft / 3600)).padStart(2, "0");
+  const minute = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, "0");
+  const second = String(secondsLeft % 60).padStart(2, "0");
+
+  const IconButton = ({ children, label, onPress }: { children: ReactNode; label: string; onPress: () => void }) => <Tooltip title={label}><button type="button" className="ss-icon-button" aria-label={label} onClick={onPress}>{children}</button></Tooltip>;
+  const pageHeader = (eyebrow: string, title: string, subtitle: string, action?: ReactNode) => <div className="ss-page-heading"><div><span className="ss-eyebrow">{eyebrow}</span><h1>{title}</h1><p>{subtitle}</p></div>{action}</div>;
+
+  const sidebar = <aside className={"ss-sidebar " + (mobileOpen ? "is-open" : "")}>
+    <div className="ss-rail">
+      <button className="ss-brand" onClick={() => navigate("Painel")} aria-label="Ir ao painel"><span className="ss-brand-symbol"><RiStackLine size={20} /></span></button>
+      {navGroups.map(group => { const GroupIcon = group.icon; return <Tooltip key={group.title} title={group.title} placement="right"><button className={"ss-rail-button " + (activeGroup === group.title ? "is-active" : "")} onClick={() => { setActiveGroup(group.title); setPage(group.items[0].name as Page); setMobileOpen(false); }} aria-label={group.title}><GroupIcon size={19} /></button></Tooltip>; })}
+      <div className="ss-rail-spacer" />
+      <Tooltip title="Configurações" placement="right"><button className="ss-rail-button" onClick={() => notify("Configurações: preferências de aparência e estudo serão reunidas aqui.")}><RiSettings3Line size={19} /></button></Tooltip>
+      <Tooltip title="Alternar aparência" placement="right"><button className="ss-rail-button" onClick={() => setTheme(current => current === "lavanda" ? "petroleo" : current === "petroleo" ? "orquidea" : current === "orquidea" ? "ardosia" : "lavanda")}>{theme === "petroleo" || theme === "ardosia" ? <RiSunLine size={19} /> : <RiMoonLine size={19} />}</button></Tooltip>
+    </div>
+    <div className="ss-nav-panel">
+      <div className="ss-nav-heading"><span className="ss-overline">ESPAÇO DE ESTUDO</span><h2>{activeGroup}</h2><button className="ss-mobile-close" onClick={() => setMobileOpen(false)}><RiCloseLine /></button></div>
+      <nav className="ss-nav-list" aria-label={activeGroup}>
+        {navGroups.find(group => group.title === activeGroup)?.items.map(item => { const ItemIcon = item.icon; return <button key={item.name} className={"ss-nav-item " + (page === item.name ? "is-active" : "")} onClick={() => navigate(item.name as Page)}><ItemIcon size={17} /><span>{item.name}</span>{item.name === "Meu dia" && <span className="ss-nav-count">18</span>}{item.name === "Caderno de erros" && <span className="ss-nav-count">14</span>}</button>; })}
+      </nav>
+      <div className="ss-subject-block"><div className="ss-subject-heading"><span>SUAS MATÉRIAS</span><button onClick={() => notify("Cadastro de matéria será conectado ao módulo de conteúdo.")} aria-label="Adicionar matéria"><RiAddLine size={16} /></button></div>
+        {subjects.map(subject => <button className="ss-subject-item" key={subject.name} onClick={() => { navigate("Matérias"); notify(subject.name + " selecionada."); }}><i style={{ background: subject.color }} /><span>{subject.name}</span><small>{subject.due}</small></button>)}
+      </div>
+      <div className="ss-account"><span className="ss-avatar">SS</span><span className="ss-account-copy"><b>Área pessoal</b><small>Study System</small></span><button onClick={() => notify("Sessão local de demonstração.")} aria-label="Sair"><RiLogoutBoxRLine size={16} /></button></div>
+    </div>
+    <button className="ss-scrim" aria-label="Fechar menu" onClick={() => setMobileOpen(false)} />
+  </aside>;
+
+  const dashboard = <>
+    {pageHeader("SEXTA-FEIRA, 25 DE DEZEMBRO", "Seu estudo, com intenção.", "Um passo consistente hoje vale mais do que uma maratona ocasional.", <div className="ss-heading-actions"><span className="ss-live-pill"><i />DADOS DE EXEMPLO</span><button className="ss-outline-button" onClick={() => setSearchOpen(true)}><RiSearchLine size={16} />Buscar <kbd>Ctrl K</kbd></button></div>)}
+    <section className="ss-focus-banner">
+      <div className="ss-focus-copy"><span className="ss-focus-kicker"><RiSparkling2Line size={14} />SEU FOCO DE HOJE</span><h2>Transforme revisão em domínio.</h2><p>Você tem 18 revisões pendentes. Comece pelo que está mais próximo do esquecimento.</p><div className="ss-focus-progress"><div><span>Progresso diário</span><b>12 de 30 cartões</b></div><div className="ss-progress-track"><i style={{ width: "40%" }} /></div></div><button onClick={() => navigate("Meu dia")} className="ss-banner-link">Montar minha sessão <RiArrowRightLine size={16} /></button></div>
+      <div className="ss-focus-art" aria-hidden="true"><div className="ss-art-orbit ss-orbit-one" /><div className="ss-art-orbit ss-orbit-two" /><div className="ss-art-core"><RiBookOpenLine size={54} /></div><span className="ss-art-star star-one">✳</span><span className="ss-art-star star-two">✦</span><span className="ss-art-star star-three">·</span></div>
+      <div className="ss-banner-index">01 <span>/ 04</span></div>
+    </section>
+    <section className="ss-metrics-grid">
+      <article className="ss-metric-card metric-purple"><div className="ss-metric-top"><span>Revisões pendentes</span><span className="ss-metric-icon"><RiTimeLine /></span></div><b>18</b><small><i className="ss-trend-neutral">Fila FSRS</i> para hoje</small></article>
+      <article className="ss-metric-card metric-blue"><div className="ss-metric-top"><span>Precisão recente</span><span className="ss-metric-icon"><RiTargetLine /></span></div><b>76<em>%</em></b><small><i className="ss-trend-up">+4,2%</i> em relação à semana passada</small></article>
+      <article className="ss-metric-card metric-green"><div className="ss-metric-top"><span>Tempo de foco</span><span className="ss-metric-icon"><RiFlashlightLine /></span></div><b>34<em>min</em></b><small>Hoje, em 2 sessões</small></article>
+      <article className="ss-metric-card metric-orange"><div className="ss-metric-top"><span>Sequência atual</span><span className="ss-metric-icon"><RiFireLine /></span></div><b>7<em> dias</em></b><small>Seu ritmo está consistente</small></article>
+    </section>
+    <div className="ss-dashboard-grid">
+      <section className="ss-surface ss-agenda-card">
+        <div className="ss-section-heading"><div><span className="ss-overline">ORGANIZAÇÃO</span><h3>Agenda de estudo</h3><p>Dezembro de 2026</p></div><button className="ss-text-button" onClick={() => setMonthView(value => !value)}>{monthView ? "Ver semana" : "Ver mês"} <RiArrowRightSLine /></button></div>
+        <div className={"ss-calendar " + (monthView ? "is-month" : "")}>{monthView && ["D","S","T","Q","Q","S","S"].map((day, index) => <span className="ss-weekday" key={index}>{day}</span>)}{allDays.map(day => <button key={day} onClick={() => setSelectedDay(day)} className={"ss-calendar-day " + (selectedDay === day ? "is-selected" : "") + (day >= 25 ? " has-activity" : "")}><small>{monthView ? "" : ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"][(day + 1) % 7]}</small><b>{day}</b></button>)}</div>
+        <div className="ss-agenda-divider"><div><span className="ss-overline">SEXTA · {selectedDay} DE DEZEMBRO</span><h4>O que está na agenda</h4></div><button className="ss-add-event" onClick={() => setEventOpen(true)}><RiAddLine size={16} />Evento</button></div>
+        <div className="ss-timeline">
+          {selectedDay === 25 ? <><div className="ss-timeline-item"><i className="timeline-violet" /><div><small>14:00 — 16:00 · AVALIAÇÃO</small><b>Revisão de Bioquímica</b><span>Metabolismo energético · 24 questões</span></div><button onClick={() => navigate("Meu dia")} aria-label="Abrir sessão"><RiArrowRightLine /></button></div><div className="ss-timeline-item"><i className="timeline-amber" /><div><small>16:30 — 17:00 · PLANEJAMENTO</small><b>Leitura de Nutrição Clínica</b><span>DRIs e recomendações nutricionais</span></div><button onClick={() => navigate("Meu dia")} aria-label="Abrir sessão"><RiArrowRightLine /></button></div></> : <p className="ss-empty-day">Nenhuma atividade planejada. Use “Evento” para organizar este dia.</p>}
+        </div>
+      </section>
+      <div className="ss-dashboard-side">
+        <section className="ss-surface ss-chart-card">
+          <div className="ss-section-heading"><div><span className="ss-overline">CONSISTÊNCIA</span><h3>Carga de estudo</h3><p>Atividade nos últimos seis meses</p></div><span className="ss-chart-mark">2026</span></div>
+          <div className="ss-chart-legend"><span><i className="legend-main" />Revisões</span><span><i className="legend-soft" />Novas questões</span></div>
+          <div className="ss-chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData} margin={{ top: 8, right: 4, left: -24, bottom: 0 }}><defs><linearGradient id="reviewFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#9564C3" stopOpacity={0.23} /><stop offset="100%" stopColor="#9564C3" stopOpacity={0.01} /></linearGradient></defs><CartesianGrid strokeDasharray="3 5" vertical={false} stroke="var(--ss-border)" /><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "var(--ss-muted)", fontSize: 10 }} /><YAxis axisLine={false} tickLine={false} tick={{ fill: "var(--ss-muted)", fontSize: 10 }} /><RechartsTooltip contentStyle={{ borderRadius: 12, border: "1px solid var(--ss-border)", background: "var(--ss-card)", fontSize: 12 }} /><Area type="monotone" dataKey="revisoes" name="Revisões" stroke="#9564C3" strokeWidth={2.5} fill="url(#reviewFill)" /><Area type="monotone" dataKey="novas" name="Novas questões" stroke="#D49A68" strokeWidth={2} fill="transparent" strokeDasharray="5 4" /></AreaChart></ResponsiveContainer></div>
+          <div className="ss-chart-footer"><span>Maior volume</span><b>Novembro · 170 revisões</b></div>
+        </section>
+        <section className="ss-surface ss-subject-card">
+          <div className="ss-section-heading"><div><span className="ss-overline">SEU ACERVO</span><h3>Matérias em movimento</h3></div><button className="ss-more-button" onClick={() => navigate("Matérias")}><RiMore2Fill /></button></div>
+          {subjects.map(subject => <button key={subject.name} className="ss-subject-row" onClick={() => { setSelectedSubjects([subject.name]); navigate("Meu dia"); }}><i style={{ background: subject.color }} /><span><b>{subject.name}</b><small>{subject.count} questões · {subject.topics.length} assuntos</small></span><span className="ss-subject-due">{subject.due}<small>pendentes</small></span><RiArrowRightSLine /></button>)}
+        </section>
+      </div>
+    </div>
+  </>;
+
+  const studyPage = <>
+    {pageHeader("SESSÃO PERSONALIZADA", "Prepare seu próximo bloco.", "Defina o recorte de conteúdo. O Study System organiza o restante.", <span className="ss-live-pill"><i />FILA DE REVISÃO · EXEMPLO</span>)}
+    <div className="ss-study-layout">
+      <div className="ss-study-main">
+        <section className="ss-surface ss-builder-card">
+          <div className="ss-section-heading"><div><span className="ss-overline">01 / CONFIGURAÇÃO</span><h3>O que vamos estudar?</h3><p>Combine matérias, assuntos e critérios de revisão.</p></div><span className="ss-step-mark">01</span></div>
+          <Segmented block value={builderTab} onChange={value => setBuilderTab(String(value))} options={[{ label: "Por matéria", value: "Matérias" }, { label: "Por assunto", value: "Assuntos" }, { label: "Avançado", value: "Avançado" }]} />
+          {builderTab === "Matérias" && <div className="ss-choice-list">{subjects.map(subject => <label key={subject.name} className="ss-choice-row"><input type="checkbox" checked={selectedSubjects.includes(subject.name)} onChange={() => toggleSubject(subject.name)} /><i style={{ background: subject.color }} /><span><b>{subject.name}</b><small>{subject.count} questões disponíveis</small></span><strong>{subject.due} <small>pendentes</small></strong></label>)}</div>}
+          {builderTab === "Assuntos" && <div className="ss-topic-grid">{subjects.filter(subject => selectedSubjects.includes(subject.name)).flatMap(subject => subject.topics.map(topic => <label key={topic} className={"ss-topic-chip " + (selectedTopics.includes(topic) ? "is-selected" : "")}><input type="checkbox" checked={selectedTopics.includes(topic)} onChange={() => setSelectedTopics(current => current.includes(topic) ? current.filter(item => item !== topic) : [...current, topic])} /><span>{topic}</span><small>{subject.name}</small></label>))}{!selectedSubjects.length && <p className="ss-helper-text">Selecione ao menos uma matéria na aba anterior.</p>}</div>}
+          {builderTab === "Avançado" && <div className="ss-advanced-grid"><label>Quantidade de cartões<select defaultValue="20"><option>10</option><option>20</option><option>30</option><option>50</option><option>Sem limite</option></select></label><label>Ordem de apresentação<select defaultValue="Urgência FSRS"><option>Urgência FSRS</option><option>Aleatória</option><option>Mais erradas</option><option>Ordem de cadastro</option></select></label><label>Dificuldade<select defaultValue="Todas"><option>Todas</option><option>Fácil</option><option>Média</option><option>Difícil</option></select></label><label>Tipo de questão<select defaultValue="Todos"><option>Todos</option><option>Flashcards</option><option>Múltipla escolha</option></select></label><label>Novas por sessão<input type="number" min="0" defaultValue="10" /></label><label>Tempo estimado<input value={Math.max(1, chosenQuestionCount * 1.2).toFixed(0) + " min"} readOnly /></label></div>}
+          <div className="ss-builder-footer"><div><b>{filteredQuestions.length || questions.length} itens no recorte</b><span>Estimativa de {Math.max(1, chosenQuestionCount)} questões nesta demonstração</span></div><ActionButton disabled={!selectedSubjects.length} onPress={startSession}><RiPlayFill size={16} />Iniciar sessão</ActionButton></div>
+        </section>
+        <section className="ss-surface ss-queue-card"><div className="ss-section-heading"><div><span className="ss-overline">02 / PRÓXIMAS REVISÕES</span><h3>Fila pendente</h3><p>Distribuição ilustrativa por matéria.</p></div><span className="ss-count-bubble">18</span></div>{subjects.map(subject => <div className="ss-queue-row" key={subject.name}><span><i style={{ background: subject.color }} /><b>{subject.name}</b></span><div className="ss-queue-bar"><i style={{ width: (subject.due / 9 * 100) + "%", background: subject.color }} /></div><strong>{subject.due}</strong><button onClick={() => { setSelectedSubjects([subject.name]); startSession(); }}>Revisar</button></div>)}</section>
+      </div>
+      <aside className="ss-study-aside">
+        <section className="ss-surface ss-daily-card"><span className="ss-overline">META DE HOJE</span><h3>Pequenos blocos, grande progresso.</h3><div className="ss-progress-ring"><Progress type="circle" percent={40} size={154} strokeWidth={8} strokeColor="#9564C3" trailColor="var(--ss-track)" format={() => <span className="ss-ring-content"><b>12/30</b><small>cartões</small></span>} /></div><div className="ss-daily-caption"><span>Concluído</span><b>40%</b></div><div className="ss-daily-track"><i style={{ width: "40%" }} /></div><div className="ss-daily-stats"><span><b>18</b><small>restantes</small></span><span><b>14 min</b><small>tempo estimado</small></span></div><ActionButton fullWidth onPress={startSession}><RiPlayFill size={16} />Continuar revisões</ActionButton><p className="ss-shortcut-hint"><RiFlashlightLine /> Espaço revela · 1–4 seleciona · Enter confirma</p></section>
+        <section className="ss-note-card"><RiSparkling2Line size={18} /><div><b>Uma dica de estudo</b><p>Intercale recuperação ativa com leitura breve da explicação. Tente responder antes de revelar.</p></div></section>
+      </aside>
+    </div>
+  </>;
+
+  const examsPage = <>
+    {pageHeader("AVALIAÇÃO DE DESEMPENHO", "Simulados com propósito.", "Monte uma prova, acompanhe seu tempo e transforme o resultado em revisão.", <span className="ss-live-pill"><i />MODO DE TREINO</span>)}
+    {examMode === "setup" && <div className="ss-exam-layout"><section className="ss-surface ss-exam-setup"><div className="ss-section-heading"><div><span className="ss-overline">NOVA AVALIAÇÃO</span><h3>Configure seu simulado</h3><p>Escolha o tamanho e o tempo disponível.</p></div><span className="ss-step-mark">01</span></div><div className="ss-exam-fields"><label>Nome do simulado<input defaultValue="Revisão de Nutrição" /></label><label>Quantidade de questões<select value={examCount} onChange={event => setExamCount(event.target.value)}><option value="4">4 questões (demonstração)</option><option value="10">10 questões</option><option value="20">20 questões</option></select></label><label>Tempo limite<select value={examDuration} onChange={event => setExamDuration(event.target.value)}><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="45">45 minutos</option><option value="60">60 minutos</option></select></label><label>Conteúdo<select defaultValue="Todas as matérias"><option>Todas as matérias</option><option>Bioquímica</option><option>Nutrição Clínica</option><option>Avaliação Nutricional</option></select></label></div><div className="ss-exam-summary"><div><span>Questões disponíveis</span><b>{examQuestions.length}</b></div><div><span>Tempo total</span><b>{examDuration} min</b></div><div><span>Ritmo sugerido</span><b>{Math.max(1, Math.round(Number(examDuration) / examQuestions.length))} min/questão</b></div></div><ActionButton onPress={startExam}><RiPlayFill size={16} />Começar simulado</ActionButton><p className="ss-helper-text">Esta versão utiliza questões de demonstração. O banco real será conectado posteriormente.</p></section><aside className="ss-surface ss-exam-aside"><div className="ss-exam-art"><RiFileList3Line size={38} /><span>TESTE SEU DOMÍNIO</span></div><h3>Simular também é estudar.</h3><p>Responda sem consultar materiais, marque questões para voltar e use o relatório final para identificar lacunas.</p><div className="ss-exam-benefit"><RiBookmarkLine /> Marcação para revisão</div><div className="ss-exam-benefit"><RiTimeLine /> Cronômetro visível</div><div className="ss-exam-benefit"><RiBarChartBoxLine /> Resultado por questão</div></aside></div>}
+    {examMode === "running" && <section className="ss-surface ss-exam-running"><div className="ss-exam-run-top"><div><span className="ss-overline">SIMULADO EM ANDAMENTO</span><h3>Revisão de Nutrição</h3></div><div className="ss-exam-clock"><RiTimeLine />{hour}:{minute}:{second}</div><button className="ss-finish-button" onClick={finishExam}>Finalizar prova</button></div><Progress percent={Math.round((Object.keys(examAnswers).length / examQuestions.length) * 100)} showInfo={false} strokeColor="#9564C3" /><div className="ss-exam-body"><nav className="ss-exam-question-nav"><b>QUESTÕES</b><div>{examQuestions.map((question, index) => <button key={index} onClick={() => setExamIndex(index)} className={(examIndex === index ? "is-current " : "") + (examAnswers[index] !== undefined ? "is-answered" : "") + (examMarked.includes(index) ? "is-marked" : "")}>{index + 1}</button>)}</div><small>{Object.keys(examAnswers).length} de {examQuestions.length} respondidas</small></nav><article className="ss-exam-question"><div className="ss-question-meta"><span>QUESTÃO {examIndex + 1} / {examQuestions.length}</span><button onClick={() => setExamMarked(current => current.includes(examIndex) ? current.filter(value => value !== examIndex) : [...current, examIndex])}><RiBookmarkLine />{examMarked.includes(examIndex) ? "Marcada" : "Marcar para revisar"}</button></div><span className="ss-question-subject">{examQuestions[examIndex].subject} · {examQuestions[examIndex].topic}</span><h2>{examQuestions[examIndex].prompt}</h2><div className="ss-exam-options">{(examQuestions[examIndex].options || [examQuestions[examIndex].front || "", examQuestions[examIndex].back || ""]).map((option, index) => <button key={index} className={examAnswers[examIndex] === index ? "is-selected" : ""} onClick={() => setExamAnswers(current => ({ ...current, [examIndex]: index }))}><b>{String.fromCharCode(65 + index)}</b><span>{option}</span>{examAnswers[examIndex] === index && <RiCheckLine />}</button>)}</div><div className="ss-exam-question-footer"><button onClick={() => setExamIndex(index => Math.max(0, index - 1))} disabled={examIndex === 0}><RiArrowLeftLine />Anterior</button><button onClick={() => examIndex === examQuestions.length - 1 ? finishExam() : setExamIndex(index => index + 1)}>{examIndex === examQuestions.length - 1 ? "Concluir" : "Próxima questão"}<RiArrowRightLine /></button></div></article></div></section>}
+    {examMode === "result" && <section className="ss-surface ss-exam-result"><span className="ss-overline">RELATÓRIO DO SIMULADO</span><div className="ss-result-score"><div><b>{Math.round(examScore / examQuestions.length * 100)}%</b><span>{examScore} de {examQuestions.length} acertos</span></div></div><h2>{examScore / examQuestions.length >= .7 ? "Bom trabalho. Continue refinando." : "Seu próximo avanço começa aqui."}</h2><p>Revise as questões erradas e retome os assuntos com maior dificuldade.</p><div className="ss-result-grid">{examQuestions.map((question, index) => <article key={index} className={examAnswers[index] === question.answer ? "is-correct" : "is-wrong"}><span>Questão {index + 1}</span><b>{examAnswers[index] === question.answer ? "Correta" : "Rever"}</b><small>{question.topic}</small></article>)}</div><div className="ss-result-actions"><button className="ss-outline-button" onClick={() => { setExamMode("setup"); setExamAnswers({}); }}>Novo simulado</button><ActionButton onPress={() => { setExamMode("setup"); navigate("Meu dia"); }}>Revisar conteúdo</ActionButton></div></section>}
+  </>;
+
+  const placeholderPage = <section className="ss-surface ss-placeholder"><div className="ss-placeholder-icon"><RiStackLine size={28} /></div><span className="ss-overline">ÁREA DE CONTEÚDO</span><h2>{pageTitle}</h2><p>Esta área faz parte da arquitetura do Study System e será implementada na próxima etapa. A navegação e a identidade visual já estão integradas.</p><button className="ss-outline-button" onClick={() => navigate("Painel")}><RiHome5Line />Voltar ao painel</button></section>;
+
+  return <div className="ss-app" data-theme={theme}>
+    {sidebar}
+    <main className="ss-main">
+      <header className="ss-topbar"><button className="ss-mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Abrir navegação"><RiMenuLine /></button><div className="ss-breadcrumb"><span>STUDY SYSTEM</span><RiArrowRightSLine /><b>{pageTitle}</b></div><div className="ss-topbar-actions"><button className="ss-search-trigger" onClick={() => setSearchOpen(true)}><RiSearchLine size={16} /><span>Buscar em tudo</span><kbd>Ctrl K</kbd></button><IconButton label="Notificações" onPress={() => notify("Você está em dia com as notificações.")}><RiNotification3Line size={18} /></IconButton><span className="ss-top-avatar">SS</span></div></header>
+      <div className="ss-page-wrap">
+        {page === "Painel" && dashboard}
+        {page === "Meu dia" && studyPage}
+        {page === "Simulados" && examsPage}
+        {page !== "Painel" && page !== "Meu dia" && page !== "Simulados" && placeholderPage}
+      </div>
+    </main>
+    {searchOpen && <div className="ss-overlay" onMouseDown={() => setSearchOpen(false)}><section className="ss-command" onMouseDown={event => event.stopPropagation()}><div className="ss-command-input"><RiSearchLine /><input autoFocus placeholder="Para onde você quer ir?" /><kbd>ESC</kbd><button onClick={() => setSearchOpen(false)}><RiCloseLine /></button></div><span className="ss-command-label">NAVEGAR</span>{navGroups.flatMap(group => group.items).map(item => { const ItemIcon = item.icon; return <button className="ss-command-item" key={item.name} onClick={() => { navigate(item.name as Page); setSearchOpen(false); }}><ItemIcon /><span>{item.name}</span><RiArrowRightSLine /></button>; })}<div className="ss-command-foot">Dica: use <kbd>Ctrl</kbd> + <kbd>K</kbd> em qualquer tela.</div></section></div>}
+    {eventOpen && <div className="ss-overlay" onMouseDown={() => setEventOpen(false)}><section className="ss-event-dialog" onMouseDown={event => event.stopPropagation()}><div className="ss-dialog-heading"><div><span className="ss-overline">AGENDA PESSOAL</span><h3>Novo compromisso</h3></div><button onClick={() => setEventOpen(false)}><RiCloseLine /></button></div><label>Título do evento<input value={eventTitle} onChange={event => setEventTitle(event.target.value)} placeholder="Ex.: Revisar metabolismo energético" /></label><div className="ss-event-fields"><label>Tipo<select value={eventType} onChange={event => setEventType(event.target.value)}><option>Estudo</option><option>Revisão</option><option>Prova</option><option>Leitura</option></select></label><label>Horário<input type="time" value={eventTime} onChange={event => setEventTime(event.target.value)} /></label></div><div className="ss-dialog-actions"><button className="ss-outline-button" onClick={() => setEventOpen(false)}>Cancelar</button><ActionButton onPress={() => { if (!eventTitle.trim()) { notify("Informe um título para o compromisso."); return; } setEventOpen(false); notify("Evento adicionado à demonstração: " + eventTitle + " às " + eventTime + "."); setEventTitle(""); }}>Salvar evento</ActionButton></div></section></div>}
+    {session && <div className="ss-session-overlay"><section className="ss-session-shell"><header className="ss-session-header"><div><span className="ss-overline">SESSÃO DE ESTUDO · DEMONSTRAÇÃO</span><b>{activeQuestion.subject}</b><small>{activeQuestion.topic}</small></div><div className="ss-session-progress"><span>{sessionIndex + 1} / {questions.length}</span><Progress percent={(sessionIndex + 1) / questions.length * 100} showInfo={false} strokeColor="#9564C3" /></div><button onClick={() => setSession(false)} aria-label="Fechar sessão"><RiCloseLine /></button></header><div className="ss-session-content"><div className="ss-session-meta"><span>{activeQuestion.kind}</span><span><RiTimeLine /> Estimativa: 1 min</span></div>{activeQuestion.kind === "Flashcard" ? <><div className="ss-flashcard"><span className="ss-overline">PERGUNTA</span><h2>{activeQuestion.front}</h2>{revealed && <div className="ss-flash-answer"><span className="ss-overline">RESPOSTA</span><p>{activeQuestion.back}</p></div>}</div><div className="ss-session-actions">{!revealed ? <ActionButton onPress={() => setRevealed(true)}><RiEyeLine />Revelar resposta <kbd>Espaço</kbd></ActionButton> : <div className="ss-rating-actions">{["Errei","Difícil","Bom","Fácil"].map((rating, index) => <button key={rating} className={"ss-rating rating-" + index} onClick={() => nextSessionQuestion(rating)}>{rating}</button>)}</div>}</div></> : <><div className="ss-question-card"><span className="ss-overline">RESPONDA ANTES DE CONFIRMAR</span><h2>{activeQuestion.prompt}</h2><div className="ss-session-options">{activeQuestion.options?.map((option, index) => <button key={option} disabled={confirmed} className={(selectedAnswer === index ? "is-selected " : "") + (confirmed && index === activeQuestion.answer ? "is-correct " : "") + (confirmed && selectedAnswer === index && selectedAnswer !== activeQuestion.answer ? "is-wrong" : "")} onClick={() => setSelectedAnswer(index)}><b>{String.fromCharCode(65 + index)}</b><span>{option}</span>{confirmed && index === activeQuestion.answer && <RiCheckLine />}</button>)}</div>{confirmed && <div className="ss-explanation"><b>{selectedAnswer === activeQuestion.answer ? "Resposta correta" : "Vamos revisar esse ponto"}</b><p>{activeQuestion.explanation}</p></div>}</div><div className="ss-session-actions">{!confirmed ? <ActionButton disabled={selectedAnswer === null} onPress={() => setConfirmed(true)}>Confirmar resposta <kbd>Enter</kbd></ActionButton> : <div className="ss-rating-actions">{["Errei","Difícil","Bom","Fácil"].map((rating, index) => <button key={rating} className={"ss-rating rating-" + index} onClick={() => nextSessionQuestion(rating)}>{rating}</button>)}</div>}</div></>}</div><footer className="ss-session-footer"><span>Atalhos: <kbd>1–4</kbd> selecionar · <kbd>Enter</kbd> confirmar · <kbd>Esc</kbd> sair</span><span>Respostas de demonstração</span></footer></section></div>}
+    {toast && <div className="ss-toast" role="status"><RiCheckDoubleLine />{toast}</div>}
+  </div>;
 }
+export default App;
