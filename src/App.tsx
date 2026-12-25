@@ -25,6 +25,9 @@ const accentOptions: { id: Accent; label: string; color: string }[] = [
   { id: "ardosia", label: "Ardósia", color: "#475569" },
 ];
 type Question = { subject: string; topic: string; kind: "Múltipla escolha" | "Flashcard"; prompt: string; options?: string[]; answer: number; explanation: string; front?: string; back?: string };
+type WorkspaceQuestion = { id: string; type: "mcq" | "flashcard"; statement: string; subject_id: string; topic_id: string | null; created_at: string; subjects?: { name: string } | null; topics?: { name: string } | null };
+type WorkspaceError = { question_id: string; answered_at: string; questions: { statement: string; subject_id: string; topic_id: string | null; subjects?: { name: string } | null; topics?: { name: string } | null } | null };
+
 type DashboardSubject = { id: string; name: string; color: string; count: number; due: number; topics: number; answered: number; correct: number; accuracy: number | null };
 type DashboardSnapshot = { pendingReviews: number; accuracy: number | null; studyMinutes: number; todayAnswered: number; activeDays: { date: string; count: number }[]; currentStreak: number; longestStreak: number; totalActiveDays: number; subjects: DashboardSubject[]; chart: { month: string; revisoes: number; novas: number; respostas: number }[] };
 const subjects = [
@@ -125,7 +128,40 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [weeklyGoal, setWeeklyGoal] = useState(() => Number(window.localStorage.getItem("study-system:weekly-goal")) || 120);
   const [importFileName, setImportFileName] = useState("");
   const [importPreview, setImportPreview] = useState<{ count: number; error: string } | null>(null);
+  const [workspaceQuestions, setWorkspaceQuestions] = useState<WorkspaceQuestion[]>([]);
+  const [workspaceQuestionsLoading, setWorkspaceQuestionsLoading] = useState(true);
+  const [workspaceErrors, setWorkspaceErrors] = useState<WorkspaceError[]>([]);
+  const [workspaceErrorsLoading, setWorkspaceErrorsLoading] = useState(true);
 
+
+
+
+  useEffect(() => {
+    const client = supabase;
+    if (!client) { setWorkspaceQuestionsLoading(false); setWorkspaceErrorsLoading(false); return; }
+    let active = true;
+    const loadQuestions = async () => {
+      const { data, error } = await client.from("questions")
+        .select("id,type,statement,subject_id,topic_id,created_at,subjects(name),topics(name)")
+        .is("deleted_at", null).order("created_at", { ascending: false }).limit(500);
+      if (!active) return;
+      if (error) { setWorkspaceQuestionsLoading(false); return; }
+      setWorkspaceQuestions((data ?? []) as unknown as WorkspaceQuestion[]);
+      setWorkspaceQuestionsLoading(false);
+    };
+    const loadErrors = async () => {
+      const { data, error } = await client.from("answers")
+        .select("question_id,answered_at,questions!inner(statement,subject_id,topic_id,subjects(name),topics(name))")
+        .eq("correct", false).order("answered_at", { ascending: false }).limit(100);
+      if (!active) return;
+      if (error) { setWorkspaceErrorsLoading(false); return; }
+      setWorkspaceErrors((data ?? []) as unknown as WorkspaceError[]);
+      setWorkspaceErrorsLoading(false);
+    };
+    void loadQuestions();
+    void loadErrors();
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     window.localStorage.setItem("study-system:theme", theme);
@@ -571,7 +607,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
 
   const filteredSubjects = dashboardSubjects.filter(subject => subject.name.toLowerCase().includes(subjectSearch.toLowerCase()));
   const activeSubject = dashboardSubjects.find(subject => subject.name === selectedSubjectName) ?? null;
-  const filteredQuestionBank = questions.filter(question => (question.prompt + " " + question.subject + " " + question.topic).toLowerCase().includes(questionSearch.toLowerCase()) && (questionKindFilter === "Todas" || question.kind === questionKindFilter));
+  const filteredQuestionBank = workspaceQuestions.filter(question => (question.statement + " " + (question.subjects?.name ?? "") + " " + (question.topics?.name ?? "")).toLowerCase().includes(questionSearch.toLowerCase()) && (questionKindFilter === "Todas" || (questionKindFilter === "Flashcard" ? question.type === "flashcard" : question.type === "mcq")));
   const librarySubjects = subjects.filter(subject => (subject.name + " " + subject.topics.join(" ")).toLowerCase().includes(librarySearch.toLowerCase()));
   const calendarFirstDay = new Date(agendaYear, agendaMonthIndex, 1).getDay();
   const calendarDays = [...Array(calendarFirstDay).fill(null), ...Array.from({ length: daysInMonth }, (_, index) => index + 1)];
@@ -597,7 +633,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const questionsPage = <>
     {pageHeader("ACERVO DE QUESTÕES", "Perguntas e respostas", "Consulte, filtre e organize os itens usados nas suas sessões de estudo.", <ActionButton onPress={() => notify("O editor de questões será integrado ao cadastro do banco na próxima etapa.")}><RiAddLine size={16} />Nova questão</ActionButton>)}
     <section className="ss-surface ss-workspace-toolbar ss-question-toolbar"><div className="ss-search-field"><RiSearchLine /><input value={questionSearch} onChange={event => setQuestionSearch(event.target.value)} placeholder="Buscar enunciado, matéria ou assunto..." /></div><select value={questionKindFilter} onChange={event => setQuestionKindFilter(event.target.value)} aria-label="Filtrar tipo"><option>Todas</option><option>Flashcard</option><option>Múltipla escolha</option></select><span className="ss-result-count">{filteredQuestionBank.length} resultados</span></section>
-    <section className="ss-surface ss-workspace-card"><div className="ss-section-heading"><div><span className="ss-overline">LISTA DE QUESTÕES</span><h3>Seu acervo</h3><p>Itens de demonstração disponíveis nesta versão.</p></div></div><div className="ss-question-list">{filteredQuestionBank.map((question, index) => <article className="ss-question-row" key={question.subject + question.topic + index}><span className="ss-question-type-icon">{question.kind === "Flashcard" ? <RiBookmarkLine /> : <RiFileList3Line />}</span><div className="ss-question-row-copy"><b>{question.prompt}</b><span>{question.subject} <i>·</i> {question.topic}</span></div><span className="ss-type-pill">{question.kind}</span><button aria-label="Estudar questão" onClick={() => { setSelectedSubjects([question.subject]); setSelectedTopics([question.topic]); navigate("Meu dia"); }}><RiArrowRightLine /></button></article>)}{!filteredQuestionBank.length && <div className="ss-workspace-empty"><b>Nenhuma questão encontrada</b><p>Altere os termos ou o tipo selecionado.</p></div>}</div></section>
+    <section className="ss-surface ss-workspace-card"><div className="ss-section-heading"><div><span className="ss-overline">LISTA DE QUESTÕES</span><h3>Seu acervo</h3><p>Itens de demonstração disponíveis nesta versão.</p></div></div><div className="ss-question-list">{filteredQuestionBank.map(question => <article className="ss-question-row" key={question.id}><span className="ss-question-type-icon">{question.type === "flashcard" ? <RiBookmarkLine /> : <RiFileList3Line />}</span><div className="ss-question-row-copy"><b>{question.statement}</b><span>{question.subjects?.name ?? "Sem matéria"} <i>·</i> {question.topics?.name ?? "Sem assunto"}</span></div><span className="ss-type-pill">{question.type === "flashcard" ? "Flashcard" : "Múltipla escolha"}</span></article>)}{workspaceQuestionsLoading && <div className="ss-workspace-empty">Carregando questões…</div>}{!workspaceQuestionsLoading && !filteredQuestionBank.length && <div className="ss-workspace-empty"><b>Nenhuma questão encontrada</b><p>{workspaceQuestions.length ? "Altere os termos ou o tipo selecionado." : "Importe ou cadastre questões para preencher seu acervo."}</p></div>}</div></section>
   </>;
 
   const libraryPage = <>
@@ -618,8 +654,8 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
 
   const errorsPage = <>
     {pageHeader("REVISÃO DIRECIONADA", "Caderno de erros", "Reúna os pontos que precisam de reforço e transforme dificuldades em novas revisões.", <ActionButton onPress={() => navigate("Meu dia")}><RiPlayFill size={16} />Iniciar revisão</ActionButton>)}
-    <div className="ss-workspace-stats ss-error-overview"><div><span>Questões para revisar</span><b>—</b><small>Histórico detalhado ainda não conectado</small></div><div><span>Assuntos recorrentes</span><b>—</b><small>Aguardando respostas registradas</small></div><div><span>Última revisão</span><b>—</b><small>Nenhuma sessão carregada</small></div></div>
-    <section className="ss-surface ss-workspace-card"><div className="ss-section-heading"><div><span className="ss-overline">PONTOS DE ATENÇÃO</span><h3>Seu caderno está pronto para receber erros</h3><p>Os erros serão agrupados automaticamente por matéria e assunto quando o histórico de respostas estiver conectado.</p></div></div><div className="ss-workspace-empty"><span className="ss-workspace-empty-icon"><Flag size={18} /></span><b>Nenhum erro disponível nesta visualização</b><p>Faça sessões de estudo e simulados para identificar questões que precisam de reforço. O caderno poderá priorizar os assuntos com maior frequência de erro.</p><ActionButton onPress={() => navigate("Meu dia")}>Começar a estudar <RiArrowRightLine /></ActionButton></div></section>
+    <div className="ss-workspace-stats ss-error-overview"><div><span>Registros de erro</span><b>{workspaceErrors.length}</b><small>Últimos 100 registros</small></div><div><span>Assuntos afetados</span><b>{new Set(workspaceErrors.map(item => item.questions?.topics?.name ?? "Sem assunto")).size}</b><small>Temas com respostas incorretas</small></div><div><span>Último erro</span><b>{workspaceErrors[0] ? new Date(workspaceErrors[0].answered_at).toLocaleDateString("pt-BR") : "—"}</b><small>Registro mais recente</small></div></div>
+    <section className="ss-surface ss-workspace-card"><div className="ss-section-heading"><div><span className="ss-overline">PONTOS DE ATENÇÃO</span><h3>Questões respondidas incorretamente</h3><p>Os registros são agrupados pelos assuntos vinculados às questões.</p></div></div>{workspaceErrorsLoading ? <div className="ss-workspace-empty">Carregando histórico de erros…</div> : workspaceErrors.length ? <div className="ss-question-list">{workspaceErrors.map((item,index) => <article className="ss-question-row" key={item.question_id + "-" + index}><span className="ss-question-type-icon"><Flag size={17} /></span><div className="ss-question-row-copy"><b>{item.questions?.statement ?? "Questão indisponível"}</b><span>{item.questions?.subjects?.name ?? "Sem matéria"} <i>·</i> {item.questions?.topics?.name ?? "Sem assunto"}</span></div><span className="ss-type-pill">{new Date(item.answered_at).toLocaleDateString("pt-BR")}</span></article>)}</div> : <div className="ss-workspace-empty"><span className="ss-workspace-empty-icon"><Flag size={18} /></span><b>Nenhum erro registrado</b><p>Quando você errar uma questão em uma sessão ou simulado, ela aparecerá aqui para orientar sua revisão.</p><ActionButton onPress={() => navigate("Meu dia")}>Começar a estudar <RiArrowRightLine /></ActionButton></div>}</section>
   </>;
 
   const goalsPage = <>
