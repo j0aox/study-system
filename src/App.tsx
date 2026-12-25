@@ -192,6 +192,10 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   }, [dailyGoal, weeklyGoal, goalPreferences, goalPreferencesLoaded]);
 
   useEffect(() => {
+    void refreshTrash().catch(error => { setTrashLoading(false); notify(error instanceof Error ? error.message : "Não foi possível carregar a lixeira."); });
+  }, []);
+
+  useEffect(() => {
     void refreshExamHistory().catch(error => { setExamHistoryLoading(false); notify(error instanceof Error ? error.message : "Não foi possível carregar o histórico de simulados."); });
   }, []);
 
@@ -447,6 +451,19 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     })));
     setExamHistoryLoading(false);
   };
+  const refreshTrash = async () => {
+    if (!supabase) { setTrashLoading(false); return; }
+    const { data, error } = await supabase.from("questions").select("id,type,statement,deleted_at,subjects(name)")
+      .not("deleted_at", "is", null).order("deleted_at", { ascending: false }).limit(500);
+    if (error) throw new Error(error.message);
+    setTrashQuestions((data ?? []) as unknown as TrashQuestion[]); setTrashLoading(false);
+  };
+  const restoreTrashQuestion = async (question: TrashQuestion) => {
+    if (!supabase) return;
+    const { error } = await supabase.from("questions").update({ deleted_at: null }).eq("id", question.id);
+    if (error) notify("Não foi possível restaurar a questão: " + error.message);
+    else { await refreshTrash(); await refreshWorkspaceQuestions(); setDashboardRefresh(value => value + 1); notify("Questão restaurada ao acervo."); }
+  };
   const refreshWorkspaceErrors = async () => {
     if (!supabase) return;
     const { data, error } = await supabase.from("answers")
@@ -544,7 +561,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     if (!supabase || !window.confirm("Mover esta questão para a lixeira? O histórico de respostas será preservado.")) return;
     const { error } = await supabase.from("questions").update({ deleted_at: new Date().toISOString() }).eq("id", question.id);
     if (error) notify(error.message);
-    else { setWorkspaceQuestions(current => current.filter(item => item.id !== question.id)); setDashboardRefresh(value => value + 1); notify("Questão movida para a lixeira."); }
+    else { setWorkspaceQuestions(current => current.filter(item => item.id !== question.id)); void refreshTrash(); setDashboardRefresh(value => value + 1); notify("Questão movida para a lixeira."); }
   };
   const rebuildImportRows = (records: Raw[], mapping: Mapping, known: Set<string>) => {
     const seen = new Set<string>();
