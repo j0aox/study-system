@@ -729,11 +729,12 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const examScore = examQuestions.reduce((total, question, index) => total + (examAnswers[index] === question.answer ? 1 : 0), 0);
   const examProgress = examQuestions.length ? Math.round((Object.keys(examAnswers).length / examQuestions.length) * 100) : 0;
   const examAccuracy = examQuestions.length ? Math.round((examScore / examQuestions.length) * 100) : 0;
-  const startSession = async (subjectFilter?: string) => {
+  const startSession = async (subjectFilter?: string, errorsOnly = false) => {
     if (!supabase) return notify("O banco de dados não está configurado.");
     let pool = workspaceQuestions.filter(question =>
-      (subjectFilter ? question.subjects?.name === subjectFilter : !selectedSubjects.length || selectedSubjects.includes(question.subjects?.name ?? "")) &&
-      (!selectedTopics.length || selectedTopics.includes(question.topics?.name ?? "")) &&
+      (errorsOnly || (subjectFilter ? question.subjects?.name === subjectFilter : !selectedSubjects.length || selectedSubjects.includes(question.subjects?.name ?? ""))) &&
+      (errorsOnly || !selectedTopics.length || selectedTopics.includes(question.topics?.name ?? "")) &&
+      (!errorsOnly || workspaceErrors.some(item => item.question_id === question.id)) &&
       (sessionType === "Todos" || (sessionType === "Flashcards" ? question.type === "flashcard" : question.type === "mcq"))
     );
     if (!pool.length) return notify("Não há questões cadastradas nesse recorte. Importe ou cadastre questões primeiro.");
@@ -752,7 +753,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     } else pool.sort((a,b) => a.created_at.localeCompare(b.created_at));
     if (sessionLimit !== "Sem limite") pool = pool.slice(0, Number(sessionLimit));
     if (!pool.length) return notify("Nenhuma questão disponível após aplicar os limites.");
-    const kind: SessionKind = subjectFilter ? "subject" : selectedTopics.length ? "topic" : "review";
+    const kind: SessionKind = errorsOnly ? "errors" : subjectFilter ? "subject" : selectedTopics.length ? "topic" : "review";
     const created = await supabase.from("study_sessions").insert({ kind, queue: pool.map(question => question.id) }).select("id").single();
     if (created.error) return notify("Não foi possível iniciar a sessão: " + created.error.message);
     const mapped: Question[] = pool.map(question => ({
@@ -1039,7 +1040,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   </>;
 
   const errorsPage = <>
-    {pageHeader("REVISÃO DIRECIONADA", "Caderno de erros", "Reúna os pontos que precisam de reforço e transforme dificuldades em novas revisões.", <ActionButton onPress={() => navigate("Meu dia")}><RiPlayFill size={16} />Iniciar revisão</ActionButton>)}
+    {pageHeader("REVISÃO DIRECIONADA", "Caderno de erros", "Reúna os pontos que precisam de reforço e transforme dificuldades em novas revisões.", <ActionButton onPress={() => { navigate("Meu dia"); void startSession(undefined, true); }}><RiPlayFill size={16} />Revisar erros</ActionButton>)}
     <div className="ss-workspace-stats ss-error-overview"><div><span>Registros de erro</span><b>{workspaceErrors.length}</b><small>Últimos 100 registros</small></div><div><span>Assuntos afetados</span><b>{new Set(workspaceErrors.map(item => item.questions?.topics?.name ?? "Sem assunto")).size}</b><small>Temas com respostas incorretas</small></div><div><span>Último erro</span><b>{workspaceErrors[0] ? new Date(workspaceErrors[0].answered_at).toLocaleDateString("pt-BR") : "—"}</b><small>Registro mais recente</small></div></div>
     <section className="ss-surface ss-workspace-card"><div className="ss-section-heading"><div><span className="ss-overline">PONTOS DE ATENÇÃO</span><h3>Questões respondidas incorretamente</h3><p>Os registros são agrupados pelos assuntos vinculados às questões.</p></div></div>{workspaceErrorsLoading ? <div className="ss-workspace-empty">Carregando histórico de erros…</div> : workspaceErrors.length ? <div className="ss-question-list">{workspaceErrors.map((item,index) => <article className="ss-question-row" key={item.question_id + "-" + index}><span className="ss-question-type-icon"><Flag size={17} /></span><div className="ss-question-row-copy"><b>{item.questions?.statement ?? "Questão indisponível"}</b><span>{item.questions?.subjects?.name ?? "Sem matéria"} <i>·</i> {item.questions?.topics?.name ?? "Sem assunto"}</span></div><span className="ss-type-pill">{new Date(item.answered_at).toLocaleDateString("pt-BR")}</span></article>)}</div> : <div className="ss-workspace-empty"><span className="ss-workspace-empty-icon"><Flag size={18} /></span><b>Nenhum erro registrado</b><p>Quando você errar uma questão em uma sessão ou simulado, ela aparecerá aqui para orientar sua revisão.</p><ActionButton onPress={() => navigate("Meu dia")}>Começar a estudar <RiArrowRightLine /></ActionButton></div>}</section>
   </>;
