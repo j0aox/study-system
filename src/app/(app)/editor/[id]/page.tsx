@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { use, useEffect, useRef, useState } from "react";
 import { must, useApp, LoadState, useLoad } from "@/components/app";
 import { Md } from "@/components/md";
-import { Button, Card, Input, Loading, Select, Textarea, Title } from "@/components/ui";
+import { Button, Card, Input, Loading, PageHeader, Select, Textarea, Title } from "@/components/ui";
 import { supabase } from "@/lib/supabase/client";
 import { dedupeKey } from "@/lib/importer";
 import { DIFFICULTY, type Option, type Question } from "@/lib/types";
@@ -118,11 +118,9 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
   if (!subjects.length) return <><Title>Editor</Title><Card>Crie uma <Link href="/subjects" className="underline">matéria</Link> antes de adicionar questões.</Card></>;
   return (
     <>
-      <Title actions={<>
-        <Button variant="outline" onClick={() => setPreview(!preview)}>{preview ? "Editar" : "Visualizar"}</Button>
-        <Button variant="ghost" onClick={async () => { await supabase().from("drafts").delete().eq("key", key); dirty.current = false; router.push("/library"); }}>Descartar</Button>
-        <Button disabled={busy} onClick={save}>Salvar</Button>
-      </>}>{isNew ? "Nova questão" : "Editar questão"}</Title>
+      <PageHeader eyebrow="CONSTRUÇÃO DO CONHECIMENTO" title={isNew ? "Criar questão" : "Editar questão"}
+        description="Escreva, classifique e confira como o conteúdo ficará durante a revisão."
+        actions={<><Button variant="outline" onClick={() => setPreview(!preview)}>{preview ? "Voltar ao editor" : "Pré-visualizar"}</Button><Button variant="ghost" onClick={async () => { await supabase().from("drafts").delete().eq("key", key); dirty.current = false; router.push("/library"); }}>Descartar</Button><Button disabled={busy} onClick={save}>Salvar questão</Button></>} />
       <p className="text-xs text-muted mb-2" aria-live="polite">{saved}</p>
       {preview ? (
         <Card className="space-y-3"><Md text={form.statement} cloze="hide" /><hr className="border-line" />
@@ -131,9 +129,10 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
           <Md text={form.explanation} /></Card>
       ) : (
         <div className="grid gap-5 xl:grid-cols-12 items-start">
-          <div className="xl:col-span-7 space-y-4 min-w-0">
-          <Card className="space-y-3 md:p-6">
-            <div className="flex flex-wrap gap-1">
+          <div className="xl:col-span-7 grid gap-4 lg:grid-cols-[minmax(0,1fr)_17rem] items-start min-w-0">
+          <Card className="space-y-4 md:!p-6">
+            <div className="flex items-center justify-between gap-3"><div><p className="eyebrow">CONTEÚDO</p><h2 className="font-semibold mt-1">O que você quer aprender?</h2></div><span className="text-[10px] text-muted">EDITOR</span></div>
+            <div className="flex flex-wrap gap-1 border-y border-line py-3">
               <Button variant="outline" onClick={() => wrap("**")}><b>N</b></Button>
               <Button variant="outline" onClick={() => wrap("_")}><i>I</i></Button>
               <Button variant="outline" onClick={() => wrap("\n- ", "")}>Lista</Button>
@@ -155,14 +154,17 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
               </fieldset>)}
             {area("explanation", "Explicação (opcional)")}
           </Card>
-          <aside className="space-y-4">
+          <aside className="space-y-4 lg:sticky lg:top-24">
           <Card className="space-y-3"><h2 className="text-sm font-semibold">Pré-visualização</h2>
             {form.statement ? <Md text={form.statement} cloze="hide" /> : <p className="text-sm text-muted">O enunciado aparece aqui enquanto você digita.</p>}
             {form.type === "mcq" && form.options.filter((o) => o.text).map((o, i) => <div key={o.id} className={`flex gap-2 rounded-lg border p-2 text-sm ${o.id === form.correct_option ? "border-success" : "border-line"}`}><b>{"ABCDEFGHIJ"[i]}</b><Md text={o.text} /></div>)}
           </Card>
           <Card className="grid gap-3">
-            <Select label="Tipo" value={form.type} onChange={(e) => set({ type: e.target.value as Form["type"] })}>
-              <option value="mcq">Múltipla escolha</option><option value="flashcard">Flashcard</option></Select>
+            <fieldset><legend className="text-xs font-semibold uppercase tracking-wider text-muted mb-2">Formato da questão</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {([{value:"mcq",label:"Múltipla escolha",hint:"Alternativas e gabarito"},{value:"flashcard",label:"Flashcard",hint:"Frente e verso"}] as const).map((item)=><button key={item.value} type="button" aria-pressed={form.type===item.value} onClick={()=>set({type:item.value})} className={`rounded-xl border p-3 text-left transition ${form.type===item.value?"border-fg bg-subtle ring-1 ring-fg":"border-line hover:bg-subtle"}`}><span className="block text-xs font-semibold">{item.label}</span><span className="block mt-1 text-[10px] text-muted leading-snug">{item.hint}</span></button>)}
+              </div>
+            </fieldset>
             <Select label="Matéria" value={form.subject_id} onChange={(e) => set({ subject_id: e.target.value, topic_id: null })}>
               <option value="">Selecione</option>{subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select>
             <Select label="Assunto" value={form.topic_id ?? ""} onChange={(e) => set({ topic_id: e.target.value || null })}>
