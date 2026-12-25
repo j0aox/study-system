@@ -6,7 +6,7 @@ mkdirSync("visual-review",{recursive:true});
 const now = new Date();
 const iso = (days = 0) => new Date(now.getTime() + days * 86400000).toISOString();
 const day = (days = 0) => iso(days).slice(0, 10);
-const uid = (n) => \`00000000-0000-4000-8000-\${String(n).padStart(12, "0")}\`;
+const uid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const user = { id: uid(99), aud: "authenticated", role: "authenticated", email: "demo@study-system.local", email_confirmed_at: iso(), app_metadata: { provider: "email", providers: ["email"] }, user_metadata: { full_name: "Estudante Demo" }, created_at: iso(-200) };
 const subjects = [
   { id: uid(1), name: "Nutrição Clínica", color: "#737373", icon: "book", position: 0, daily_limit: 30, priority: 1 },
@@ -110,15 +110,15 @@ for(const viewport of viewports){
   const encoded=Buffer.from(JSON.stringify(session)).toString("base64url");
   await context.addCookies([{name:"sb-localhost-auth-token",value:"base64-"+encoded,url:"http://localhost:3000",sameSite:"Lax"}]);
   const page=await context.newPage();
-  page.on("pageerror",e=>errors.push(\`\${viewport.name}: \${e.message}\`));
+  page.on("pageerror",e=>errors.push(`${viewport.name}: ${e.message}`));
   for(const route of routes){
     try{
-      await page.goto(\`http://localhost:3000\${route}\`,{waitUntil:"networkidle",timeout:30000});
+      await page.goto(`http://localhost:3000${route}`,{waitUntil:"networkidle",timeout:30000});
       await page.waitForTimeout(800);
       const file=route==="/"?"dashboard":route.slice(1).replaceAll("/","-");
-      await page.screenshot({path:\`visual-review/\${file}-\${viewport.name}.png\`,fullPage:true});
-      if((await page.locator("body").innerText()).includes("Não foi possível carregar")) errors.push(\`\${viewport.name} \${route}: load error visible\`);
-    }catch(e){errors.push(\`\${viewport.name} \${route}: \${e.message}\`);}
+      await page.screenshot({path:`visual-review/${file}-${viewport.name}.png`,fullPage:true});
+      if((await page.locator("body").innerText()).includes("Não foi possível carregar")) errors.push(`${viewport.name} ${route}: load error visible`);
+    }catch(e){errors.push(`${viewport.name} ${route}: ${e.message}`);}
   }
   await context.close();
 }
