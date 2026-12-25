@@ -1478,7 +1478,7 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
 }
 .ss-app:not([data-theme="dark"]) > .ss-main,
 .ss-app:not([data-theme="dark"]) > .ss-main > .ss-page-wrap {
-  background: #f1f0ee !important;
+  background: var(--ss-bg) !important;
 }
 
 
@@ -1597,3 +1597,83 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
 .ss-dashboard-layout.is-compact .ss-dashboard-metric{padding:12px}
 @media(max-width:900px){.ss-dashboard-blocks{grid-template-columns:1fr}.ss-dashboard-block.block-focus,.ss-dashboard-block.block-consistency{grid-column:auto}.ss-customizer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.ss-dashboard-welcome{align-items:flex-start;gap:14px;padding:20px}.ss-dashboard-toolbar{align-items:flex-start;flex-direction:column}.ss-dashboard-toolbar .ss-outline-button{width:100%;justify-content:center}.ss-customizer-grid{grid-template-columns:1fr}.ss-consistency-stats b{font-size:18px}.ss-activity-legend small{display:none}.ss-consistency-badge{font-size:9px}}
+
+
+/* Study System — identidade Lavanda restaurada para o painel */
+.ss-app,.ss-app[data-theme="light"]{
+  --ss-bg:#f8f5fa;
+  --ss-card:#ffffff;
+  --ss-panel:#ffffff;
+  --ss-text:#30243a;
+  --ss-muted:#7b7084;
+  --ss-border:#e8deef;
+  --ss-line:#f0eaf4;
+  --ss-accent:#934ac5;
+  --ss-accent-strong:#75439e;
+  --ss-accent-soft:#f0e8f6;
+  --ss-track:#e9e1ef;
+  --ss-chart-secondary:#b79acb;
+  --ss-success:#34785b;
+  --ss-success-soft:#eaf3ee;
+  --ss-danger:#a94f53;
+  --ss-danger-soft:#f8eeee;
+  --ss-warning:#98713d;
+  --ss-warning-soft:#f5f0e7;
+  --ss-shadow:0 1px 2px #30243a08,0 8px 24px #30243a08;
+  color-scheme:light;
+}
+.ss-app[data-theme="dark"]{
+  --ss-bg:#17131c;
+  --ss-card:#211b28;
+  --ss-panel:#1c1722;
+  --ss-text:#f3edf7;
+  --ss-muted:#b9adbf;
+  --ss-border:#3b3044;
+  --ss-line:#302638;
+  --ss-accent:#b88ad8;
+  --ss-accent-strong:#d0a9e9;
+  --ss-accent-soft:#34263f;
+  --ss-track:#44354e;
+  --ss-chart-secondary:#9d83ae;
+  --ss-success:#86b99d;
+  --ss-success-soft:#30483e;
+  --ss-danger:#d79595;
+  --ss-danger-soft:#50383c;
+  --ss-warning:#d4b27c;
+  --ss-warning-soft:#4b412f;
+  --ss-shadow:0 8px 26px #09060d55;
+  color-scheme:dark;
+}
+.ss-app > .ss-main,.ss-app > .ss-main > .ss-page-wrap{background:var(--ss-bg)}
+.ss-rail{background:#211b27;color:#d5cadc}
+.ss-brand{background:linear-gradient(145deg,#a779d0,#75459c);color:#fff;box-shadow:0 7px 18px #8f5eb344}
+.ss-rail-button{color:#b9aebf}
+.ss-rail-button:hover{background:#ffffff15;color:#fff}
+.ss-rail-button.is-active{background:#fff;color:#4a3659}
+.ss-nav-panel{background:var(--ss-panel);border-right-color:var(--ss-border)}
+.ss-nav-item{color:var(--ss-muted)}
+.ss-nav-item:hover{background:var(--ss-accent-soft);color:var(--ss-text)}
+.ss-nav-item.is-active{background:var(--ss-accent-soft);color:var(--ss-accent-strong)}
+.ss-nav-item.is-active:before{background:var(--ss-accent)}
+.ss-dashboard-welcome{border-color:var(--ss-border);background:linear-gradient(115deg,var(--ss-card) 0%,var(--ss-accent-soft) 100%)}
+.ss-dashboard-welcome-copy h1{color:var(--ss-text)}
+.ss-dashboard-welcome-copy>p,.ss-dashboard-date,.ss-dashboard-welcome-actions>span{color:var(--ss-muted)}
+.ss-dashboard-date svg{color:var(--ss-accent-strong)}
+.ss-focus-progress-track i{background:linear-gradient(90deg,var(--ss-accent-strong),var(--ss-accent))}
+.ss-activity-cell.level-1,.ss-activity-legend i.level-1{background:#e4d3f0}
+.ss-activity-cell.level-2,.ss-activity-legend i.level-2{background:#c6a5df}
+.ss-activity-cell.level-3,.ss-activity-legend i.level-3{background:#a36ac8}
+.ss-activity-cell.level-4,.ss-activity-legend i.level-4{background:#75439e}
+.ss-app[data-theme="dark"] .ss-dashboard-welcome{border-color:var(--ss-border);background:linear-gradient(115deg,#211b28 0%,#30213a 100%)}
+.ss-app[data-theme="dark"] .ss-dashboard-welcome-copy h1{color:var(--ss-text)}
+.ss-app[data-theme="dark"] .ss-dashboard-welcome-copy>p,.ss-app[data-theme="dark"] .ss-dashboard-date,.ss-app[data-theme="dark"] .ss-dashboard-welcome-actions>span{color:var(--ss-muted)}
+.ss-app[data-theme="dark"] .ss-welcome-decoration span{border-color:#b88ad855}
+.ss-app[data-theme="dark"] .ss-welcome-decoration span:nth-child(3){background:#604b6c99}
+.ss-app[data-theme="dark"] .ss-rail{background:#110d15;color:#d8c8e3}
+.ss-app[data-theme="dark"] .ss-nav-item.is-active{background:var(--ss-accent-soft);color:var(--ss-text)}
+.ss-app[data-theme="dark"] .ss-nav-item.is-active:before{background:var(--ss-accent)}
+.ss-app[data-theme="dark"] .ss-rail-button.is-active{background:#f3edf7;color:#4a3659}
+@media(prefers-reduced-motion:no-preference){
+  .ss-activity-cell{transition:transform .12s ease,outline-color .12s ease}
+  .ss-activity-cell:hover{transform:scale(1.2);outline:1px solid var(--ss-accent)}
+}
