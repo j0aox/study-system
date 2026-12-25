@@ -114,7 +114,6 @@ export default function Exams() {
           }}>Salvar configuração</Button>
         </div>
       </Card>}
-      </div>
     </div>
   );
 }
