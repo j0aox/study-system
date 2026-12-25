@@ -18,7 +18,7 @@ type Page = "Painel" | "Meu dia" | "Simulados" | "Calendário" | "Matérias" | "
 type Theme = "light" | "dark";
 type Question = { subject: string; topic: string; kind: "Múltipla escolha" | "Flashcard"; prompt: string; options?: string[]; answer: number; explanation: string; front?: string; back?: string };
 type DashboardSubject = { id: string; name: string; color: string; count: number; due: number; topics: number };
-type DashboardSnapshot = { pendingReviews: number; accuracy: number | null; studyMinutes: number; subjects: DashboardSubject[]; chart: { month: string; revisoes: number; novas: number }[] };
+type DashboardSnapshot = { pendingReviews: number; accuracy: number | null; studyMinutes: number; todayAnswered: number; subjects: DashboardSubject[]; chart: { month: string; revisoes: number; novas: number }[] };
 const subjects = [
   { name: "Bioquímica", color: "#6B8290", count: 82, due: 9, topics: ["Metabolismo energético", "Enzimas", "Vitaminas"] },
   { name: "Nutrição Clínica", color: "#9A8063", count: 64, due: 6, topics: ["Avaliação nutricional", "Terapia nutricional", "DRIs"] },
@@ -56,6 +56,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [dashboardLoading, setDashboardLoading] = useState(true);
   const [dashboardError, setDashboardError] = useState("");
   const [selectedDay, setSelectedDay] = useState(() => new Date().getDate());
+  const [dailyGoal, setDailyGoal] = useState(() => Number(window.localStorage.getItem("study-system:daily-goal")) || 30);
   const [monthView, setMonthView] = useState(false);
   const [chartView, setChartView] = useState<"chart" | "table">("chart");
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>(["Bioquímica", "Nutrição Clínica"]);
@@ -87,6 +88,10 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   useEffect(() => {
     window.localStorage.setItem("study-system:theme", theme);
   }, [theme]);
+
+  useEffect(() => {
+    window.localStorage.setItem("study-system:daily-goal", String(dailyGoal));
+  }, [dailyGoal]);
 
   useEffect(() => {
     window.localStorage.setItem("study-system:page", page);
@@ -162,6 +167,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
           pendingReviews: dueQuestionIds.size,
           accuracy: recentAnswers.length ? Math.round(correctAnswers / recentAnswers.length * 100) : null,
           studyMinutes: Math.round(studyMs / 60000),
+          todayAnswered: answerRows.filter(row => row.answered_at >= todayStart).length,
           subjects: subjectsData,
           chart,
         });
@@ -275,41 +281,63 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
 
   const greetingHour = currentTime.getHours();
   const greeting = greetingHour < 5 || greetingHour >= 18 ? "Boa noite" : greetingHour < 12 ? "Bom dia" : "Boa tarde";
+  const greetingHour = currentTime.getHours();
+  const greeting = greetingHour < 5 || greetingHour >= 18 ? "Boa noite" : greetingHour < 12 ? "Bom dia" : "Boa tarde";
+  const todayAnswered = dashboardData?.todayAnswered ?? 0;
+  const dailyProgress = Math.min(100, Math.round(todayAnswered / Math.max(1, dailyGoal) * 100));
   const dashboard = <>
-    {pageHeader("PAINEL · " + greeting.toLocaleUpperCase("pt-BR"), greeting + ", " + displayName + ".", "Este é o seu espaço de estudo. Acompanhe suas revisões, organize a rotina e veja seu progresso.", <div className="ss-heading-actions"><button className="ss-outline-button" onClick={() => setSearchOpen(true)}><RiSearchLine size={16} />Buscar <kbd>Ctrl K</kbd></button><button className="ss-outline-button" onClick={() => navigate("Meu dia")}><RiTargetLine size={16} />Meta: 12/30</button><button className="ss-outline-button" onClick={() => notify("Você está em dia com as notificações.")}><RiNotification3Line size={16} />1</button><ActionButton onPress={() => navigate("Questões")}><RiAddLine size={16} />Nova pergunta</ActionButton></div>)}
-    <section className="ss-metrics-grid ss-dashboard-kpis">
-      <article className="ss-metric-card metric-hot"><span>Revisões pendentes</span><b>{dashboardLoading ? "…" : dashboardData?.pendingReviews ?? "—"}</b><small>Cartões vencidos ou previstos para agora</small></article>
-      <article className="ss-metric-card"><span>Taxa de acerto</span><b>{dashboardLoading ? "…" : dashboardData?.accuracy == null ? "—" : `${dashboardData.accuracy}%`}</b><small>Respostas dos últimos 30 dias</small></article>
-      <article className="ss-metric-card"><span>Tempo estudado hoje</span><b>{dashboardLoading ? "…" : `${dashboardData?.studyMinutes ?? 0} min`}</b><small>Tempo registrado nas sessões de hoje</small></article>
+    <section className="ss-dashboard-welcome">
+      <div className="ss-dashboard-welcome-copy">
+        <span className="ss-overline">SEU ESPAÇO DE APRENDIZAGEM</span>
+        <h1>{greeting}, {displayName.split(/\s+/)[0]}.</h1>
+        <p>Um passo de cada vez. Veja suas prioridades e continue de onde parou.</p>
+        <div className="ss-dashboard-date"><CalendarDays size={15} />{currentTime.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</div>
+      </div>
+      <div className="ss-dashboard-welcome-actions">
+        <ActionButton onPress={() => startSession()}><RiPlayFill size={16} />Começar a estudar</ActionButton>
+        <span>Seu ritmo, no seu tempo.</span>
+      </div>
+      <div className="ss-welcome-decoration" aria-hidden="true"><span /><span /><span /></div>
     </section>
-    <div className="ss-dashboard-quick">
-      <button onClick={() => navigate("Questões")}><RiAddLine size={16} />Nova pergunta</button>
-      <button onClick={() => navigate("Matérias")}><RiBookOpenLine size={16} />Nova matéria</button>
-      <button onClick={() => navigate("Meu dia")}><RiTargetLine size={16} />Personalizar hoje</button>
-      <button onClick={() => navigate("Estatísticas")}><RiBarChartBoxLine size={16} />Estatísticas</button>
-    </div>
-    <div className="ss-dashboard-grid">
+
+    <section className="ss-dashboard-metrics" aria-label="Resumo de desempenho">
+      <article className="ss-dashboard-metric"><span className="ss-dashboard-metric-icon"><RiFlashlightLine size={17} /></span><div><small>Revisões pendentes</small><b>{dashboardLoading ? "…" : dashboardData?.pendingReviews ?? "—"}</b><span>Cartões com revisão vencida</span></div></article>
+      <article className="ss-dashboard-metric"><span className="ss-dashboard-metric-icon"><RiTargetLine size={17} /></span><div><small>Taxa de acerto</small><b>{dashboardLoading ? "…" : dashboardData?.accuracy == null ? "—" : dashboardData.accuracy + "%"}</b><span>Últimos 30 dias</span></div></article>
+      <article className="ss-dashboard-metric"><span className="ss-dashboard-metric-icon"><RiTimeLine size={17} /></span><div><small>Tempo de estudo hoje</small><b>{dashboardLoading ? "…" : (dashboardData?.studyMinutes ?? 0) + " min"}</b><span>Tempo registrado em sessões</span></div></article>
+    </section>
+
+    <section className="ss-dashboard-focus ss-surface">
+      <div className="ss-dashboard-focus-main">
+        <div className="ss-section-heading"><div><span className="ss-overline">OBJETIVO DIÁRIO</span><h3>Foco de hoje</h3><p>Acompanhe seu progresso de aprendizagem.</p></div><span className="ss-focus-status"><i />{dailyProgress >= 100 ? "Meta alcançada" : "Em andamento"}</span></div>
+        <div className="ss-focus-progress-row"><strong>{dashboardLoading ? "—" : todayAnswered}<small> / {dailyGoal} respostas</small></strong><b>{dashboardLoading ? "—" : dailyProgress + "%"}</b></div>
+        <div className="ss-focus-progress-track"><i style={{ width: dailyProgress + "%" }} /></div>
+        <div className="ss-focus-bottom"><span>{dashboardLoading ? "Carregando atividade…" : todayAnswered >= dailyGoal ? "Você concluiu a meta de hoje." : "Faltam " + Math.max(0, dailyGoal - todayAnswered) + " respostas para sua meta."}</span><div className="ss-goal-controls" aria-label="Ajustar meta diária"><button type="button" onClick={() => setDailyGoal(value => Math.max(5, value - 5))} aria-label="Diminuir meta em cinco">−</button><span>Meta: {dailyGoal}</span><button type="button" onClick={() => setDailyGoal(value => Math.min(100, value + 5))} aria-label="Aumentar meta em cinco">+</button></div></div>
+      </div>
+      <div className="ss-dashboard-focus-action"><span className="ss-focus-action-icon"><RiBookOpenLine size={22} /></span><b>Pronto para continuar?</b><p>Retome suas questões e avance no seu próprio ritmo.</p><ActionButton fullWidth onPress={() => navigate("Meu dia")}>Organizar sessão <RiArrowRightLine size={15} /></ActionButton></div>
+    </section>
+
+    <div className="ss-dashboard-grid ss-dashboard-grid-new">
       <section className="ss-surface ss-agenda-card">
-        <div className="ss-section-heading"><div><h3>Agenda de estudo</h3><p>{currentTime.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}</p></div><button className="ss-text-button" onClick={() => setMonthView(value => !value)}>{monthView ? "Ver semana" : "Ver mês"}</button></div>
-        <div className={"ss-calendar " + (monthView ? "is-month" : "")}>{monthView && ["D","S","T","Q","Q","S","S"].map((day,index) => <span className="ss-weekday" key={index}>{day}</span>)}{allDays.map(day => <button key={day} onClick={() => setSelectedDay(day)} className={"ss-calendar-day " + (selectedDay === day ? "is-selected" : "") + (savedEvents.some(event => event.day === day) ? " has-activity" : "")}><small>{monthView ? "" : ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"][(day + 1) % 7]}</small><b>{day}</b></button>)}</div>
-        <div className="ss-agenda-divider"><div><h4>Agenda e revisões · dia {selectedDay}</h4></div><button className="ss-add-event" onClick={() => setEventOpen(true)}><RiAddLine size={16} />Evento</button></div>
+        <div className="ss-section-heading"><div><span className="ss-overline">PLANEJAMENTO</span><h3>Agenda de estudo</h3><p>{currentTime.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}</p></div><button className="ss-text-button" onClick={() => setMonthView(value => !value)}>{monthView ? "Ver semana" : "Ver mês"}</button></div>
+        <div className={"ss-calendar " + (monthView ? "is-month" : "")}>{monthView && ["D","S","T","Q","Q","S","S"].map((day,index) => <span className="ss-weekday" key={index}>{day}</span>)}{allDays.map(day => <button key={day} onClick={() => setSelectedDay(day)} className={"ss-calendar-day " + (selectedDay === day ? "is-selected" : "") + (savedEvents.some(event => event.day === day) ? " has-activity" : "")}><small>{monthView ? "" : ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"][new Date(currentTime.getFullYear(), currentTime.getMonth(), day).getDay()]}</small><b>{day}</b></button>)}</div>
+        <div className="ss-agenda-divider"><div><span className="ss-overline">COMPROMISSOS</span><h4>Dia {selectedDay}</h4></div><button className="ss-add-event" onClick={() => setEventOpen(true)}><RiAddLine size={15} />Adicionar</button></div>
         <div className="ss-timeline">
-          
           {savedEvents.filter(event => event.day === selectedDay).map(event => <div className="ss-timeline-item" key={event.id}><i className="timeline-amber" /><div><small>{event.time} · {event.type.toUpperCase()}</small><b>{event.title}</b><span>Compromisso adicionado por você</span></div><button onClick={() => setSavedEvents(current => current.filter(item => item.id !== event.id))} aria-label="Remover evento"><RiCloseLine /></button></div>)}
           {savedEvents.every(event => event.day !== selectedDay) && <p className="ss-empty-day">Nenhuma atividade planejada para este dia.</p>}
         </div>
       </section>
       <div className="ss-dashboard-side">
         <section className="ss-surface ss-chart-card">
-          <div className="ss-section-heading"><div><h3>Carga de estudo</h3><p>Questões cadastradas e revisões FSRS por mês</p></div><div className="ss-chart-tabs" role="tablist" aria-label="Visualização da carga de estudo"><button type="button" role="tab" aria-selected={chartView === "chart"} className={chartView === "chart" ? "is-active" : ""} onClick={() => setChartView("chart")}>Gráfico</button><button type="button" role="tab" aria-selected={chartView === "table"} className={chartView === "table" ? "is-active" : ""} onClick={() => setChartView("table")}>Tabela</button></div></div>
+          <div className="ss-section-heading"><div><span className="ss-overline">CONSISTÊNCIA</span><h3>Carga de estudo</h3><p>Questões cadastradas e revisões FSRS por mês</p></div><div className="ss-chart-tabs" role="tablist" aria-label="Visualização da carga de estudo"><button type="button" role="tab" aria-selected={chartView === "chart"} className={chartView === "chart" ? "is-active" : ""} onClick={() => setChartView("chart")}>Gráfico</button><button type="button" role="tab" aria-selected={chartView === "table"} className={chartView === "table" ? "is-active" : ""} onClick={() => setChartView("table")}>Tabela</button></div></div>
           {chartView === "chart" ? <>
             <div className="ss-chart-legend"><span><i className="legend-main" />Revisões FSRS</span><span><i className="legend-soft" />Novas questões</span></div>
             {dashboardError ? <p className="ss-empty-day">Não foi possível carregar o histórico: {dashboardError}</p> : dashboardLoading ? <p className="ss-empty-day">Carregando histórico...</p> : chartData.every(row => row.revisoes === 0 && row.novas === 0) ? <p className="ss-empty-day">Ainda não há atividade registrada para exibir.</p> : <div className="ss-chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData} margin={{ top: 8, right: 4, left: -24, bottom: 0 }}><defs><linearGradient id="reviewFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--ss-accent)" stopOpacity={0.18} /><stop offset="100%" stopColor="var(--ss-accent)" stopOpacity={0.01} /></linearGradient></defs><CartesianGrid strokeDasharray="3 5" vertical={false} stroke="var(--ss-border)" /><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "var(--ss-muted)", fontSize: 10 }} /><YAxis axisLine={false} tickLine={false} tick={{ fill: "var(--ss-muted)", fontSize: 10 }} /><RechartsTooltip contentStyle={{ borderRadius: 10, border: "1px solid var(--ss-border)", background: "var(--ss-card)", color: "var(--ss-text)", fontSize: 12 }} /><Area type="monotone" dataKey="revisoes" name="Revisões FSRS" stroke="var(--ss-accent)" strokeWidth={2.5} fill="url(#reviewFill)" /><Area type="monotone" dataKey="novas" name="Novas questões" stroke="var(--ss-chart-secondary)" strokeWidth={2} fill="transparent" strokeDasharray="5 4" /></AreaChart></ResponsiveContainer></div>}
           </> : <div className="ss-chart-table-wrap"><table className="ss-data-table"><thead><tr><th>Mês</th><th>Revisões FSRS</th><th>Novas questões</th></tr></thead><tbody>{chartData.map(row => <tr key={row.month}><th scope="row">{row.month}</th><td>{row.revisoes}</td><td>{row.novas}</td></tr>)}</tbody></table></div>}
         </section>
         <section className="ss-surface ss-subject-card">
-          <div className="ss-section-heading"><div><h3>Distribuição por matéria</h3></div><button className="ss-more-button" onClick={() => navigate("Matérias")}><RiMore2Fill /></button></div>
-          {dashboardSubjects.map(subject => <button key={subject.id} className="ss-subject-row" onClick={() => { setSelectedSubjects([subject.name]); navigate("Meu dia"); }}><i style={{ background: subject.color }} /><span><b>{subject.name}</b><small>{subject.count} questões · {subject.topics} assuntos</small></span><span className="ss-subject-due">{subject.due}<small>pendentes</small></span><RiArrowRightSLine /></button>)}{!dashboardLoading && dashboardSubjects.length === 0 && <p className="ss-empty-day">Cadastre uma matéria para visualizar a distribuição.</p>}
+          <div className="ss-section-heading"><div><span className="ss-overline">CONTEÚDO</span><h3>Matérias</h3><p>Seu acervo de questões por disciplina.</p></div><button className="ss-more-button" onClick={() => navigate("Matérias")} aria-label="Ver matérias"><RiArrowRightLine /></button></div>
+          {dashboardSubjects.map(subject => <button key={subject.id} className="ss-subject-row" onClick={() => { setSelectedSubjects([subject.name]); navigate("Meu dia"); }}><i style={{ background: subject.color }} /><span><b>{subject.name}</b><small>{subject.count} questões · {subject.topics} assuntos</small></span><span className="ss-subject-due">{subject.due}<small>pendentes</small></span><RiArrowRightSLine /></button>)}
+          {!dashboardLoading && dashboardSubjects.length === 0 && <p className="ss-empty-day">Cadastre uma matéria para visualizar sua distribuição.</p>}
         </section>
       </div>
     </div>
