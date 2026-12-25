@@ -266,7 +266,9 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     const container = activityScrollRef.current;
     const todayCell = todayActivityRef.current;
     if (!container || !todayCell || dashboardLoading) return;
-    container.scrollLeft = Math.max(0, todayCell.offsetLeft - container.offsetLeft - container.clientWidth + todayCell.offsetWidth + 12);
+    const cellRight = todayCell.getBoundingClientRect().right;
+    const containerRight = container.getBoundingClientRect().right;
+    container.scrollLeft = Math.max(0, container.scrollLeft + cellRight - containerRight + 12);
   }, [dashboardLoading, dashboardData?.activeDays.length, currentTime.getDate()]);
 
   const notify = (message: string) => {
