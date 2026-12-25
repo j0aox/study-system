@@ -85,10 +85,12 @@ const server=http.createServer((req,res)=>{
   }
   if(url.pathname.startsWith("/rest/v1/")) {
     const table=url.pathname.split("/").pop(); const rows=tables[table]??[];
-    if(req.method==="GET") {
+    if(req.method==="GET"||req.method==="HEAD") {
       const result=filtered(rows,url);
       const count=rows.length;
-      const headers=url.searchParams.has("select")&&req.headers.prefer?.includes("count=exact")?{"content-range":\`0-\${Math.max(0,result.length-1)}/\${count}\`}:{};
+      const headers=url.searchParams.has("select")&&req.headers.prefer?.includes("count=exact")?{"content-range":`0-${Math.max(0,result.length-1)}/${count}`}:{};
+      if(req.method==="HEAD") { res.writeHead(200,headers); return res.end(); }
+      if(req.headers.accept?.includes("application/vnd.pgrst.object+json")) return result.length ? send(200,result[0],headers) : send(406,{code:"PGRST116",message:"No rows found"},headers);
       return send(200,result,headers);
     }
     if(req.method==="POST") return send(201,[]);
