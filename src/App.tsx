@@ -13,6 +13,9 @@ import {
 import { ActionButton } from "./components/ui/action-button";
 import { dedupeKey, parseFile, guessMapping, fieldNames, convert, FIELD_LABELS, MAX_FILE_BYTES, type Field, type Mapping, type Raw, type Item } from "./lib/importer";
 import { supabase } from "./lib/supabase";
+import { review as scheduleReview, affectsSchedule } from "./lib/fsrs";
+import { DEFAULT_PREFS } from "./lib/prefs";
+import type { CardRow, SessionKind } from "./lib/types";
 import { Activity, BookOpen, BookMarked, CalendarDays, ChartNoAxesColumn, CircleHelp, FileQuestion, FolderOpen, LayoutDashboard, Settings2, Sun, Moon, Upload, Flag, Target } from "lucide-react";
 
 type Page = "Painel" | "Meu dia" | "Simulados" | "Calendário" | "Matérias" | "Questões" | "Biblioteca" | "Importar" | "Estatísticas" | "Caderno de erros" | "Metas";
@@ -25,7 +28,7 @@ const accentOptions: { id: Accent; label: string; color: string }[] = [
   { id: "orquidea", label: "Orquídea", color: "#a3248f" },
   { id: "ardosia", label: "Ardósia", color: "#475569" },
 ];
-type Question = { subject: string; topic: string; kind: "Múltipla escolha" | "Flashcard"; prompt: string; options?: string[]; answer: number; explanation: string; front?: string; back?: string };
+type Question = { subject: string; topic: string; kind: "Múltipla escolha" | "Flashcard"; prompt: string; options?: string[]; answer: number; explanation: string; front?: string; back?: string; id?: string; subject_id?: string; topic_id?: string | null; optionIds?: string[]; cardState?: CardRow | null };
 type ExamQuestion = Question & { id: string; optionIds: string[] };
 type WorkspaceQuestion = { id: string; type: "mcq" | "flashcard"; statement: string; back: string; options: { id: string; text: string }[]; correct_option: string | null; explanation: string; notes: string; subject_id: string; topic_id: string | null; tags: string[]; difficulty: number; source: string; favorite: boolean; created_at: string; subjects?: { name: string } | null; topics?: { name: string } | null };
 type QuestionDraft = { id?: string; type: "mcq" | "flashcard"; statement: string; back: string; options: string[]; correctIndex: number; explanation: string; subject_id: string; topic_id: string; tags: string; difficulty: number; source: string };
@@ -98,11 +101,15 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   });
   const [monthView, setMonthView] = useState(false);
   const [chartView, setChartView] = useState<"chart" | "table">("chart");
-  const [selectedSubjects, setSelectedSubjects] = useState<string[]>(["Bioquímica", "Nutrição Clínica"]);
+  const [selectedSubjects, setSelectedSubjects] = useState<string[]>([]);
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
   const [builderTab, setBuilderTab] = useState("Matérias");
   const [session, setSession] = useState(false);
-  const [sessionQuestions, setSessionQuestions] = useState<Question[]>(questions);
+  const [sessionQuestions, setSessionQuestions] = useState<Question[]>([]);
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [activeSessionKind, setActiveSessionKind] = useState<SessionKind>("review");
+  const sessionStartedAt = useRef(0);
+  const sessionQuestionStartedAt = useRef(0);
   const [sessionIndex, setSessionIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
