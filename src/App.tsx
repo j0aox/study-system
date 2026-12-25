@@ -11,6 +11,7 @@ import {
   RiLogoutBoxRLine, RiNotification3Line, RiSparkling2Line
 } from "@remixicon/react";
 import { ActionButton } from "./components/ui/action-button";
+import { dedupeKey, parseFile, guessMapping, fieldNames, convert, FIELD_LABELS, MAX_FILE_BYTES, revalidate, type Field, type Mapping, type Raw, type Item } from "./lib/importer";
 import { supabase } from "./lib/supabase";
 import { Activity, BookOpen, BookMarked, CalendarDays, ChartNoAxesColumn, CircleHelp, FileQuestion, FolderOpen, LayoutDashboard, Settings2, Sun, Moon, Upload, Flag, Target } from "lucide-react";
 
@@ -25,7 +26,9 @@ const accentOptions: { id: Accent; label: string; color: string }[] = [
   { id: "ardosia", label: "Ardósia", color: "#475569" },
 ];
 type Question = { subject: string; topic: string; kind: "Múltipla escolha" | "Flashcard"; prompt: string; options?: string[]; answer: number; explanation: string; front?: string; back?: string };
-type WorkspaceQuestion = { id: string; type: "mcq" | "flashcard"; statement: string; subject_id: string; topic_id: string | null; created_at: string; subjects?: { name: string } | null; topics?: { name: string } | null };
+type WorkspaceQuestion = { id: string; type: "mcq" | "flashcard"; statement: string; back: string; options: { id: string; text: string }[]; correct_option: string | null; explanation: string; notes: string; subject_id: string; topic_id: string | null; tags: string[]; difficulty: number; source: string; favorite: boolean; created_at: string; subjects?: { name: string } | null; topics?: { name: string } | null };
+type QuestionDraft = { id?: string; type: "mcq" | "flashcard"; statement: string; back: string; options: string[]; correctIndex: number; explanation: string; subject_id: string; topic_id: string; tags: string; difficulty: number; source: string };
+type ImportRow = Item & { skip: boolean; duplicate: boolean };
 type WorkspaceError = { question_id: string; answered_at: string; questions: { statement: string; subject_id: string; topic_id: string | null; subjects?: { name: string } | null; topics?: { name: string } | null } | null };
 
 type DashboardSubject = { id: string; name: string; color: string; count: number; due: number; topics: number; answered: number; correct: number; accuracy: number | null };
@@ -35,6 +38,7 @@ const subjects = [
   { name: "Nutrição Clínica", color: "#9A8063", count: 64, due: 6, topics: ["Avaliação nutricional", "Terapia nutricional", "DRIs"] },
   { name: "Avaliação Nutricional", color: "#78877A", count: 48, due: 3, topics: ["Antropometria", "Composição corporal", "ASG-PPP"] },
 ];
+const emptyQuestionDraft = (): QuestionDraft => ({ type: "mcq", statement: "", back: "", options: ["", "", "", ""], correctIndex: 0, explanation: "", subject_id: "", topic_id: "", tags: "", difficulty: 2, source: "manual" });
 const questions: Question[] = [
   { subject: "Bioquímica", topic: "Metabolismo energético", kind: "Múltipla escolha", prompt: "Qual é o saldo líquido de ATP produzido na glicólise por molécula de glicose?", options: ["1 ATP", "2 ATP", "4 ATP", "36 ATP"], answer: 1, explanation: "A glicólise consome 2 ATP nas etapas iniciais e produz 4 ATP por fosforilação em nível de substrato. O saldo líquido é de 2 ATP." },
   { subject: "Nutrição Clínica", topic: "DRIs", kind: "Flashcard", prompt: "O que representa a EAR (Estimated Average Requirement)?", answer: 0, explanation: "É o valor de ingestão estimado para atender à necessidade de 50% dos indivíduos saudáveis de determinado estágio de vida e sexo.", front: "Defina EAR nas Dietary Reference Intakes.", back: "Necessidade média estimada para atender 50% dos indivíduos saudáveis de um grupo." },
@@ -128,6 +132,14 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [weeklyGoal, setWeeklyGoal] = useState(() => Number(window.localStorage.getItem("study-system:weekly-goal")) || 120);
   const [importFileName, setImportFileName] = useState("");
   const [importPreview, setImportPreview] = useState<{ count: number; error: string } | null>(null);
+  const [questionEditor, setQuestionEditor] = useState<QuestionDraft | null>(null);
+  const [questionSaving, setQuestionSaving] = useState(false);
+  const [importData, setImportData] = useState<{ name: string; format: "json" | "csv"; records: Raw[] } | null>(null);
+  const [importMapping, setImportMapping] = useState<Mapping>({});
+  const [importRows, setImportRows] = useState<ImportRow[]>([]);
+  const [importSubject, setImportSubject] = useState("");
+  const [importTopic, setImportTopic] = useState("");
+  const [importBusy, setImportBusy] = useState(false);
   const [workspaceQuestions, setWorkspaceQuestions] = useState<WorkspaceQuestion[]>([]);
   const [workspaceQuestionsLoading, setWorkspaceQuestionsLoading] = useState(true);
   const [workspaceErrors, setWorkspaceErrors] = useState<WorkspaceError[]>([]);
@@ -142,7 +154,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     let active = true;
     const loadQuestions = async () => {
       const { data, error } = await client.from("questions")
-        .select("id,type,statement,subject_id,topic_id,created_at,subjects(name),topics(name)")
+        .select("id,type,statement,back,options,correct_option,explanation,notes,subject_id,topic_id,tags,difficulty,source,favorite,created_at,subjects(name),topics(name)")
         .is("deleted_at", null).order("created_at", { ascending: false }).limit(500);
       if (!active) return;
       if (error) { setWorkspaceQuestionsLoading(false); return; }
@@ -341,6 +353,127 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     const containerRight = container.getBoundingClientRect().right;
     container.scrollLeft = Math.max(0, container.scrollLeft + cellRight - containerRight + 12);
   }, [dashboardLoading, dashboardData?.activeDays.length, currentTime.getDate()]);
+
+  const refreshWorkspaceQuestions = async () => {
+    if (!supabase) return;
+    const { data, error } = await supabase.from("questions")
+      .select("id,type,statement,back,options,correct_option,explanation,notes,subject_id,topic_id,tags,difficulty,source,favorite,created_at,subjects(name),topics(name)")
+      .is("deleted_at", null).order("created_at", { ascending: false }).limit(500);
+    if (error) throw new Error(error.message);
+    setWorkspaceQuestions((data ?? []) as unknown as WorkspaceQuestion[]);
+  };
+  const saveWorkspaceQuestion = async () => {
+    if (!supabase || !questionEditor) return;
+    const draft = questionEditor;
+    if (!draft.statement.trim()) return notify("Informe o enunciado da questão.");
+    if (!draft.subject_id) return notify("Selecione uma matéria.");
+    const options = draft.type === "mcq"
+      ? draft.options.map((text, index) => ({ id: "abcdefghij"[index], text: text.trim() })).filter(option => option.text)
+      : [];
+    if (draft.type === "mcq" && (options.length < 2 || !options.some(option => option.id === "abcdefghij"[draft.correctIndex])))
+      return notify("Preencha ao menos duas alternativas e marque a correta.");
+    if (draft.type === "flashcard" && !draft.back.trim() && !/\\{\\{c\\d+::/.test(draft.statement))
+      return notify("Preencha a resposta do flashcard.");
+    setQuestionSaving(true);
+    try {
+      const tags = [...new Set(draft.tags.split(",").map(tag => tag.trim()).filter(Boolean))];
+      const row = {
+        type: draft.type, statement: draft.statement.trim(), back: draft.type === "flashcard" ? draft.back.trim() : "",
+        options, correct_option: draft.type === "mcq" ? "abcdefghij"[draft.correctIndex] : null,
+        explanation: draft.explanation.trim(), notes: "", subject_id: draft.subject_id, topic_id: draft.topic_id || null,
+        tags, difficulty: draft.difficulty, source: draft.source.trim(), dedupe_key: dedupeKey(draft.statement),
+      };
+      const result = draft.id
+        ? await supabase.from("questions").update(row).eq("id", draft.id)
+        : await supabase.from("questions").insert(row);
+      if (result.error) throw new Error(result.error.message);
+      if (tags.length) {
+        const tagResult = await supabase.from("tags").upsert(tags.map(name => ({ name })), { onConflict: "user_id,name", ignoreDuplicates: true });
+        if (tagResult.error) throw new Error(tagResult.error.message);
+      }
+      await refreshWorkspaceQuestions();
+      setQuestionEditor(null);
+      notify(draft.id ? "Questão atualizada." : "Questão criada.");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Não foi possível salvar a questão.");
+    } finally { setQuestionSaving(false); }
+  };
+  const openQuestionEditor = (question?: WorkspaceQuestion) => {
+    if (!question) {
+      setQuestionEditor({ ...emptyQuestionDraft(), subject_id: dashboardSubjects[0]?.id ?? "" });
+      return;
+    }
+    const options = (question.options ?? []).map(option => option.text);
+    const correctIndex = Math.max(0, (question.options ?? []).findIndex(option => option.id === question.correct_option));
+    setQuestionEditor({
+      id: question.id, type: question.type, statement: question.statement, back: question.back ?? "",
+      options: question.type === "mcq" ? [...options, "", "", "", ""].slice(0, Math.max(4, options.length)) : ["", "", "", ""],
+      correctIndex, explanation: question.explanation ?? "", subject_id: question.subject_id, topic_id: question.topic_id ?? "",
+      tags: (question.tags ?? []).join(", "), difficulty: question.difficulty ?? 2, source: question.source ?? "",
+    });
+  };
+  const removeWorkspaceQuestion = async (question: WorkspaceQuestion) => {
+    if (!supabase || !window.confirm("Mover esta questão para a lixeira? O histórico de respostas será preservado.")) return;
+    const { error } = await supabase.from("questions").update({ deleted_at: new Date().toISOString() }).eq("id", question.id);
+    if (error) notify(error.message);
+    else { setWorkspaceQuestions(current => current.filter(item => item.id !== question.id)); notify("Questão movida para a lixeira."); }
+  };
+  const rebuildImportRows = (records: Raw[], mapping: Mapping, known: Set<string>) => {
+    const seen = new Set<string>();
+    setImportRows(records.map(record => {
+      const item = convert(record, mapping);
+      const key = dedupeKey(item.statement);
+      const duplicate = Boolean(key && (known.has(key) || seen.has(key)));
+      seen.add(key);
+      return { ...item, duplicate, skip: duplicate || item.errors.length > 0 };
+    }));
+  };
+  const chooseImportFile = async (file: File) => {
+    if (!supabase) return notify("O banco de dados não está configurado.");
+    try {
+      if (file.size > MAX_FILE_BYTES) throw new Error("Arquivo maior que 5 MB.");
+      const parsed = parseFile(file.name, await file.text());
+      const { data, error } = await supabase.from("questions").select("statement").is("deleted_at", null).limit(10000);
+      if (error) throw new Error(error.message);
+      const known = new Set((data ?? []).map(row => dedupeKey(row.statement)));
+      const mapping = guessMapping(parsed.records);
+      setImportData({ name: file.name, ...parsed });
+      setImportMapping(mapping);
+      rebuildImportRows(parsed.records, mapping, known);
+      setImportFileName(file.name);
+      setImportSubject(dashboardSubjects[0]?.id ?? "");
+      setImportTopic("");
+      setImportPreview({ count: parsed.records.length, error: "" });
+    } catch (error) {
+      setImportData(null); setImportRows([]);
+      setImportPreview({ count: 0, error: error instanceof Error ? error.message : "Falha ao interpretar o arquivo." });
+    }
+  };
+  const runImport = async () => {
+    if (!supabase || !importData) return;
+    if (!importSubject) return notify("Selecione a matéria de destino.");
+    const ready = importRows.filter(row => !row.skip && !row.errors.length);
+    if (!ready.length) return notify("Não há questões válidas selecionadas para importar.");
+    setImportBusy(true);
+    try {
+      const items = ready.map(({ errors, skip, duplicate, ...item }) => ({
+        ...item, subject_id: importSubject, topic_id: importTopic || null,
+        source: importData.name, dedupe_key: dedupeKey(item.statement),
+      }));
+      const report = importRows.flatMap((row, index) => row.skip || row.errors.length
+        ? [{ line: index + 1, errors: row.errors.length ? row.errors : [row.duplicate ? "Duplicata ignorada" : "Desmarcada"] }]
+        : []);
+      const { error } = await supabase.rpc("import_questions", {
+        p_filename: importData.name, p_format: importData.format, p_items: items, p_errors: report,
+      });
+      if (error) throw new Error(error.message);
+      await refreshWorkspaceQuestions();
+      notify(`${items.length} questões importadas com sucesso.`);
+      setImportData(null); setImportRows([]); setImportPreview(null); setImportFileName("");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Falha ao importar as questões.");
+    } finally { setImportBusy(false); }
+  };
 
   const notify = (message: string) => {
     setToast(message);
@@ -631,9 +764,9 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   </>;
 
   const questionsPage = <>
-    {pageHeader("ACERVO DE QUESTÕES", "Perguntas e respostas", "Consulte, filtre e organize os itens usados nas suas sessões de estudo.", <ActionButton onPress={() => notify("O editor de questões será integrado ao cadastro do banco na próxima etapa.")}><RiAddLine size={16} />Nova questão</ActionButton>)}
+    {pageHeader("ACERVO DE QUESTÕES", "Perguntas e respostas", "Consulte, filtre e organize os itens usados nas suas sessões de estudo.", <ActionButton onPress={() => openQuestionEditor()}><RiAddLine size={16} />Nova questão</ActionButton>)}
     <section className="ss-surface ss-workspace-toolbar ss-question-toolbar"><div className="ss-search-field"><RiSearchLine /><input value={questionSearch} onChange={event => setQuestionSearch(event.target.value)} placeholder="Buscar enunciado, matéria ou assunto..." /></div><select value={questionKindFilter} onChange={event => setQuestionKindFilter(event.target.value)} aria-label="Filtrar tipo"><option>Todas</option><option>Flashcard</option><option>Múltipla escolha</option></select><span className="ss-result-count">{filteredQuestionBank.length} resultados</span></section>
-    <section className="ss-surface ss-workspace-card"><div className="ss-section-heading"><div><span className="ss-overline">LISTA DE QUESTÕES</span><h3>Seu acervo</h3><p>Itens de demonstração disponíveis nesta versão.</p></div></div><div className="ss-question-list">{filteredQuestionBank.map(question => <article className="ss-question-row" key={question.id}><span className="ss-question-type-icon">{question.type === "flashcard" ? <RiBookmarkLine /> : <RiFileList3Line />}</span><div className="ss-question-row-copy"><b>{question.statement}</b><span>{question.subjects?.name ?? "Sem matéria"} <i>·</i> {question.topics?.name ?? "Sem assunto"}</span></div><span className="ss-type-pill">{question.type === "flashcard" ? "Flashcard" : "Múltipla escolha"}</span></article>)}{workspaceQuestionsLoading && <div className="ss-workspace-empty">Carregando questões…</div>}{!workspaceQuestionsLoading && !filteredQuestionBank.length && <div className="ss-workspace-empty"><b>Nenhuma questão encontrada</b><p>{workspaceQuestions.length ? "Altere os termos ou o tipo selecionado." : "Importe ou cadastre questões para preencher seu acervo."}</p></div>}</div></section>
+    <section className="ss-surface ss-workspace-card"><div className="ss-section-heading"><div><span className="ss-overline">LISTA DE QUESTÕES</span><h3>Seu acervo</h3><p>Questões cadastradas na sua conta. Você pode criar, editar e enviar itens à lixeira.</p></div></div><div className="ss-question-list">{filteredQuestionBank.map(question => <article className="ss-question-row" key={question.id}><span className="ss-question-type-icon">{question.type === "flashcard" ? <RiBookmarkLine /> : <RiFileList3Line />}</span><div className="ss-question-row-copy"><b>{question.statement}</b><span>{question.subjects?.name ?? "Sem matéria"} <i>·</i> {question.topics?.name ?? "Sem assunto"}</span></div><span className="ss-type-pill">{question.type === "flashcard" ? "Flashcard" : "Múltipla escolha"}</span><div className="ss-question-row-actions"><button type="button" onClick={() => openQuestionEditor(question)}>Editar</button><button type="button" onClick={() => removeWorkspaceQuestion(question)}>Excluir</button></div></article>)}{workspaceQuestionsLoading && <div className="ss-workspace-empty">Carregando questões…</div>}{!workspaceQuestionsLoading && !filteredQuestionBank.length && <div className="ss-workspace-empty"><b>Nenhuma questão encontrada</b><p>{workspaceQuestions.length ? "Altere os termos ou o tipo selecionado." : "Importe ou cadastre questões para preencher seu acervo."}</p></div>}</div></section>
   </>;
 
   const libraryPage = <>
@@ -643,8 +776,31 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   </>;
 
   const importPage = <>
-    {pageHeader("ENTRADA DE CONTEÚDO", "Importar questões", "Traga seus materiais para o Study System com uma etapa de conferência antes da inclusão.", <span className="ss-live-pill"><i />JSON E CSV</span>)}
-    <div className="ss-import-layout"><section className="ss-surface ss-workspace-card"><span className="ss-overline">01 / SELECIONE O ARQUIVO</span><h3>Importar do NotebookLM</h3><p className="ss-workspace-description">Selecione um arquivo JSON ou CSV com perguntas, respostas e alternativas.</p><label className="ss-import-drop"><input type="file" accept=".json,.csv" onChange={event => { const file = event.target.files?.[0]; if (!file) return; setImportFileName(file.name); setImportPreview(null); if (file.size > 5 * 1024 * 1024) { setImportPreview({ count: 0, error: "O arquivo ultrapassa o limite de 5 MB." }); return; } const reader = new FileReader(); reader.onload = () => { const rawText = String(reader.result); try { const raw: unknown = JSON.parse(rawText); const extractRecords = (value: unknown, depth = 0): unknown[] | null => { if (Array.isArray(value)) return value; if (value && typeof value === "object" && depth < 4) { const record = value as Record<string, unknown>; for (const key of ["questions", "cards", "flashcards", "items", "quiz", "data"]) { const found = extractRecords(record[key], depth + 1); if (found) return found; } for (const child of Object.values(record)) { const found = extractRecords(child, depth + 1); if (found) return found; } } return null; }; const list = extractRecords(raw) ?? []; setImportPreview({ count: list.length, error: "" }); } catch { if (file.name.toLowerCase().endsWith(".csv")) setImportPreview({ count: Math.max(0, rawText.split("\n").filter(line => line.trim()).length - 1), error: "" }); else setImportPreview({ count: 0, error: "Não foi possível interpretar o JSON. Verifique a estrutura do arquivo." }); } }; reader.onerror = () => setImportPreview({ count: 0, error: "Falha ao ler o arquivo." }); reader.readAsText(file); }} /><span className="ss-import-icon"><Upload size={18} /></span><b>{importFileName || "Arraste seu arquivo ou clique para selecionar"}</b><small>Formatos aceitos: .json e .csv · até 5 MB</small><span className="ss-outline-button">Selecionar arquivo</span></label>{importPreview && <div className={"ss-import-preview " + (importPreview.error ? "has-error" : "")}><div><b>{importPreview.error ? "Não foi possível validar" : "Arquivo analisado"}</b><small>{importPreview.count} registros identificados</small></div>{importPreview.error && <p>{importPreview.error}</p>}{!importPreview.error && <span className="ss-live-pill"><i />PRÉ-VISUALIZAÇÃO</span>}</div>}<div className="ss-import-note"><CircleHelp size={16} /><p>A leitura acima é apenas uma prévia local. O mapeamento de campos, a seleção do caderno e a gravação dos registros serão conectados na próxima etapa.</p></div></section><aside className="ss-surface ss-workspace-card ss-import-guide"><span className="ss-overline">ANTES DE IMPORTAR</span><h3>Como preparar seu arquivo</h3><ol><li><b>Organize os registros</b><small>Uma questão por item, com enunciado e resposta.</small></li><li><b>Inclua alternativas quando necessário</b><small>Questões objetivas devem conter opções e gabarito.</small></li><li><b>Revise antes de confirmar</b><small>Confira duplicatas, campos vazios e matéria de destino.</small></li></ol><button className="ss-outline-button" onClick={() => navigate("Matérias")}>Ver matérias de destino <RiArrowRightLine /></button></aside></div>
+    {pageHeader("ENTRADA DE CONTEÚDO", "Importar questões", "Importe arquivos JSON ou CSV, confira o mapeamento, escolha o destino e confirme os registros.", <span className="ss-live-pill"><i />JSON E CSV</span>)}
+    <div className="ss-import-layout">
+      <section className="ss-surface ss-workspace-card">
+        <span className="ss-overline">01 / SELECIONE O ARQUIVO</span><h3>Importar do NotebookLM</h3>
+        <p className="ss-workspace-description">O arquivo é analisado localmente. Nada é gravado até você confirmar a importação.</p>
+        <label className="ss-import-drop">
+          <input type="file" accept=".json,.csv,.tsv,.txt" onChange={event => { const file = event.target.files?.[0]; if (file) void chooseImportFile(file); event.target.value = ""; }} />
+          <span className="ss-import-icon"><Upload size={18} /></span><b>{importFileName || "Arraste seu arquivo ou clique para selecionar"}</b>
+          <small>JSON, CSV ou TSV · até 5 MB · máximo de 5.000 registros</small><span className="ss-outline-button">Selecionar arquivo</span>
+        </label>
+        {importPreview?.error && <div className="ss-import-preview has-error"><b>Não foi possível analisar o arquivo</b><p>{importPreview.error}</p></div>}
+        {importData && <>
+          <div className="ss-import-preview"><div><b>Arquivo analisado</b><small>{importRows.length} registros encontrados · {importRows.filter(row => !row.skip && !row.errors.length).length} prontos para importar</small></div><span className="ss-live-pill"><i />PRÉ-VISUALIZAÇÃO</span></div>
+          <div className="ss-import-destination">
+            <label>Matéria de destino<select value={importSubject} onChange={event => { setImportSubject(event.target.value); setImportTopic(""); }}><option value="">Selecione uma matéria</option>{dashboardSubjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}</select></label>
+            <label>Assunto<select value={importTopic} onChange={event => setImportTopic(event.target.value)}><option value="">Sem assunto</option>{Array.from(new Map(workspaceQuestions.filter(question => question.subject_id === importSubject && question.topic_id && question.topics?.name).map(question => [question.topic_id!, question.topics!.name])).entries()).map(([id,name]) => <option key={id} value={id}>{name}</option>)}</select></label>
+          </div>
+          <details className="ss-import-mapping"><summary>Mapeamento de campos</summary><div className="ss-import-mapping-grid">{(Object.keys(FIELD_LABELS) as Field[]).map(field => <label key={field}>{FIELD_LABELS[field]}<select value={importMapping[field] ?? ""} onChange={event => { const next = { ...importMapping, [field]: event.target.value || undefined }; setImportMapping(next); rebuildImportRows(importData.records, next, new Set()); }}><option value="">Não mapear</option>{fieldNames(importData.records).map(name => <option key={name} value={name}>{name}</option>)}</select></label>)}</div><p>Se alterar o mapeamento, confira novamente as duplicatas antes de importar.</p></details>
+          <div className="ss-import-summary"><span>{importRows.filter(row => row.errors.length).length} com erro</span><span>{importRows.filter(row => row.duplicate).length} possíveis duplicatas</span><span>{importRows.filter(row => row.skip && !row.errors.length).length} ignoradas</span></div>
+          <div className="ss-import-rows">{importRows.map((row,index) => <article key={index} className="ss-import-row"><label><input type="checkbox" checked={!row.skip && !row.errors.length} disabled={!!row.errors.length} onChange={event => setImportRows(current => current.map((item,i) => i === index ? { ...item, skip: !event.target.checked } : item))} /><span><b>{index+1}. {row.statement || "Enunciado vazio"}</b><small>{row.type === "mcq" ? row.options.map((option,i) => (option.id === row.correct_option ? "✓ " : "") + option.text).join(" · ") : row.back}</small>{row.errors.map(error => <em key={error}>{error}</em>)}{row.duplicate && <i>Possível duplicata</i>}</span></label></article>)}</div>
+          <button className="ss-primary-button" disabled={importBusy || !importSubject || !importRows.some(row => !row.skip && !row.errors.length)} onClick={() => void runImport()}>{importBusy ? "Importando…" : `Importar ${importRows.filter(row => !row.skip && !row.errors.length).length} questões`}</button>
+        </>}
+      </section>
+      <aside className="ss-surface ss-workspace-card ss-import-guide"><span className="ss-overline">ANTES DE IMPORTAR</span><h3>Como preparar seu arquivo</h3><ol><li><b>Uma questão por registro</b><small>Informe enunciado e resposta, ou alternativas e gabarito.</small></li><li><b>Use temas como etiquetas</b><small>Campos como assunto, tema ou tags podem ser mapeados para etiquetas.</small></li><li><b>Revise duplicatas e erros</b><small>Registros inválidos ficam bloqueados até serem corrigidos no arquivo.</small></li></ol><button className="ss-outline-button" onClick={() => navigate("Matérias")}>Ver matérias de destino <RiArrowRightLine /></button></aside>
+    </div>
   </>;
 
   const statsPage = <>
@@ -688,6 +844,16 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     {searchOpen && <div className="ss-overlay" onMouseDown={() => setSearchOpen(false)}><section className="ss-command" onMouseDown={event => event.stopPropagation()}><div className="ss-command-input"><RiSearchLine /><input autoFocus value={searchQuery} onChange={event => setSearchQuery(event.target.value)} placeholder="Para onde você quer ir?" /><kbd>ESC</kbd><button onClick={() => setSearchOpen(false)}><RiCloseLine /></button></div><span className="ss-command-label">NAVEGAR</span>{(navGroups.map(group => group.items).flat() as { name: Page; icon: typeof RiHome5Line }[]).filter(item => item.name.toLowerCase().includes(searchQuery.toLowerCase())).map(item => { const ItemIcon = item.icon; return <button className="ss-command-item" key={item.name} onClick={() => { navigate(item.name as Page); setSearchOpen(false); setSearchQuery(""); }}><ItemIcon /><span>{item.name}</span><RiArrowRightSLine /></button>; })}<div className="ss-command-foot">Dica: use <kbd>Ctrl</kbd> + <kbd>K</kbd> em qualquer tela.</div></section></div>}
     {eventOpen && <div className="ss-overlay" onMouseDown={() => setEventOpen(false)}><section className="ss-event-dialog" onMouseDown={event => event.stopPropagation()}><div className="ss-dialog-heading"><div><span className="ss-overline">AGENDA PESSOAL</span><h3>Novo compromisso</h3></div><button onClick={() => setEventOpen(false)}><RiCloseLine /></button></div><label>Título do evento<input value={eventTitle} onChange={event => setEventTitle(event.target.value)} placeholder="Ex.: Revisar metabolismo energético" /></label><div className="ss-event-fields"><label>Data<input type="date" value={eventDate} onChange={event => setEventDate(event.target.value)} /></label><label>Horário<input type="time" value={eventTime} onChange={event => setEventTime(event.target.value)} /></label><label>Tipo<select value={eventType} onChange={event => setEventType(event.target.value)}><option>Estudo</option><option>Revisão</option><option>Prova</option><option>Leitura</option></select></label></div><div className="ss-dialog-actions"><button className="ss-outline-button" onClick={() => setEventOpen(false)}>Cancelar</button><ActionButton onPress={() => { if (!eventTitle.trim()) { notify("Informe um título para o compromisso."); return; } if (!eventDate) { notify("Escolha a data do compromisso."); return; } setSavedEvents(current => [...current, { id: Date.now(), date: eventDate, title: eventTitle.trim(), time: eventTime, type: eventType }]); setAgendaDate(eventDate); const [, ,day]=eventDate.split("-").map(Number); setSelectedDay(day); setEventOpen(false); notify("Evento adicionado à agenda."); setEventTitle(""); }}>Salvar evento</ActionButton></div></section></div>}
     {session && <div className="ss-session-overlay"><section className="ss-session-shell"><header className="ss-session-header"><div><span className="ss-overline">SESSÃO DE ESTUDO · DEMONSTRAÇÃO</span><b>{activeQuestion.subject}</b><small>{activeQuestion.topic}</small></div><div className="ss-session-progress"><span>{sessionIndex + 1} / {sessionQuestions.length}</span><Progress percent={(sessionIndex + 1) / sessionQuestions.length * 100} showInfo={false} strokeColor="var(--ss-accent)" /></div><button onClick={() => setSession(false)} aria-label="Fechar sessão"><RiCloseLine /></button></header><div className="ss-session-content"><div className="ss-session-meta"><span>{activeQuestion.kind}</span><span><RiTimeLine /> Estimativa: 1 min</span></div>{activeQuestion.kind === "Flashcard" ? <><div className="ss-flashcard"><span className="ss-overline">PERGUNTA</span><h2>{activeQuestion.front}</h2>{revealed && <div className="ss-flash-answer"><span className="ss-overline">RESPOSTA</span><p>{activeQuestion.back}</p></div>}</div><div className="ss-session-actions">{!revealed ? <ActionButton onPress={() => setRevealed(true)}><RiEyeLine />Revelar resposta <kbd>Espaço</kbd></ActionButton> : <div className="ss-rating-actions">{["Errei","Difícil","Bom","Fácil"].map((rating, index) => <button key={rating} className={"ss-rating rating-" + index} onClick={() => nextSessionQuestion(rating)}>{rating}</button>)}</div>}</div></> : <><div className="ss-question-card"><span className="ss-overline">RESPONDA ANTES DE CONFIRMAR</span><h2>{activeQuestion.prompt}</h2><div className="ss-session-options">{activeQuestion.options?.map((option, index) => <button key={option} disabled={confirmed} className={(selectedAnswer === index ? "is-selected " : "") + (confirmed && index === activeQuestion.answer ? "is-correct " : "") + (confirmed && selectedAnswer === index && selectedAnswer !== activeQuestion.answer ? "is-wrong" : "")} onClick={() => setSelectedAnswer(index)}><b>{String.fromCharCode(65 + index)}</b><span>{option}</span>{confirmed && index === activeQuestion.answer && <RiCheckLine />}</button>)}</div>{confirmed && <div className="ss-explanation"><b>{selectedAnswer === activeQuestion.answer ? "Resposta correta" : "Vamos revisar esse ponto"}</b><p>{activeQuestion.explanation}</p></div>}</div><div className="ss-session-actions">{!confirmed ? <ActionButton disabled={selectedAnswer === null} onPress={() => setConfirmed(true)}>Confirmar resposta <kbd>Enter</kbd></ActionButton> : <div className="ss-rating-actions">{["Errei","Difícil","Bom","Fácil"].map((rating, index) => <button key={rating} className={"ss-rating rating-" + index} onClick={() => nextSessionQuestion(rating)}>{rating}</button>)}</div>}</div></>}</div><footer className="ss-session-footer"><span>Atalhos: <kbd>1–4</kbd> selecionar · <kbd>Enter</kbd> confirmar · <kbd>Esc</kbd> sair</span><span>Respostas de demonstração</span></footer></section></div>}
+    {questionEditor && <div className="ss-overlay" onMouseDown={() => !questionSaving && setQuestionEditor(null)}><section className="ss-event-dialog ss-question-editor-dialog" onMouseDown={event => event.stopPropagation()}><div className="ss-dialog-heading"><div><span className="ss-overline">ACERVO PESSOAL</span><h3>{questionEditor.id ? "Editar questão" : "Nova questão"}</h3></div><button type="button" onClick={() => setQuestionEditor(null)} aria-label="Fechar"><RiCloseLine /></button></div><div className="ss-question-editor-fields">
+      <label>Tipo<select value={questionEditor.type} onChange={event => setQuestionEditor(current => current && ({ ...current, type: event.target.value as QuestionDraft["type"] }))}><option value="mcq">Múltipla escolha</option><option value="flashcard">Flashcard</option></select></label>
+      <label>Matéria<select value={questionEditor.subject_id} onChange={event => setQuestionEditor(current => current && ({ ...current, subject_id: event.target.value, topic_id: "" }))}><option value="">Selecione</option>{dashboardSubjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}</select></label>
+      <label>Assunto<select value={questionEditor.topic_id} onChange={event => setQuestionEditor(current => current && ({ ...current, topic_id: event.target.value }))}><option value="">Sem assunto</option>{Array.from(new Map(workspaceQuestions.filter(question => question.subject_id === questionEditor.subject_id && question.topic_id && question.topics?.name).map(question => [question.topic_id!, question.topics!.name])).entries()).map(([id,name]) => <option key={id} value={id}>{name}</option>)}</select></label>
+      <label className="ss-question-editor-wide">Enunciado / frente<textarea rows={4} value={questionEditor.statement} onChange={event => setQuestionEditor(current => current && ({ ...current, statement: event.target.value }))} /></label>
+      {questionEditor.type === "flashcard" ? <label className="ss-question-editor-wide">Resposta / verso<textarea rows={3} value={questionEditor.back} onChange={event => setQuestionEditor(current => current && ({ ...current, back: event.target.value }))} /></label> : <div className="ss-question-editor-wide"><span className="ss-question-editor-label">Alternativas · selecione a correta</span>{questionEditor.options.map((option,index) => <div className="ss-question-option-edit" key={index}><input type="radio" name="correct-option" checked={questionEditor.correctIndex === index} onChange={() => setQuestionEditor(current => current && ({ ...current, correctIndex: index }))} /><input value={option} placeholder={`Alternativa ${String.fromCharCode(65+index)}`} onChange={event => setQuestionEditor(current => current && ({ ...current, options: current.options.map((value,i) => i === index ? event.target.value : value) }))} /></div>)}<button type="button" className="ss-text-button" disabled={questionEditor.options.length >= 10} onClick={() => setQuestionEditor(current => current && ({ ...current, options: [...current.options, ""] }))}>+ Adicionar alternativa</button></div>}
+      <label className="ss-question-editor-wide">Explicação<textarea rows={3} value={questionEditor.explanation} onChange={event => setQuestionEditor(current => current && ({ ...current, explanation: event.target.value }))} /></label>
+      <label>Etiquetas (separadas por vírgula)<input value={questionEditor.tags} onChange={event => setQuestionEditor(current => current && ({ ...current, tags: event.target.value }))} /></label>
+      <label>Dificuldade<select value={questionEditor.difficulty} onChange={event => setQuestionEditor(current => current && ({ ...current, difficulty: Number(event.target.value) }))}><option value={1}>Fácil</option><option value={2}>Média</option><option value={3}>Difícil</option></select></label>
+    </div><div className="ss-dialog-actions"><button type="button" className="ss-outline-button" disabled={questionSaving} onClick={() => setQuestionEditor(null)}>Cancelar</button><ActionButton disabled={questionSaving} onPress={() => void saveWorkspaceQuestion()}>{questionSaving ? "Salvando…" : "Salvar questão"}</ActionButton></div></section></div>}
     {toast && <div className="ss-toast" role="status"><RiCheckDoubleLine />{toast}</div>}
   </div></ConfigProvider>;
 }
