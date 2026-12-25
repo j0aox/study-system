@@ -693,8 +693,8 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     notify(`${count} registro(s) removido(s) da prévia.`);
   };
   const toggleAllImportRows = () => {
-    const allSelected = importRows.length > 0 && importRows.every(row => row.skip);
-    setImportRows(current => current.map(row => ({ ...row, skip: !allSelected })));
+    const allSelected = importRows.length > 0 && importRows.every(row => !row.skip);
+    setImportRows(current => current.map(row => ({ ...row, skip: allSelected })));
   };
   const runImport = async () => {
     if (!supabase || !importData) return;
@@ -1202,7 +1202,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
           <div className="ss-import-summary"><span>{importRows.filter(row => row.errors.length).length} com erro</span><span>{importRows.filter(row => row.duplicate).length} possíveis duplicatas</span><span>{importRows.filter(row => row.skip && !row.errors.length).length} ignoradas</span></div>
             <div className="ss-import-selection-toolbar">
               <span>{selectedImportCount} de {importRows.length} selecionada(s)</span>
-              <button className="ss-outline-button" disabled={importBusy || !importRows.length} onClick={toggleAllImportRows}>{importRows.length > 0 && importRows.every(row => row.skip) ? "Selecionar todas" : "Desmarcar todas"}</button>
+              <button className="ss-outline-button" disabled={importBusy || !importRows.length} onClick={toggleAllImportRows}>{importRows.length > 0 && importRows.every(row => !row.skip) ? "Desmarcar todas" : "Selecionar todas"}</button>
               <button className="ss-outline-button" style={{ color: "var(--ss-bad)", borderColor: "var(--ss-bad)" }} disabled={importBusy || selectedImportCount === 0} onClick={deleteSelectedImportRows}><Trash2 size={14} /> Excluir selecionadas</button>
             </div>
             <div className="ss-import-rows">{importRows.map((row,index) => <article key={index} className="ss-import-row"><label className="ss-import-row-select"><input aria-label={`Selecionar registro ${index + 1}`} type="checkbox" checked={!row.skip} disabled={importBusy} onChange={event => setImportRows(current => current.map((item,i) => i === index ? { ...item, skip: !event.target.checked } : item))} /></label><div className="ss-import-row-copy"><b>{index+1}. {row.statement || "Enunciado vazio"}</b><small>{row.topic ? "Assunto: " + row.topic + " · " : ""}{row.type === "mcq" ? row.options.map(option => (option.id === row.correct_option ? "✓ " : "") + option.text).join(" · ") : row.back}</small>{row.errors.map(error => <em key={error}>{error}</em>)}{row.duplicate && <i>Possível duplicata</i>}</div></article>)}</div>
