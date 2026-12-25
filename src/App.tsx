@@ -14,7 +14,7 @@ import { ActionButton } from "./components/ui/action-button";
 import { dedupeKey, parseFile, guessMapping, fieldNames, convert, FIELD_LABELS, MAX_FILE_BYTES, type Field, type Mapping, type Raw, type Item } from "./lib/importer";
 import { supabase } from "./lib/supabase";
 import { review as scheduleReview, affectsSchedule } from "./lib/fsrs";
-import { DEFAULT_PREFS } from "./lib/prefs";
+import { mergePrefs } from "./lib/prefs";
 import type { CardRow, SessionKind } from "./lib/types";
 import { Activity, BookOpen, BookMarked, CalendarDays, ChartNoAxesColumn, CircleHelp, FileQuestion, FolderOpen, LayoutDashboard, Settings2, Sun, Moon, Upload, Flag, Target } from "lucide-react";
 
@@ -825,7 +825,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     const rating = Math.max(1, ["Errei", "Difícil", "Bom", "Fácil"].indexOf(ratingLabel) + 1);
     const now = new Date();
     const card = question.cardState ?? null;
-    const scheduling = affectsSchedule(activeSessionKind, card, now) ? scheduleReview(card, rating, DEFAULT_PREFS.fsrs, now) : null;
+    const scheduling = affectsSchedule(activeSessionKind, card, now) ? scheduleReview(card, rating, mergePrefs(goalPreferences).fsrs, now) : null;
     const correct = question.kind === "Flashcard" ? rating > 1 : selectedAnswer === question.answer;
     const { error } = await supabase.rpc("record_answer", { p: {
       id: crypto.randomUUID(), question_id: question.id, session_id: activeSessionId,
