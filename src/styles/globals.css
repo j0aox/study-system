@@ -1124,3 +1124,55 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
   display:none!important;
   content:none!important;
 }
+
+
+/* Refinamento final do trilho recolhido e dos estados de interação no tema escuro */
+.ss-sidebar.is-collapsed{
+  border-right:0!important;
+  box-shadow:none!important;
+}
+.ss-sidebar.is-collapsed .ss-rail{
+  border-right:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.ss-sidebar.is-collapsed .ss-rail::before,
+.ss-sidebar.is-collapsed .ss-rail::after,
+.ss-sidebar.is-collapsed .ss-rail-button::before,
+.ss-sidebar.is-collapsed .ss-rail-button::after{
+  content:none!important;
+  display:none!important;
+}
+.ss-sidebar.is-collapsed .ss-rail-button,
+.ss-sidebar.is-collapsed .ss-rail-button:hover,
+.ss-sidebar.is-collapsed .ss-rail-button.is-active{
+  outline:0!important;
+  box-shadow:none!important;
+}
+.ss-app[data-theme="dark"] button:not(.ss-rail-button):not(.ss-brand):not(.ss-action-primary):hover{
+  border-color:#625e60;
+  background-color:#292728;
+  color:#ffffff;
+}
+.ss-app[data-theme="dark"] .ss-rail-button:hover{
+  background:#ffffff18!important;
+  color:#ffffff!important;
+}
+.ss-app[data-theme="dark"] .ss-rail-button.is-active{
+  background:#f7f6f5!important;
+  color:#141314!important;
+  box-shadow:none!important;
+}
+.ss-app[data-theme="dark"] .ss-collapse-button:hover{
+  background:#ffffff18!important;
+  color:#ffffff!important;
+  border-color:transparent!important;
+}
+.ss-app[data-theme="dark"] .ss-action-secondary:hover,
+.ss-app[data-theme="dark"] .ss-action-quiet:hover,
+.ss-app[data-theme="dark"] .ss-outline-button:hover,
+.ss-app[data-theme="dark"] .ss-icon-button:hover{
+  background:#292728!important;
+  border-color:#625e60!important;
+  color:#ffffff!important;
+}
