@@ -1474,3 +1474,13 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
   background:#151415!important;
   color:#f4f3f2!important;
 }
+
+
+/* Borda do ícone de perfil em contraste com o tema ativo */
+.ss-app .ss-account .ss-avatar{
+  border:1px solid #191817!important;
+  box-sizing:border-box;
+}
+.ss-app[data-theme="dark"] .ss-account .ss-avatar{
+  border-color:#f4f3f2!important;
+}
