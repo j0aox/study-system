@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Progress, Segmented, Tooltip } from "antd";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis } from "recharts";
 import {
-  RiAddLine, RiArrowLeftLine, RiArrowRightLine, RiArrowRightSLine,
+  RiAddLine, RiArrowLeftLine, RiArrowLeftSLine, RiArrowRightLine, RiArrowRightSLine,
   RiBarChartBoxLine, RiBookOpenLine, RiCalendar2Line, RiCheckLine, RiCloseLine,
   RiDashboardLine, RiEyeLine, RiFileList3Line, RiFireLine, RiFlagLine, RiFlashlightLine,
   RiFolderOpenLine, RiHome5Line, RiMenuLine, RiMoonLine, RiMore2Fill, RiPlayFill,
@@ -151,14 +151,14 @@ function App() {
 
   const sidebar = <aside className={"ss-sidebar " + (mobileOpen ? "is-open" : "") + (sidebarCollapsed ? " is-collapsed" : "")}>
     <div className="ss-rail">
-      <button className="ss-brand" onClick={() => navigate("Painel")} aria-label="Ir ao painel"><span className="ss-brand-symbol"><RiStackLine size={20} /></span></button>
+      <button className="ss-brand" onClick={() => navigate("Painel")} aria-label="Ir ao painel"><span className="ss-brand-symbol"><RiBookOpenLine size={20} /></span></button>
       {navGroups.map(group => { const GroupIcon = group.icon; return <Tooltip key={group.title} title={group.title} placement="right"><button className={"ss-rail-button " + (activeGroup === group.title ? "is-active" : "")} onClick={() => { setActiveGroup(group.title); setPage(group.items[0].name as Page); setSidebarCollapsed(false); setMobileOpen(false); }} aria-label={group.title}><GroupIcon size={18} /></button></Tooltip>; })}
       <div className="ss-rail-spacer" />
       <Tooltip title="Configurações" placement="right"><button className="ss-rail-button" onClick={() => notify("Configurações: preferências de aparência e estudo serão reunidas aqui.")}><RiSettings3Line size={19} /></button></Tooltip>
       <Tooltip title={theme === "light" ? "Tema claro · alternar para escuro" : "Tema escuro · alternar para claro"} placement="right"><button className="ss-rail-button" aria-label={theme === "light" ? "Ativar tema escuro" : "Ativar tema claro"} onClick={() => setTheme(current => current === "light" ? "dark" : "light")}>{theme === "light" ? <RiMoonLine size={19} /> : <RiSunLine size={19} />}</button></Tooltip>
     </div>
     <div className="ss-nav-panel">
-      <div className="ss-nav-heading"><div><span className="ss-overline">ESPAÇO DE ESTUDO</span><h2>{activeGroup}</h2></div><div className="ss-nav-heading-actions"><button className="ss-collapse-button" onClick={() => setSidebarCollapsed(true)} aria-label="Recolher painel de navegação" title="Recolher painel"><RiArrowRightSLine size={18} /></button><button className="ss-mobile-close" onClick={() => setMobileOpen(false)} aria-label="Fechar menu"><RiCloseLine size={18} /></button></div></div>
+      <div className="ss-nav-heading"><div><span className="ss-overline">ESPAÇO DE ESTUDO</span><h2>{activeGroup}</h2></div><div className="ss-nav-heading-actions"><button className="ss-collapse-button" onClick={() => setSidebarCollapsed(true)} aria-label="Recolher painel de navegação" title="Recolher painel"><RiArrowLeftSLine size={18} /></button><button className="ss-mobile-close" onClick={() => setMobileOpen(false)} aria-label="Fechar menu"><RiCloseLine size={18} /></button></div></div>
       <nav className="ss-nav-list" aria-label={activeGroup}>
         {navGroups.find(group => group.title === activeGroup)?.items.map(item => { const ItemIcon = item.icon; return <button key={item.name} className={"ss-nav-item " + (page === item.name ? "is-active" : "")} onClick={() => navigate(item.name as Page)}><ItemIcon size={18} /><span>{item.name}</span>{item.name === "Meu dia" && <span className="ss-nav-count badge badge-sm">18</span>}{item.name === "Caderno de erros" && <span className="ss-nav-count">14</span>}</button>; })}
       </nav>
