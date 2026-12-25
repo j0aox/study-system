@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import { useMemo } from "react";
 import { ArrowRight, BookOpen, CalendarDays, CirclePlay, ClipboardList, RotateCcw } from "lucide-react";
 import { LoadState, must, useApp, useLoad } from "@/components/app";
 import { Card, Progress } from "@/components/ui";
