@@ -30,6 +30,7 @@ const accentOptions: { id: Accent; label: string; color: string }[] = [
 ];
 type Question = { subject: string; topic: string; kind: "Múltipla escolha" | "Flashcard"; prompt: string; options?: string[]; answer: number; explanation: string; front?: string; back?: string; id?: string; subject_id?: string; topic_id?: string | null; optionIds?: string[]; cardState?: CardRow | null };
 type ExamQuestion = Question & { id: string; optionIds: string[] };
+type ExamHistory = { id: string; title: string; started_at: string; elapsed_s: number; time_limit_s: number | null; items: { question_id: string; selected: string | null; correct: boolean | null; position: number; questions?: { statement: string; subjects?: { name: string } | null; topics?: { name: string } | null } | null }[] };
 type WorkspaceQuestion = { id: string; type: "mcq" | "flashcard"; statement: string; back: string; options: { id: string; text: string }[]; correct_option: string | null; explanation: string; notes: string; subject_id: string; topic_id: string | null; tags: string[]; difficulty: number; source: string; favorite: boolean; created_at: string; subjects?: { name: string } | null; topics?: { name: string } | null };
 type WorkspaceTopic = { id: string; subject_id: string; name: string; position: number };
 type QuestionDraft = { id?: string; type: "mcq" | "flashcard"; statement: string; back: string; options: string[]; correctIndex: number; explanation: string; subject_id: string; topic_id: string; tags: string; difficulty: number; source: string };
@@ -112,6 +113,9 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [examName, setExamName] = useState("Revisão de Nutrição");
   const [examSaving, setExamSaving] = useState(false);
   const [examSavedId, setExamSavedId] = useState<string | null>(null);
+  const [examHistory, setExamHistory] = useState<ExamHistory[]>([]);
+  const [examHistoryLoading, setExamHistoryLoading] = useState(true);
+  const [backupBusy, setBackupBusy] = useState(false);
   const [examSubject, setExamSubject] = useState("Todas as matérias");
   const [secondsLeft, setSecondsLeft] = useState(1800);
   const [eventTitle, setEventTitle] = useState("");
@@ -416,6 +420,22 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     const { data, error } = await supabase.from("topics").select("id,subject_id,name,position").order("position");
     if (error) throw new Error(error.message);
     setWorkspaceTopics((data ?? []) as WorkspaceTopic[]);
+  };
+  const refreshExamHistory = async () => {
+    if (!supabase) { setExamHistoryLoading(false); return; }
+    const { data: exams, error } = await supabase.from("exams")
+      .select("id,title,started_at,elapsed_s,time_limit_s").eq("status", "finished")
+      .order("started_at", { ascending: false }).limit(10);
+    if (error) throw new Error(error.message);
+    if (!exams?.length) { setExamHistory([]); setExamHistoryLoading(false); return; }
+    const { data: items, error: itemsError } = await supabase.from("exam_items")
+      .select("exam_id,question_id,selected,correct,position,questions(statement,subjects(name),topics(name))")
+      .in("exam_id", exams.map(exam => exam.id)).order("position");
+    if (itemsError) throw new Error(itemsError.message);
+    setExamHistory(exams.map(exam => ({
+      ...exam, items: (items ?? []).filter(item => item.exam_id === exam.id) as unknown as ExamHistory["items"],
+    })));
+    setExamHistoryLoading(false);
   };
   const refreshWorkspaceErrors = async () => {
     if (!supabase) return;
