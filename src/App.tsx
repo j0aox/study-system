@@ -2,12 +2,12 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Progress, Segmented, Tooltip } from "antd";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis } from "recharts";
 import {
-  RiAddLine, RiArrowLeftLine, RiArrowLeftSLine, RiArrowRightLine, RiArrowRightSLine,
-  RiBarChartBoxLine, RiBookOpenLine, RiCalendar2Line, RiCheckLine, RiCloseLine,
-  RiDashboardLine, RiEyeLine, RiFileList3Line, RiFireLine, RiFlagLine, RiFlashlightLine,
-  RiFolderOpenLine, RiHome5Line, RiMenuLine, RiMoonLine, RiMore2Fill, RiPlayFill,
-  RiQuestionAnswerLine, RiSearchLine, RiSettings3Line, RiSunLine, RiTargetLine,
-  RiTimeLine, RiUploadCloud2Line, RiBookmarkLine, RiCheckDoubleLine,
+  RiAddLine, RiArrowLeftLine, RiArrowRightLine, RiArrowRightSLine,
+  RiBarChartBoxLine, RiBookOpenLine, RiCheckLine, RiCloseLine,
+  RiEyeLine, RiFileList3Line, RiFlashlightLine,
+  RiHome5Line, RiMenuLine, RiMore2Fill, RiPlayFill,
+  RiSearchLine, RiTargetLine,
+  RiTimeLine, RiBookmarkLine, RiCheckDoubleLine,
   RiLogoutBoxRLine, RiNotification3Line, RiSparkling2Line, RiStackLine
 } from "@remixicon/react";
 import { ActionButton } from "./components/ui/action-button";
