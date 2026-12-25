@@ -703,6 +703,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       if (error) throw new Error(error.message);
       await refreshWorkspaceQuestions();
       await refreshWorkspaceTopics();
+      await refreshImportHistory();
       setDashboardRefresh(value => value + 1);
       notify(`${items.length} questões importadas com sucesso.`);
       setImportData(null); setImportRows([]); setImportExisting(new Set()); setImportPreview(null); setImportFileName("");
