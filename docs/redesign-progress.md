@@ -24,7 +24,10 @@ Este documento registra o estado real do redesign. A branch permanece isolada de
 - **Editor de questões:** espaço de autoria em colunas, painel contextual e escolha visual de formato.
 - **Importação:** fluxo de três etapas com seleção, conferência e confirmação.
 - **Login:** composição dividida, editorial e responsiva.
-- **Modo de estudo:** trilho contextual com matéria, assunto, progresso e atalhos em telas largas.\n- **Simulado em execução:** tela de preparação e retomada com resumo da avaliação.\n- **Resultado do simulado:** relatório com aproveitamento, indicadores e análise por matéria/assunto.\n- **Recuperação de senha:** tela alinhada à nova experiência de conta.
+- **Modo de estudo:** trilho contextual com matéria, assunto, progresso e atalhos em telas largas.
+- **Simulado em execução:** tela de preparação e retomada com resumo da avaliação.
+- **Resultado do simulado:** relatório com aproveitamento, indicadores e análise por matéria/assunto.
+- **Recuperação de senha:** tela alinhada à nova experiência de conta.
 
 ## Funcionalidade preservada
 
@@ -32,8 +35,8 @@ As alterações são principalmente de apresentação e organização. Os fluxos
 
 ## Validação
 
-- TypeScript, testes unitários e build de produção passaram em commits intermediários que já incluem as remodelações de Painel, Meu dia, Simulados, Biblioteca, Matérias, Caderno de erros, Metas, Configurações, Login, Editor e Importação.
-- A remodelação do modo de estudo e do calendário está em validação na execução mais recente.
+- TypeScript, testes unitários e build de produção passaram em commits intermediários que incluem Painel, Meu dia, Simulados, Biblioteca, Matérias, Caderno de erros, Metas, Configurações, Login, Editor, Importação, modo de estudo, calendário, preparação e resultado de simulados.
+- A criação de matéria e a recuperação de senha estão na execução de validação mais recente.
 - Ainda não foi feita inspeção visual real em navegador nas viewports tablet/desktop nem foram geradas capturas comparativas. Não considerar o trabalho finalizado até essa etapa.
 - O ZIP de entrega precisa ser gerado a partir do SHA final validado, não de artifacts anteriores.
 
