@@ -65,6 +65,69 @@
   --track: #383838;
 }
 
+
+/* Temas opcionais: Sépia para leitura e Oceano para uma atmosfera fria e escura. */
+html.theme-sepia {
+  color-scheme: light;
+  --primary: #754b36;
+  --on-primary: #fffaf2;
+  --primary-text: #754b36;
+  --bg: #f5efe3;
+  --card: #fffaf1;
+  --subtle: #eee4d4;
+  --fg: #33271f;
+  --muted: #827264;
+  --line: #e2d5c3;
+  --card-line: #e2d5c3;
+  --success: #47734f;
+  --warning: #98651e;
+  --danger: #a4473d;
+  --on-danger: #fffaf2;
+  --shadow: 0 1px 3px rgb(65 43 27 / .06);
+  --side-flat: #f0e7d9;
+  --side-fg: #33271f;
+  --side-muted: #827264;
+  --side-hover: #e8ddcd;
+  --side-active: #dfd0bd;
+  --side-active-fg: #33271f;
+  --side-line: #dfd2c0;
+  --chart-1: #754b36;
+  --chart-2: #a8896b;
+  --chart-3: #d6c3aa;
+  --ink: #33271f;
+  --track: #e2d5c3;
+}
+html.theme-ocean {
+  color-scheme: dark;
+  --primary: #a8c9e8;
+  --on-primary: #102338;
+  --primary-text: #a8c9e8;
+  --bg: #101c2b;
+  --card: #17283a;
+  --subtle: #20354a;
+  --fg: #e8f0f8;
+  --muted: #9aafc3;
+  --line: #30465c;
+  --card-line: #30465c;
+  --success: #75c6a0;
+  --warning: #e8bd72;
+  --danger: #ff9994;
+  --on-danger: #241a1a;
+  --shadow: none;
+  --side-flat: #0d1724;
+  --side-fg: #e8f0f8;
+  --side-muted: #9aafc3;
+  --side-hover: #1a2b3e;
+  --side-active: #263d54;
+  --side-active-fg: #f4f8fc;
+  --side-line: #263a4e;
+  --chart-1: #a8c9e8;
+  --chart-2: #6f91b2;
+  --chart-3: #3d5872;
+  --ink: #e8f0f8;
+  --track: #30465c;
+}
+
 @theme inline {
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
