@@ -55,13 +55,13 @@ export default function Subjects() {
             <Card key={s.id} className="flex flex-col justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2.5">
-                  <span className="size-3 rounded-full shrink-0" style={{ background: s.color }} />
+                  <span className="size-3 rounded-full shrink-0 bg-neutral-400 dark:bg-neutral-500" />
                   <Link href={`/library?subject=${s.id}`} className="flex-1 min-w-0 truncate text-sm font-semibold hover:underline">{s.name}</Link>
                   <span className="text-xs font-bold tabular-nums">{rate}%</span>
                   <button aria-label={`Editar ${s.name}`} onClick={() => setEdit(s)} className="p-1 text-muted"><Pencil size={14} /></button>
                 </div>
                 <p className="text-xs text-muted mt-2">{list.length} assuntos · {a.q} cards</p>
-                <div className="mt-2.5"><Progress label={`Acerto em ${s.name}`} percent={rate} color={s.color} /></div>
+                <div className="mt-2.5"><Progress label={`Acerto em ${s.name}`} percent={rate} /></div>
                 <ul className="mt-3 pt-3 border-t border-line space-y-1.5">{list.slice(0, 3).map((t) =>
                   <li key={t.id} className="flex justify-between gap-2 text-xs text-muted"><span className="truncate">• {t.name}</span><span className="tabular-nums">{agg((x) => x.topic_id === t.id).q}</span></li>)}
                   {list.length > 3 && <li className="text-xs text-muted">+{list.length - 3} assunto(s)</li>}</ul>
@@ -93,11 +93,10 @@ export default function Subjects() {
         <Modal title={edit.id ? "Editar matéria" : "Nova matéria"} onClose={() => setEdit(undefined)}>
           <form className="space-y-3" onSubmit={async (e) => {
             e.preventDefault();
-            const row = { name: edit.name?.trim(), color: edit.color, icon: edit.icon, priority: edit.priority ?? 0, daily_limit: edit.daily_limit ?? null };
+            const row = { name: edit.name?.trim(), icon: edit.icon, priority: edit.priority ?? 0, daily_limit: edit.daily_limit ?? null };
             if (await run(edit.id ? db.from("subjects").update(row).eq("id", edit.id) : db.from("subjects").insert({ ...row, position: subjects.length }))) setEdit(undefined);
           }}>
             <Input label="Nome" required autoFocus value={edit.name ?? ""} onChange={(e) => setEdit({ ...edit, name: e.target.value })} />
-            <Input label="Cor" type="color" value={edit.color} onChange={(e) => setEdit({ ...edit, color: e.target.value })} />
             <Select label="Ícone" value={edit.icon} onChange={(e) => setEdit({ ...edit, icon: e.target.value })}>
               {Object.keys(ICONS).map((k) => <option key={k}>{k}</option>)}</Select>
             <Input label="Prioridade na revisão (maior vem antes)" type="number" value={edit.priority ?? 0} onChange={(e) => setEdit({ ...edit, priority: Number(e.target.value) })} />

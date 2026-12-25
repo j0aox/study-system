@@ -24,7 +24,7 @@ const short = (day: string) => day.slice(8) + "/" + day.slice(5, 7);
 const sum = <T,>(list: T[], f: (x: T) => number) => list.reduce((n, x) => n + f(x), 0);
 const Legend = ({ keys }: { keys: [string, string][] }) =>
   <ul className="flex flex-wrap justify-center gap-4 mt-3 text-xs text-muted">{keys.map(([name, color]) => <li key={name} className="flex items-center gap-1.5"><span className="h-1.5 w-3 rounded-full" style={{ background: color }} />{name}</li>)}</ul>;
-const ACCENT = "var(--chart-1)", INK = "var(--ink)", GRAY = "var(--track)";
+const ACCENT = "var(--chart-2)", INK = "var(--ink)", GRAY = "var(--track)";
 
 export function Chart({ kind, answers, reviews, subjects }: { kind: ChartKind; answers: AnswerDay[]; reviews: ReviewDay[]; subjects: Subject[] }) {
   const [span, setSpan] = useState(14);
@@ -58,7 +58,7 @@ export function Chart({ kind, answers, reviews, subjects }: { kind: ChartKind; a
   }[kind];
   const keys: [string, string][] = kind === "evolution" ? [["Respostas", GRAY], ["Acertos", ACCENT], ["Erros", INK]]
     : kind === "hits" ? [["Total", INK], ["Acertos", ACCENT], ["Erros", GRAY]]
-    : kind === "volume" ? [["Respostas", ACCENT]] : [["Novas", GRAY], ["Aprendizagem", INK], ["Revisão", ACCENT], ["Total", "#2cc4dd"]];
+    : kind === "volume" ? [["Respostas", ACCENT]] : [["Novas", GRAY], ["Aprendizagem", INK], ["Revisão", ACCENT], ["Total", "var(--muted)"]];
   const common = [<CartesianGrid key="g" stroke="var(--line)" strokeDasharray="4 6" vertical={false} />, <XAxis {...bare} key="x" dataKey="label" tick={axis} minTickGap={12} />,
     <YAxis {...bare} key="y" tick={axis} width={30} allowDecimals={false} tickCount={5} />, <Tooltip key="t" contentStyle={tip} cursor={{ fill: "var(--subtle)", stroke: "var(--line)" }} />];
   const bar = { barSize: span > 14 ? 5 : 9, radius: [3, 3, 0, 0] as [number, number, number, number] };
@@ -85,7 +85,7 @@ export function Chart({ kind, answers, reviews, subjects }: { kind: ChartKind; a
             <Bar dataKey="new" name="Novas" stackId="s" fill={GRAY} barSize={span > 14 ? 7 : 16} />
             <Bar dataKey="learning" name="Aprendizagem" stackId="s" fill={INK} barSize={span > 14 ? 7 : 16} />
             <Bar dataKey="review" name="Revisão" stackId="s" fill={ACCENT} barSize={span > 14 ? 7 : 16} radius={[6, 6, 0, 0]} />
-            <Line dataKey="total" name="Total" stroke="#2cc4dd" strokeWidth={2} dot={{ r: 3.5, fill: "#2cc4dd", strokeWidth: 0 }} /></ComposedChart>
+            <Line dataKey="total" name="Total" stroke="var(--muted)" strokeWidth={2} dot={{ r: 3.5, fill: "var(--muted)", strokeWidth: 0 }} /></ComposedChart>
         )}
       </ResponsiveContainer></div>
       <Legend keys={keys} />

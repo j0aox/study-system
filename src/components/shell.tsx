@@ -114,7 +114,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <p className={heading}>Suas matérias</p>
         {subjects.slice(0, 6).map((s) => <Link key={s.id} href={`/library?subject=${s.id}`} onClick={() => setMenu(false)}
           className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-(--side-muted) hover:bg-(--side-hover) hover:text-(--side-fg)">
-          <span className="size-2 rounded-full shrink-0 " style={{ background: s.color }} /><span className="truncate">{s.name}</span></Link>)}
+          <span className="size-2 rounded-full shrink-0 bg-neutral-400 dark:bg-neutral-500" /><span className="truncate">{s.name}</span></Link>)}
       </div>}
     </nav>
   );

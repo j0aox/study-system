@@ -35,7 +35,7 @@ export default function Dashboard() {
   const perSubject = subjects.map((s) => ({ ...s, n: data.day.cards.filter((c) => c.subject_id === s.id).length })).filter((s) => s.n);
   const cardsTotal = perSubject.reduce((n, s) => n + s.n, 0);
   let angle = 0;
-  const donut = perSubject.map((s) => `${s.color} ${angle}% ${(angle += (100 * s.n) / cardsTotal)}%`).join(",");
+  const donut = perSubject.map((s, i) => `hsl(0 0% ${[18, 38, 58, 72, 84][i % 5]}%) ${angle}% ${(angle += (100 * s.n) / cardsTotal)}%`).join(",");
   const dueOn = (d: string) => data.day.cards.filter((c) => c.state > 0 && c.due && dayKey(new Date(c.due), prefs.timezone) === d);
   const first = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
   const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
@@ -64,7 +64,7 @@ export default function Dashboard() {
           <Card><h2 className="text-sm font-semibold mb-4">Distribuição por Matéria</h2>
             {!cardsTotal ? <p className="text-sm text-muted">Sem questões ainda.</p> : <div className="flex items-center gap-5">
               <div aria-hidden className="grid place-items-center size-28 shrink-0 rounded-full" style={{ background: `conic-gradient(${donut})` }}><div className="size-16 rounded-full bg-card" /></div>
-              <ul className="flex-1 min-w-0 space-y-1.5 text-xs">{perSubject.map((s) => <li key={s.id} className="flex items-center gap-2"><span className="size-2 rounded-full" style={{ background: s.color }} /><span className="flex-1 truncate">{s.name}</span><b>{pct(s.n, cardsTotal)}%</b></li>)}</ul></div>}
+              <ul className="flex-1 min-w-0 space-y-1.5 text-xs">{perSubject.map((s) => <li key={s.id} className="flex items-center gap-2"><span className="size-2 rounded-full bg-neutral-500" /><span className="flex-1 truncate">{s.name}</span><b>{pct(s.n, cardsTotal)}%</b></li>)}</ul></div>}
           </Card>
           <Card><h2 className="text-sm font-semibold mb-4">Atalhos Rápidos</h2><div className="grid grid-cols-2 gap-2.5">
             {[["/editor/new", "Nova Pergunta"], ["/subjects", "Nova Matéria"], ["/today", "Personalizar Hoje"], ["/stats", "Estatísticas"]].map(([href, label]) =>
@@ -85,7 +85,7 @@ export default function Dashboard() {
         <Agenda date={sel} />
         <Card><h2 className="text-sm font-semibold mb-3">Revisões do dia {sel.slice(8)}</h2>
           {!agenda.length ? <p className="text-xs text-muted">Nenhuma revisão prevista neste dia.</p> : <ul className="space-y-2.5">{agenda.map((s) =>
-            <li key={s.id} className="flex items-center gap-3 rounded-xl bg-subtle p-3"><span className="grid place-items-center size-11 rounded-lg text-white text-xs font-bold" style={{ background: s.color }}>{s.n}</span>
+            <li key={s.id} className="flex items-center gap-3 rounded-xl bg-subtle p-3"><span className="grid place-items-center size-11 rounded-lg bg-neutral-700 dark:bg-neutral-300 text-white dark:text-neutral-900 text-xs font-bold">{s.n}</span>
               <span className="text-xs"><span className="block text-muted">Revisão FSRS</span><b>{s.name}</b></span></li>)}</ul>}
         </Card>
       </div>

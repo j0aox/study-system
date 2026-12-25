@@ -78,7 +78,7 @@ export default function Today() {
           <div className="p-5">
             {tab === "Por Matéria" && <div className="flex flex-wrap gap-2">{subjects.map((s) =>
               <button key={s.id} aria-pressed={picked.includes(s.id)} className={chip(picked.includes(s.id))} onClick={() => { setPicked(flip(picked, s.id)); setTopics([]); }}>
-                <span className="size-2 rounded-full" style={{ background: s.color }} />{s.name}<span className="rounded-full border border-line bg-card px-1.5 tabular-nums">{data.all.filter((q) => q.subject_id === s.id && isDue(q)).length}</span></button>)}</div>}
+                <span className="size-2 rounded-full bg-neutral-500" />{s.name}<span className="rounded-full border border-line bg-card px-1.5 tabular-nums">{data.all.filter((q) => q.subject_id === s.id && isDue(q)).length}</span></button>)}</div>}
             {tab === "Por Assuntos" && <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">{topics.filter((t) => !picked.length || picked.includes(t.subject_id)).map((t) =>
               <button key={t.id} aria-pressed={pickedTopics.includes(t.id)} className={cx(chip(pickedTopics.includes(t.id)), "justify-between text-left")} onClick={() => setTopics(flip(pickedTopics, t.id))}>
                 <span className="min-w-0"><b className="block truncate text-fg">{t.name}</b><span className="block truncate">{subjects.find((s) => s.id === t.subject_id)?.name}</span></span><span className="tabular-nums">{data.all.filter((q) => q.topic_id === t.id).length}</span></button>)}</div>}
