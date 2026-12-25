@@ -11,6 +11,7 @@ import {
   RiLogoutBoxRLine, RiNotification3Line, RiSparkling2Line, RiStackLine
 } from "@remixicon/react";
 import { ActionButton } from "./components/ui/action-button";
+import { Activity, BookOpen, BookMarked, CalendarDays, ChartNoAxesColumn, CircleHelp, Clock3, FileQuestion, FolderOpen, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Settings2, Sun, Moon, Upload, Flag, Target } from "lucide-react";
 
 type Page = "Painel" | "Meu dia" | "Simulados" | "Calendário" | "Matérias" | "Questões" | "Biblioteca" | "Importar" | "Estatísticas" | "Caderno de erros" | "Metas";
 type Theme = "light" | "dark";
@@ -34,9 +35,9 @@ const chartData = [
   { month: "Nov", revisoes: 106, novas: 38 }, { month: "Dez", revisoes: 142, novas: 51 },
 ];
 const navGroups = [
-  { title: "Estudar", icon: RiFlashlightLine, items: [{ name: "Painel", icon: RiDashboardLine }, { name: "Meu dia", icon: RiSunLine }, { name: "Simulados", icon: RiFileList3Line }, { name: "Calendário", icon: RiCalendar2Line }] },
-  { title: "Conteúdo", icon: RiBookOpenLine, items: [{ name: "Matérias", icon: RiFolderOpenLine }, { name: "Questões", icon: RiQuestionAnswerLine }, { name: "Biblioteca", icon: RiBookOpenLine }, { name: "Importar", icon: RiUploadCloud2Line }] },
-  { title: "Desempenho", icon: RiBarChartBoxLine, items: [{ name: "Estatísticas", icon: RiBarChartBoxLine }, { name: "Caderno de erros", icon: RiFlagLine }, { name: "Metas", icon: RiTargetLine }] },
+  { title: "Estudar", icon: Activity, items: [{ name: "Painel", icon: LayoutDashboard }, { name: "Meu dia", icon: Sun }, { name: "Simulados", icon: FileQuestion }, { name: "Calendário", icon: CalendarDays }] },
+  { title: "Conteúdo", icon: BookOpen, items: [{ name: "Matérias", icon: FolderOpen }, { name: "Questões", icon: CircleHelp }, { name: "Biblioteca", icon: BookMarked }, { name: "Importar", icon: Upload }] },
+  { title: "Desempenho", icon: ChartNoAxesColumn, items: [{ name: "Estatísticas", icon: ChartNoAxesColumn }, { name: "Caderno de erros", icon: Flag }, { name: "Metas", icon: Target }] },
 ] as const;
 
 function App() {
@@ -151,16 +152,16 @@ function App() {
 
   const sidebar = <aside className={"ss-sidebar " + (mobileOpen ? "is-open" : "") + (sidebarCollapsed ? " is-collapsed" : "")}>
     <div className="ss-rail">
-      <button className="ss-brand" onClick={() => navigate("Painel")} aria-label="Ir ao painel"><span className="ss-brand-symbol"><RiBookOpenLine size={20} /></span></button>
-      {navGroups.map(group => { const GroupIcon = group.icon; return <Tooltip key={group.title} title={group.title} placement="right"><button className={"ss-rail-button " + (activeGroup === group.title ? "is-active" : "")} onClick={() => { setActiveGroup(group.title); setPage(group.items[0].name as Page); setSidebarCollapsed(false); setMobileOpen(false); }} aria-label={group.title}><GroupIcon size={18} /></button></Tooltip>; })}
+      <button className="ss-brand" onClick={() => navigate("Painel")} aria-label="Ir ao painel"><span className="ss-brand-symbol"><BookOpen size={18} strokeWidth={1.8} /></span></button>
+      {navGroups.map(group => { const GroupIcon = group.icon; return <Tooltip key={group.title} title={group.title} placement="right"><button className={"ss-rail-button " + (activeGroup === group.title ? "is-active" : "")} onClick={() => { setActiveGroup(group.title); setPage(group.items[0].name as Page); setSidebarCollapsed(false); setMobileOpen(false); }} aria-label={group.title}><GroupIcon size={16} strokeWidth={1.8} /></button></Tooltip>; })}
       <div className="ss-rail-spacer" />
-      <Tooltip title="Configurações" placement="right"><button className="ss-rail-button" onClick={() => notify("Configurações: preferências de aparência e estudo serão reunidas aqui.")}><RiSettings3Line size={19} /></button></Tooltip>
-      <Tooltip title={theme === "light" ? "Tema claro · alternar para escuro" : "Tema escuro · alternar para claro"} placement="right"><button className="ss-rail-button" aria-label={theme === "light" ? "Ativar tema escuro" : "Ativar tema claro"} onClick={() => setTheme(current => current === "light" ? "dark" : "light")}>{theme === "light" ? <RiMoonLine size={19} /> : <RiSunLine size={19} />}</button></Tooltip>
+      <Tooltip title="Configurações" placement="right"><button className="ss-rail-button" onClick={() => notify("Configurações: preferências de aparência e estudo serão reunidas aqui.")}><Settings2 size={16} strokeWidth={1.8} /></button></Tooltip>
+      <Tooltip title={theme === "light" ? "Tema claro · alternar para escuro" : "Tema escuro · alternar para claro"} placement="right"><button className="ss-rail-button" aria-label={theme === "light" ? "Ativar tema escuro" : "Ativar tema claro"} onClick={() => setTheme(current => current === "light" ? "dark" : "light")}>{theme === "light" ? <Moon size={16} strokeWidth={1.8} /> : <Sun size={16} strokeWidth={1.8} />}</button></Tooltip>
     </div>
     <div className="ss-nav-panel">
-      <div className="ss-nav-heading"><div><span className="ss-overline">ESPAÇO DE ESTUDO</span><h2>{activeGroup}</h2></div><div className="ss-nav-heading-actions"><button className="ss-collapse-button" onClick={() => setSidebarCollapsed(true)} aria-label="Recolher painel de navegação" title="Recolher painel"><RiArrowLeftSLine size={18} /></button><button className="ss-mobile-close" onClick={() => setMobileOpen(false)} aria-label="Fechar menu"><RiCloseLine size={18} /></button></div></div>
+      <div className="ss-nav-heading"><div><span className="ss-overline">ESPAÇO DE ESTUDO</span><h2>{activeGroup}</h2></div><div className="ss-nav-heading-actions"><button className="ss-collapse-button" onClick={() => setSidebarCollapsed(true)} aria-label="Recolher painel de navegação" title="Recolher painel"><PanelLeftClose size={16} strokeWidth={1.8} /></button><button className="ss-mobile-close" onClick={() => setMobileOpen(false)} aria-label="Fechar menu"><RiCloseLine size={18} /></button></div></div>
       <nav className="ss-nav-list" aria-label={activeGroup}>
-        {navGroups.find(group => group.title === activeGroup)?.items.map(item => { const ItemIcon = item.icon; return <button key={item.name} className={"ss-nav-item " + (page === item.name ? "is-active" : "")} onClick={() => navigate(item.name as Page)}><ItemIcon size={18} /><span>{item.name}</span>{item.name === "Meu dia" && <span className="ss-nav-count badge badge-sm">18</span>}{item.name === "Caderno de erros" && <span className="ss-nav-count">14</span>}</button>; })}
+        {navGroups.find(group => group.title === activeGroup)?.items.map(item => { const ItemIcon = item.icon; return <button key={item.name} className={"ss-nav-item " + (page === item.name ? "is-active" : "")} onClick={() => navigate(item.name as Page)}><ItemIcon size={15} strokeWidth={1.8} /><span>{item.name}</span>{item.name === "Meu dia" && <span className="ss-nav-count badge badge-sm">18</span>}{item.name === "Caderno de erros" && <span className="ss-nav-count">14</span>}</button>; })}
       </nav>
       <div className="ss-subject-block"><div className="ss-subject-heading"><span>SUAS MATÉRIAS</span><button onClick={() => notify("Cadastro de matéria será conectado ao módulo de conteúdo.")} aria-label="Adicionar matéria"><RiAddLine size={16} /></button></div>
         {subjects.map(subject => <button className="ss-subject-item" key={subject.name} onClick={() => { navigate("Matérias"); notify(subject.name + " selecionada."); }}><i style={{ background: subject.color }} /><span>{subject.name}</span><small>{subject.due}</small></button>)}
