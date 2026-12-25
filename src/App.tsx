@@ -321,25 +321,30 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const IconButton = ({ children, label, onPress }: { children: ReactNode; label: string; onPress: () => void }) => <Tooltip title={label}><button type="button" className="ss-icon-button" aria-label={label} onClick={onPress}>{children}</button></Tooltip>;
   const pageHeader = (eyebrow: string, title: string, subtitle: string, action?: ReactNode) => <div className="ss-page-heading"><div><span className="ss-eyebrow">{eyebrow}</span><h1>{title}</h1><p>{subtitle}</p></div>{action}</div>;
 
-  const sidebar = <aside className={"ss-sidebar " + (page === "Painel" ? "ss-dashboard-sidebar " : "") + (mobileOpen ? "is-open" : "") + (sidebarCollapsed ? " is-collapsed" : "")}>
-    <div className="ss-rail">
-      <button className="ss-brand" onClick={() => sidebarCollapsed ? setSidebarCollapsed(false) : navigate("Painel")} aria-label={sidebarCollapsed ? "Expandir painel de navegação" : "Ir ao painel"} title={sidebarCollapsed ? "Expandir menu" : "Painel"}><span className="ss-brand-symbol"><BookOpen size={18} strokeWidth={1.8} /></span></button>
-      {navGroups.map(group => { const GroupIcon = group.icon; return <Tooltip key={group.title} title={group.title} placement="right"><button className={"ss-rail-button " + (activeGroup === group.title ? "is-active" : "")} onClick={() => { setActiveGroup(group.title); setPage(group.items[0].name as Page); setSidebarCollapsed(false); setMobileOpen(false); }} aria-label={group.title}><GroupIcon size={16} strokeWidth={1.8} /></button></Tooltip>; })}
-      <div className="ss-rail-spacer" />
-      <Tooltip title="Configurações" placement="right"><button className="ss-rail-button" onClick={() => notify("Configurações: preferências de aparência e estudo serão reunidas aqui.")}><Settings2 size={16} strokeWidth={1.8} /></button></Tooltip>
-      <Tooltip title={theme === "light" ? "Tema claro · alternar para escuro" : "Tema escuro · alternar para claro"} placement="right"><button className="ss-rail-button" aria-label={theme === "light" ? "Ativar tema escuro" : "Ativar tema claro"} onClick={() => setTheme(current => current === "light" ? "dark" : "light")}>{theme === "light" ? <Moon size={16} strokeWidth={1.8} /> : <Sun size={16} strokeWidth={1.8} />}</button></Tooltip>
-      <Tooltip title="Sair" placement="right"><button className="ss-rail-button ss-logout-button" aria-label="Sair" onClick={() => { void onSignOut(); }}><RiLogoutBoxRLine size={16} strokeWidth={1.8} /></button></Tooltip>
+  const sidebar = <aside className={"ss-sidebar-v2 " + (mobileOpen ? "is-open" : "")}>
+    <div className="ss-sidebar-brand">
+      <span className="ss-sidebar-brand-mark"><BookOpen size={19} strokeWidth={1.9} /></span>
+      <span><b>Study System</b><small>ESPAÇO DE ESTUDOS</small></span>
+      <button className="ss-mobile-close" type="button" onClick={() => setMobileOpen(false)} aria-label="Fechar menu"><RiCloseLine size={18} /></button>
     </div>
-    <div className="ss-nav-panel">
-      <div className="ss-nav-heading"><div><h2>{activeGroup}</h2></div><div className="ss-nav-heading-actions"><button className="ss-collapse-button" onClick={() => setSidebarCollapsed(true)} aria-label="Recolher painel de navegação" title="Recolher painel"><PanelLeftClose size={16} strokeWidth={1.8} /></button><button className="ss-mobile-close" onClick={() => setMobileOpen(false)} aria-label="Fechar menu"><RiCloseLine size={18} /></button></div></div>
-      <nav className="ss-nav-list" aria-label={activeGroup}>
-        {navGroups.find(group => group.title === activeGroup)?.items.map(item => { const ItemIcon = item.icon; return <button key={item.name} className={"ss-nav-item " + (page === item.name ? "is-active" : "")} onClick={() => navigate(item.name as Page)}><ItemIcon size={15} strokeWidth={1.8} /><span>{item.name}</span>{item.name === "Meu dia" && dashboardData && dashboardData.pendingReviews > 0 && <span className="ss-nav-count">{dashboardData.pendingReviews}</span>}</button>; })}
-      </nav>
-      <div className="ss-subject-block"><div className="ss-subject-heading"><span>SUAS MATÉRIAS</span><button onClick={() => notify("Cadastro de matéria será conectado ao módulo de conteúdo.")} aria-label="Adicionar matéria"><RiAddLine size={16} /></button></div>
-        {dashboardSubjects.map(subject => <button className="ss-subject-item" key={subject.id} onClick={() => { navigate("Matérias"); notify(subject.name + " selecionada."); }}><i style={{ background: subject.color }} /><span>{subject.name}</span><small>{subject.due}</small></button>)}{!dashboardLoading && dashboardSubjects.length === 0 && <small className="ss-empty-day">Nenhuma matéria cadastrada.</small>}
-      </div>
-      {page === "Painel" && <section className="ss-sidebar-goal"><div><span>META DE HOJE</span><b>{dashboardData?.todayAnswered ?? 0} <small>/ {dailyGoal}</small></b></div><div className="ss-sidebar-goal-track"><i style={{ width: Math.min(100, Math.round((dashboardData?.todayAnswered ?? 0) / Math.max(1, dailyGoal) * 100)) + "%" }} /></div><p>{(dashboardData?.todayAnswered ?? 0) >= dailyGoal ? "Meta concluída. Excelente trabalho!" : "Continue avançando no seu ritmo."}</p><button type="button" onClick={() => navigate("Meu dia")}>Ver minha sessão <RiArrowRightLine size={13} /></button></section>}
-      {page === "Painel" && <div className="ss-account-card"><span className="ss-account-avatar">{displayName.trim().split(/\s+/).slice(0,2).map(part => part[0]).join("").toUpperCase()}</span><span className="ss-account-copy"><b>{displayName}</b><small>Conta pessoal</small></span><Tooltip title="Sair"><button type="button" onClick={() => { void onSignOut(); }} aria-label="Sair da conta"><RiLogoutBoxRLine size={17} /></button></Tooltip></div>}
+    <nav className="ss-sidebar-navigation" aria-label="Navegação principal">
+      {navGroups.map(group => <section className="ss-sidebar-group" key={group.title}>
+        <span className="ss-sidebar-group-label">{group.title}</span>
+        {group.items.map(item => { const ItemIcon = item.icon; return <button type="button" key={item.name} className={"ss-sidebar-link " + (page === item.name ? "is-active" : "")} onClick={() => navigate(item.name as Page)}>
+          <ItemIcon size={17} strokeWidth={1.8} /><span>{item.name}</span>
+          {item.name === "Meu dia" && dashboardData && dashboardData.pendingReviews > 0 && <small>{dashboardData.pendingReviews}</small>}
+        </button>; })}
+      </section>)}
+      <section className="ss-sidebar-group ss-sidebar-subjects">
+        <div className="ss-sidebar-group-heading"><span className="ss-sidebar-group-label">Suas matérias</span><small>{dashboardSubjects.length}</small></div>
+        {dashboardSubjects.map(subject => <button type="button" className="ss-sidebar-subject" key={subject.id} onClick={() => { navigate("Matérias"); notify(subject.name + " selecionada."); }}><i style={{background:subject.color}} /><span>{subject.name}</span><small>{subject.due}</small></button>)}
+        {!dashboardLoading && dashboardSubjects.length === 0 && <p className="ss-sidebar-empty">Nenhuma matéria cadastrada.</p>}
+      </section>
+    </nav>
+    {page === "Painel" && <section className="ss-sidebar-goal-v2"><div><span>META DE HOJE</span><b>{dashboardData?.todayAnswered ?? 0}<small> / {dailyGoal}</small></b></div><div className="ss-sidebar-goal-track"><i style={{width:Math.min(100,Math.round((dashboardData?.todayAnswered ?? 0)/Math.max(1,dailyGoal)*100))+"%"}} /></div><p>{(dashboardData?.todayAnswered ?? 0) >= dailyGoal ? "Meta concluída. Excelente trabalho!" : "Um pouco de cada vez. Continue avançando."}</p><button type="button" onClick={() => navigate("Meu dia")}>Abrir sessão <RiArrowRightLine size={14} /></button></section>}
+    <div className="ss-sidebar-footer">
+      <button type="button" className="ss-sidebar-utility" onClick={() => setTheme(current => current === "light" ? "dark" : "light")}><span>{theme === "light" ? <Moon size={17} /> : <Sun size={17} />}{theme === "light" ? "Tema escuro" : "Tema claro"}</span><small>{theme === "light" ? "Claro" : "Escuro"}</small></button>
+      <div className="ss-sidebar-account"><span className="ss-sidebar-account-avatar">{displayName.trim().split(/\s+/).slice(0,2).map(part => part[0]).join("").toUpperCase()}</span><span className="ss-sidebar-account-copy"><b>{displayName}</b><small>Conta pessoal</small></span><button type="button" onClick={() => { void onSignOut(); }} aria-label="Sair da conta" title="Sair"><RiLogoutBoxRLine size={17} /></button></div>
     </div>
   </aside>;
 
