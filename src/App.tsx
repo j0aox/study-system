@@ -3,79 +3,89 @@ import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, BookOpen,
   CalendarDays, Check, ChevronDown, CircleHelp, Clock3, Command,
   Flame, GraduationCap, LayoutDashboard, Library, Menu, MoreHorizontal,
-  Plus, Search, Settings2, Sparkles, Target, TrendingUp, X,
+  Plus, Search, Settings2, Sparkles, Target, TrendingUp, X, NotebookTabs, CalendarCheck, ChartNoAxesCombined,
 } from "lucide-react";
 
 type ThemeName = "lavanda" | "petroleo" | "orquidea" | "ardosia";
 
 const navigation = [
-  { label: "Visão geral", icon: LayoutDashboard, active: true },
-  { label: "Meu dia", icon: CalendarDays },
-  { label: "Estudar", icon: BookOpen },
-  { label: "Simulados", icon: GraduationCap },
-  { label: "Questões", icon: CircleHelp },
-  { label: "Cadernos", icon: Library },
-];
-
-const secondaryNavigation = [
-  { label: "Estatísticas", icon: Activity },
-  { label: "Configurações", icon: Settings2 },
+  { label: "Painel", icon: LayoutDashboard, group: "ESTUDAR" },
+  { label: "Meu dia", icon: CalendarDays, group: "ESTUDAR" },
+  { label: "Simulados", icon: GraduationCap, group: "ESTUDAR" },
+  { label: "Calendário", icon: CalendarCheck, group: "ESTUDAR" },
+  { label: "Matérias", icon: NotebookTabs, group: "CONTEÚDO" },
+  { label: "Perguntas e respostas", icon: CircleHelp, group: "CONTEÚDO" },
+  { label: "Biblioteca", icon: Library, group: "CONTEÚDO" },
+  { label: "Importar", icon: BookOpen, group: "CONTEÚDO" },
+  { label: "Estatísticas", icon: ChartNoAxesCombined, group: "DESEMPENHO" },
+  { label: "Caderno de erros", icon: Activity, group: "DESEMPENHO" },
+  { label: "Metas", icon: Target, group: "DESEMPENHO" },
 ];
 
 function App() {
   const [theme, setTheme] = useState<ThemeName>("lavanda");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("Painel");
 
   return (
     <div className="app-shell" data-theme={theme}>
       {sidebarOpen && <button className="sidebar-scrim" aria-label="Fechar menu" onClick={() => setSidebarOpen(false)} />}
-      <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
-        <div className="brand">
-          <div className="brand-mark"><BookOpen size={19} strokeWidth={2.2} /></div>
-          <span>study<span className="brand-light">system</span></span>
-          <button className="icon-button sidebar-close" onClick={() => setSidebarOpen(false)} aria-label="Fechar menu"><X size={18} /></button>
+      <aside className={`sidebar-shell ${sidebarOpen ? "sidebar-open" : ""}`}>
+        <div className="sidebar-rail">
+          <div className="rail-brand"><BookOpen size={20} /></div>
+          <button className={activeSection === "Painel" ? "rail-button rail-active" : "rail-button"} onClick={() => setActiveSection("Painel")} aria-label="Painel"><LayoutDashboard size={19} /></button>
+          <button className="rail-button" onClick={() => setActiveSection("Meu dia")} aria-label="Meu dia"><CalendarDays size={19} /></button>
+          <button className="rail-button" onClick={() => setActiveSection("Simulados")} aria-label="Simulados"><GraduationCap size={19} /></button>
+          <div className="rail-divider" />
+          <button className="rail-button" onClick={() => setActiveSection("Matérias")} aria-label="Matérias"><NotebookTabs size={19} /></button>
+          <button className="rail-button" onClick={() => setActiveSection("Perguntas e respostas")} aria-label="Perguntas e respostas"><CircleHelp size={19} /></button>
+          <button className="rail-button" onClick={() => setActiveSection("Estatísticas")} aria-label="Estatísticas"><ChartNoAxesCombined size={19} /></button>
+          <div className="rail-spacer" />
+          <button className="rail-button" onClick={() => setActiveSection("Configurações")} aria-label="Configurações"><Settings2 size={19} /></button>
+          <div className="rail-user">JA</div>
         </div>
-
-        <button className="workspace-switch">
-          <div className="workspace-avatar">S</div>
-          <div className="workspace-copy"><strong>Meu espaço</strong><span>Área pessoal</span></div>
-          <ChevronDown size={15} />
-        </button>
-
-        <div className="nav-caption">ESPAÇO DE ESTUDO</div>
-        <nav className="nav-list" aria-label="Navegação principal">
-          {navigation.map(({ label, icon: Icon, active }) => (
-            <button key={label} className={`nav-item ${active ? "nav-active" : ""}`}>
-              <Icon size={18} strokeWidth={1.8} /><span>{label}</span>
-              {label === "Estudar" && <span className="nav-count">12</span>}
-            </button>
-          ))}
-        </nav>
-
-        <div className="nav-caption nav-caption-spaced">ACOMPANHAMENTO</div>
-        <nav className="nav-list" aria-label="Acompanhamento">
-          {secondaryNavigation.map(({ label, icon: Icon }) => (
-            <button key={label} className="nav-item"><Icon size={18} strokeWidth={1.8} /><span>{label}</span></button>
-          ))}
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="streak-card">
-            <div className="streak-icon"><Flame size={17} /></div>
-            <div><strong>7 dias seguidos</strong><span>Continue nesse ritmo!</span></div>
+        <div className="sidebar-panel">
+          <div className="brand">
+            <div className="brand-mark"><BookOpen size={19} strokeWidth={2.2} /></div>
+            <span>study<span className="brand-light">system</span></span>
+            <button className="icon-button sidebar-close" onClick={() => setSidebarOpen(false)} aria-label="Fechar menu"><X size={18} /></button>
           </div>
-          <button className="profile-row">
-            <div className="profile-avatar">JA</div>
-            <div className="profile-copy"><strong>Meu perfil</strong><span>Plano pessoal</span></div>
-            <MoreHorizontal size={18} />
+          <button className="workspace-switch">
+            <div className="workspace-avatar">S</div>
+            <div className="workspace-copy"><strong>Meu espaço</strong><span>Área pessoal</span></div>
+            <ChevronDown size={15} />
           </button>
+          {["ESTUDAR", "CONTEÚDO", "DESEMPENHO"].map(group => (
+            <div className="nav-group" key={group}>
+              <div className="nav-caption">{group}</div>
+              <nav className="nav-list" aria-label={group}>
+                {navigation.filter(item => item.group === group).map(({ label, icon: Icon }) => (
+                  <button key={label} onClick={() => { setActiveSection(label); setSidebarOpen(false); }} className={`nav-item ${activeSection === label ? "nav-active" : ""}`}>
+                    <Icon size={18} strokeWidth={1.8} /><span>{label}</span>
+                    {label === "Meu dia" && <span className="nav-count">12</span>}
+                  </button>
+                ))}
+              </nav>
+            </div>
+          ))}
+          <div className="sidebar-bottom">
+            <div className="streak-card">
+              <div className="streak-icon"><Flame size={17} /></div>
+              <div><strong>7 dias seguidos</strong><span>Continue nesse ritmo!</span></div>
+            </div>
+            <button className="profile-row" onClick={() => setActiveSection("Configurações")}>
+              <div className="profile-avatar">JA</div>
+              <div className="profile-copy"><strong>Meu perfil</strong><span>Plano pessoal</span></div>
+              <MoreHorizontal size={18} />
+            </button>
+          </div>
         </div>
       </aside>
 
       <main className="main-area">
         <header className="topbar">
           <button className="icon-button mobile-menu" onClick={() => setSidebarOpen(true)} aria-label="Abrir menu"><Menu size={20} /></button>
-          <div className="breadcrumbs"><span>Espaço de estudo</span><span className="crumb-separator">/</span><strong>Visão geral</strong></div>
+          <div className="breadcrumbs"><span>Meu espaço</span><span className="crumb-separator">/</span><strong>{activeSection}</strong></div>
           <div className="topbar-actions">
             <button className="search-trigger"><Search size={16} /><span>Buscar</span><kbd><Command size={10} /> K</kbd></button>
             <button className="icon-button help-button" aria-label="Ajuda"><CircleHelp size={18} /></button>
@@ -87,10 +97,10 @@ function App() {
           <section className="welcome-row">
             <div>
               <div className="eyebrow"><Sparkles size={13} /> QUINTA-FEIRA, 25 DE DEZEMBRO</div>
-              <h1>Bom dia! <span>Vamos avançar?</span></h1>
-              <p>Um pouco de consistência hoje faz diferença amanhã.</p>
+              <h1>{activeSection === "Painel" ? <>Bom dia! <span>Vamos avançar?</span></> : activeSection}</h1>
+              <p>{activeSection === "Painel" ? "Um pouco de consistência hoje faz diferença amanhã." : "Seu espaço de aprendizagem, organizado para manter o foco."}</p>
             </div>
-            <button className="primary-button"><Plus size={17} /> Nova sessão</button>
+            <button className="primary-button" onClick={() => setActiveSection("Meu dia")}><Plus size={17} /> Nova sessão</button>
           </section>
 
           <section className="focus-banner">
@@ -181,21 +191,19 @@ function App() {
               <div className="agenda-row"><div className="agenda-date"><strong>26</strong><span>DEZ</span></div><div className="agenda-info"><strong>Revisão de micronutrientes</strong><span><Clock3 size={13} /> 09:00 · 40 minutos</span></div><span className="agenda-tag">Revisão</span></div>
               <div className="agenda-row"><div className="agenda-date"><strong>27</strong><span>DEZ</span></div><div className="agenda-info"><strong>Simulado de Nutrição Clínica</strong><span><Clock3 size={13} /> 14:00 · 60 minutos</span></div><span className="agenda-tag agenda-tag-blue">Simulado</span></div>
             </div>
-            <div className="panel theme-panel">
-              <div className="panel-heading"><div><h3>Aparência</h3><p>Escolha um dos quatro temas.</p></div></div>
-              <div className="theme-options">
-                {([
-                  ["lavanda","Lavanda","#934AC5","#F8F5FA"],
-                  ["petroleo","Petróleo","#6E9695","#141D20"],
-                  ["orquidea","Orquídea","#C99EAC","#F7F3F1"],
-                  ["ardosia","Ardósia","#8295B2","#171B25"],
-                ] as [ThemeName,string,string,string][]).map(([key,label,accent,bg]) => (
-                  <button key={key} className={`theme-option ${theme === key ? "theme-selected" : ""}`} onClick={() => setTheme(key)} aria-label={`Ativar tema ${label}`} title={label}>
-                    <span className="theme-swatch" style={{ background: bg, borderColor: accent }}><i style={{ background: accent }} /></span>
-                    <span>{label}</span>{theme === key && <Check size={13} />}
-                  </button>
-                ))}
+            <div className="panel calendar-panel">
+              <div className="panel-heading"><div><h3>Calendário</h3><p>Dezembro de 2026</p></div><button className="text-link" onClick={() => setActiveSection("Calendário")}>Ver calendário <ArrowRight size={14} /></button></div>
+              <div className="calendar-weekdays">{["D","S","T","Q","Q","S","S"].map((day, index) => <span key={index}>{day}</span>)}</div>
+              <div className="calendar-days">
+                {Array.from({ length: 35 }, (_, index) => {
+                  const day = index - 1;
+                  const date = day < 1 ? 30 + day : day > 31 ? day - 31 : day;
+                  const muted = day < 1 || day > 31;
+                  const marked = [5, 9, 12, 18, 22, 26, 27].includes(date) && !muted;
+                  return <button key={index} className={`calendar-day ${muted ? "calendar-muted" : ""} ${date === 25 && !muted ? "calendar-today" : ""} ${marked ? "calendar-marked" : ""}`} onClick={() => setActiveSection("Calendário")}>{date}</button>;
+                })}
               </div>
+              <div className="calendar-legend"><span><i className="legend-dot legend-study" /> Estudo planejado</span><span><i className="legend-dot legend-today" /> Hoje</span></div>
             </div>
           </section>
           <footer className="page-footer"><span>Study System <span className="footer-separator">·</span> Seu espaço de aprendizagem</span><span>Feito para manter o foco.</span></footer>
