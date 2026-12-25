@@ -1,0 +1,36 @@
+name: Verify and package
+on:
+  push:
+    branches: ["redesign/mono-system"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Production build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: example-anon-key
+      - name: Package source
+        run: |
+          git archive --format=zip --output=study-system-mono.zip HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: study-system-mono
+          path: study-system-mono.zip
+          retention-days: 14
