@@ -294,7 +294,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   useEffect(() => {
     // Uma única migração restaura a ordem e a visibilidade do painel da referência.
     // A personalização continua disponível depois desta primeira aplicação.
-    const layoutVersion = "study-system:dashboard-layout-v6";
+    const layoutVersion = "study-system:dashboard-layout-v7";
     if (window.localStorage.getItem(layoutVersion) === "true") return;
     setDashboardOrder([...dashboardWidgetDefaults]);
     setDashboardVisible([...dashboardWidgetDefaults]);
