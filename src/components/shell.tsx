@@ -120,7 +120,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-dvh md:flex bg-bg">
+    <div className="relative flex min-h-dvh w-full min-w-0 bg-bg md:flex">
       <aside className={cx("side border-r border-line hidden md:flex flex-col shrink-0 p-3 sticky top-0 h-dvh", collapsed ? "w-18" : "w-64")}>
         <div className={cx("flex items-center gap-2 mb-3", collapsed && "justify-center")}>
           {!collapsed && <><span aria-hidden className="grid place-items-center size-8 rounded-lg bg-primary text-on-primary font-bold">{APP_NAME[0]}</span>
@@ -140,9 +140,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </aside>
-      <div className="flex-1 min-w-0">
-        <div className="min-h-full">
-          <header className="flex items-center justify-between gap-2 border-b border-line bg-bg/85 px-4 md:px-6 py-2.5 sticky top-0 z-30 backdrop-blur">
+      <div className="flex-1 min-w-0 w-full">
+        <div className="min-h-full w-full min-w-0">
+          <header className="sticky top-0 z-30 flex w-full min-w-0 items-center justify-between gap-2 border-b border-line bg-bg/85 px-4 py-2.5 backdrop-blur md:px-6">
             <div className="min-w-0"><p className="text-base font-bold truncate">{path === "/" ? "Dashboard" : current?.[1] ?? "Perguntas e Respostas"}</p>
               <p className="text-xs text-muted truncate max-sm:hidden">{SUB[current?.[0] ?? ""]}</p></div>
             <div className="flex items-center gap-2">
@@ -154,7 +154,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <Bell size={16} />{unread > 0 && <span className="text-xs text-primary font-bold">{unread}</span>}</Button>
             </div>
           </header>
-          <main className="p-4 md:p-5 pb-24 md:pb-8">{children}</main>
+          <main className="w-full min-w-0 p-4 pb-24 md:p-5 md:pb-8">{children}</main>
         </div>
       </div>
       <nav aria-label="Atalhos" className="side md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 gap-1 p-1 border-t border-(--side-line)" style={{ background: "var(--side-flat)" }}>
