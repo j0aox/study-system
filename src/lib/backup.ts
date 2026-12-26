@@ -127,6 +127,14 @@ export async function readBackup(text: string): Promise<BackupFile> {
     if (await sha256(JSON.stringify([originalData, media])) !== parsed.checksum) {
       throw new Error("Falha de integridade: o arquivo foi alterado ou está incompleto.");
     }
+    // Em backups atuais, ausência de uma tabela não significa que ela esteja vazia.
+    // Só events permanece opcional para compatibilidade com exportações anteriores à agenda.
+    const missingTables = BACKUP_TABLE_NAMES.filter(
+      name => name !== "events" && !Object.hasOwn(originalTables, name),
+    );
+    if (missingTables.length) {
+      throw new Error(`O backup está incompleto. Tabelas ausentes: ${missingTables.join(", ")}.`);
+    }
     const data = { ...originalData, tables: completeTables(originalTables) };
     validateMediaReferences(data.tables, media);
     return packBackup(data, media);
