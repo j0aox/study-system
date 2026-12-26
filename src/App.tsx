@@ -239,7 +239,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     const loadQuestions = async () => {
       const { data, error } = await client.from("questions")
         .select("id,type,statement,back,options,correct_option,explanation,notes,subject_id,topic_id,tags,difficulty,source,favorite,dedupe_key,created_at,subjects(name),topics(name)")
-        .is("deleted_at", null).order("created_at", { ascending: false }).limit(500);
+        .is("deleted_at", null).order("created_at", { ascending: false }).limit(5000);
       if (!active) return;
       if (error) { setWorkspaceQuestionsLoading(false); return; }
       setWorkspaceQuestions((data ?? []) as unknown as WorkspaceQuestion[]);
@@ -444,7 +444,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     if (!supabase) return;
     const { data, error } = await supabase.from("questions")
       .select("id,type,statement,back,options,correct_option,explanation,notes,subject_id,topic_id,tags,difficulty,source,favorite,dedupe_key,created_at,subjects(name),topics(name)")
-      .is("deleted_at", null).order("created_at", { ascending: false }).limit(500);
+      .is("deleted_at", null).order("created_at", { ascending: false }).limit(5000);
     if (error) throw new Error(error.message);
     setWorkspaceQuestions((data ?? []) as unknown as WorkspaceQuestion[]);
   };
@@ -642,7 +642,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     if (!supabase || !window.confirm("Mover esta questão para a lixeira? O histórico de respostas será preservado.")) return;
     const { error } = await supabase.from("questions").update({ deleted_at: new Date().toISOString() }).eq("id", question.id);
     if (error) notify(error.message);
-    else { setWorkspaceQuestions(current => current.filter(item => item.id !== question.id)); void refreshTrash(); setDashboardRefresh(value => value + 1); notify("Questão movida para a lixeira."); }
+    else { setWorkspaceQuestions(current => current.filter(item => item.id !== question.id)); setSelectedQuestionIds(current => { const next = new Set(current); next.delete(question.id); return next; }); void refreshTrash(); setDashboardRefresh(value => value + 1); notify("Questão movida para a lixeira."); }
   };
   const deleteSelectedQuestions = async (questions: WorkspaceQuestion[]) => {
     if (!supabase || bulkQuestionsBusy || !questions.length) return;
