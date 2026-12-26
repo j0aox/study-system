@@ -993,6 +993,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       return next;
     });
     setDashboardDraftWidths(current => ({ ...current, [sourceId]: current[targetId] ?? current[sourceId] ?? 1 }));
+    setDashboardDraftHeights(current => ({ ...current, [sourceId]: current[targetId] ?? current[sourceId] ?? 1 }));
     setSelectedDashboardId(sourceId);
   };
   const moveDashboardWithKeyboard = (id: string, direction: "left" | "right" | "up" | "down") => {
