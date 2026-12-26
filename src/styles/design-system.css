@@ -1848,12 +1848,6 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   min-height:42px !important;
   border-radius:999px !important;
 }
-.ss-dashboard-redesign .ss-reference-consistency .ss-reference-heatmap {
-  grid-template-columns:repeat(18,8px) !important;
-  grid-auto-flow:row !important;
-  gap:4px !important;
-  justify-content:start !important;
-}
 .ss-dashboard-redesign .ss-reference-consistency .ss-reference-heatmap span {
   width:8px !important;
   height:8px !important;
@@ -1868,19 +1862,6 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   display:grid !important;
   grid-template-columns:repeat(2,minmax(0,1fr)) !important;
   gap:9px !important;
-}
-.ss-dashboard-redesign .ss-reference-consistency-foot>b {
-  display:flex !important;
-  align-items:baseline !important;
-  gap:5px !important;
-  padding:10px 12px !important;
-  color:var(--ss-text) !important;
-  font-size:16px !important;
-}
-.ss-dashboard-redesign .ss-reference-consistency-foot>b small {
-  color:var(--ss-muted) !important;
-  font-size:9px !important;
-  font-weight:500 !important;
 }
 @media(prefers-reduced-motion:reduce) {
   .ss-sidebar-link,.ss-sidebar-goal-v2>button,.ss-search-trigger,.ss-outline-button { transition:none !important; }
@@ -2293,45 +2274,6 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   width:100% !important;
   min-width:0 !important;
 }
-.ss-dashboard-redesign .ss-reference-consistency .ss-reference-heatmap button {
-  display:block !important;
-  width:100% !important;
-  min-width:0 !important;
-  aspect-ratio:1 / 1 !important;
-  height:auto !important;
-  padding:0 !important;
-  border:0 !important;
-  border-radius:4px !important;
-  background:var(--ss-soft) !important;
-  cursor:pointer !important;
-  appearance:none !important;
-}
-.ss-dashboard-redesign .ss-reference-consistency .ss-reference-heatmap button[data-level="1"] { background:color-mix(in srgb,var(--ss-accent-strong) 22%,var(--ss-card)) !important; }
-.ss-dashboard-redesign .ss-reference-consistency .ss-reference-heatmap button[data-level="2"] { background:color-mix(in srgb,var(--ss-accent-strong) 44%,var(--ss-card)) !important; }
-.ss-dashboard-redesign .ss-reference-consistency .ss-reference-heatmap button[data-level="3"] { background:color-mix(in srgb,var(--ss-accent-strong) 68%,var(--ss-card)) !important; }
-.ss-dashboard-redesign .ss-reference-consistency .ss-reference-heatmap button[data-level="4"] { background:var(--ss-accent-strong) !important; }
-.ss-dashboard-redesign .ss-reference-consistency .ss-reference-heatmap button.is-selected {
-  outline:2px solid var(--ss-text) !important;
-  outline-offset:2px !important;
-}
-.ss-reference-consistency-selected {
-  display:flex !important;flex-direction:column !important;gap:3px !important;
-  min-width:0 !important;padding:14px !important;border:0 !important;border-radius:18px !important;
-  background:var(--ss-soft) !important;
-}
-.ss-reference-consistency-selected b { color:var(--ss-text) !important;font-size:13px !important;font-weight:650 !important; }
-.ss-reference-consistency-selected small { color:var(--ss-muted) !important;font-size:11px !important; }
-.ss-reference-consistency-foot {
-  display:flex !important;align-items:center !important;justify-content:space-between !important;
-  gap:16px !important;width:100% !important;padding:0 !important;border:0 !important;background:transparent !important;
-}
-.ss-reference-consistency-foot>span {
-  display:inline-flex !important;align-items:baseline !important;gap:5px !important;
-  min-width:0 !important;padding:0 !important;border:0 !important;border-radius:0 !important;
-  background:transparent !important;color:var(--ss-text) !important;
-}
-.ss-reference-consistency-foot>span b { color:var(--ss-text) !important;font-size:16px !important;font-weight:650 !important; }
-.ss-reference-consistency-foot>span small { color:var(--ss-muted) !important;font-size:11px !important;font-weight:500 !important; }
 
 /* Outros cartões do painel e controles internos. */
 .ss-dashboard-redesign .ss-reference-week-chart>div {
@@ -2486,24 +2428,6 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   height:100% !important;
   min-height:100% !important;
   box-sizing:border-box !important;
-}
-.ss-dashboard-redesign .ss-reference-consistency .ss-reference-heatmap {
-  display:grid !important;
-  grid-template-columns:repeat(18,minmax(0,1fr)) !important;
-  grid-auto-flow:row !important;
-  gap:5px !important;
-  width:100% !important;
-  min-width:0 !important;
-}
-.ss-dashboard-redesign .ss-reference-consistency .ss-reference-heatmap button {
-  display:block !important;
-  width:100% !important;
-  min-width:0 !important;
-  aspect-ratio:1 / 1 !important;
-  height:auto !important;
-  padding:0 !important;
-  border:0 !important;
-  border-radius:4px !important;
 }
 @media (min-width:1101px) {
   .ss-dashboard-blocks { grid-template-columns:repeat(12,minmax(0,1fr)) !important; }
@@ -2816,22 +2740,6 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 .ss-dashboard-redesign .ss-reference-chart-foot {
   color:var(--ss-muted) !important;
   font-size:10px !important;
-}
-.ss-dashboard-redesign .ss-reference-consistency .ss-reference-heatmap {
-  display:grid !important;
-  grid-template-columns:repeat(18,minmax(0,1fr)) !important;
-  gap:5px !important;
-  width:100% !important;
-}
-.ss-dashboard-redesign .ss-reference-consistency .ss-reference-heatmap button {
-  width:100% !important;
-  min-width:0 !important;
-  aspect-ratio:1 !important;
-  height:auto !important;
-  padding:0 !important;
-  border:0 !important;
-  border-radius:4px !important;
-  background:var(--ss-soft) !important;
 }
 .ss-dashboard-redesign .ss-reference-consistency-selected {
   display:flex !important;
@@ -3552,5 +3460,124 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   .ss-dashboard-redesign .ss-reference-week-summary {
     align-items:flex-start !important;
     flex-direction:column !important;
+  }
+}
+
+
+/* Sua constância: heatmap anual em semanas, com rolagem horizontal em telas estreitas. */
+.ss-dashboard-page .ss-reference-consistency {
+  min-width:0 !important;
+  overflow:hidden !important;
+  gap:12px !important;
+}
+.ss-dashboard-page .ss-reference-consistency .ss-reference-heatmap-scroll {
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  overflow-x:auto !important;
+  overflow-y:hidden !important;
+  padding:3px 2px 7px !important;
+  scrollbar-width:thin !important;
+  scrollbar-color:var(--ss-border) transparent !important;
+}
+.ss-dashboard-page .ss-reference-consistency .ss-reference-heatmap {
+  display:grid !important;
+  grid-template-columns:repeat(53,9px) !important;
+  grid-template-rows:repeat(7,9px) !important;
+  grid-auto-flow:column !important;
+  gap:3px !important;
+  width:max-content !important;
+  min-width:0 !important;
+}
+.ss-dashboard-page .ss-reference-consistency .ss-reference-heatmap button {
+  display:block !important;
+  width:9px !important;
+  min-width:9px !important;
+  height:9px !important;
+  min-height:9px !important;
+  aspect-ratio:1 / 1 !important;
+  margin:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:2px !important;
+  appearance:none !important;
+  background:var(--ss-soft) !important;
+  box-shadow:none !important;
+}
+.ss-dashboard-page .ss-reference-consistency .ss-reference-heatmap button[data-level="1"] {
+  background:color-mix(in srgb,var(--ss-accent-strong) 22%,var(--ss-card)) !important;
+}
+.ss-dashboard-page .ss-reference-consistency .ss-reference-heatmap button[data-level="2"] {
+  background:color-mix(in srgb,var(--ss-accent-strong) 44%,var(--ss-card)) !important;
+}
+.ss-dashboard-page .ss-reference-consistency .ss-reference-heatmap button[data-level="3"] {
+  background:color-mix(in srgb,var(--ss-accent-strong) 68%,var(--ss-card)) !important;
+}
+.ss-dashboard-page .ss-reference-consistency .ss-reference-heatmap button[data-level="4"] {
+  background:var(--ss-accent-strong) !important;
+}
+.ss-dashboard-page .ss-reference-consistency .ss-reference-heatmap button.is-selected {
+  outline:2px solid var(--ss-text) !important;
+  outline-offset:2px !important;
+}
+.ss-dashboard-page .ss-reference-consistency .ss-reference-consistency-selected {
+  display:flex !important;
+  flex-direction:column !important;
+  gap:4px !important;
+  width:100% !important;
+  min-width:0 !important;
+  padding:11px 13px !important;
+  border:1px solid var(--ss-line) !important;
+  border-radius:13px !important;
+  background:var(--ss-soft) !important;
+  overflow-wrap:anywhere !important;
+}
+.ss-dashboard-page .ss-reference-consistency .ss-reference-consistency-selected b {
+  color:var(--ss-text) !important;
+  font-size:12px !important;
+  font-weight:650 !important;
+  line-height:1.35 !important;
+}
+.ss-dashboard-page .ss-reference-consistency .ss-reference-consistency-selected small {
+  color:var(--ss-muted) !important;
+  font-size:10px !important;
+  line-height:1.4 !important;
+}
+.ss-dashboard-page .ss-reference-consistency .ss-reference-consistency-foot {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:8px !important;
+  width:100% !important;
+  min-width:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  background:transparent !important;
+}
+.ss-dashboard-page .ss-reference-consistency .ss-reference-consistency-foot>span {
+  display:flex !important;
+  align-items:baseline !important;
+  flex-wrap:wrap !important;
+  gap:4px 7px !important;
+  min-width:0 !important;
+  padding:10px 11px !important;
+  border:1px solid var(--ss-line) !important;
+  border-radius:12px !important;
+  background:var(--ss-soft) !important;
+  color:var(--ss-text) !important;
+}
+.ss-dashboard-page .ss-reference-consistency .ss-reference-consistency-foot>span b {
+  color:var(--ss-text) !important;
+  font-size:16px !important;
+  font-weight:650 !important;
+  line-height:1.2 !important;
+}
+.ss-dashboard-page .ss-reference-consistency .ss-reference-consistency-foot>span small {
+  color:var(--ss-muted) !important;
+  font-size:10px !important;
+  font-weight:500 !important;
+}
+@media(max-width:520px) {
+  .ss-dashboard-page .ss-reference-consistency .ss-reference-consistency-foot {
+    grid-template-columns:minmax(0,1fr) !important;
   }
 }
