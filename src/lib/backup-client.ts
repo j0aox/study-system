@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { uploadBackupMedia } from "./backup-storage";
 import {
   packBackup,
   readBackup,
@@ -121,11 +122,10 @@ export async function restoreBackup(file: BackupFile, mode: "merge" | "replace")
     },
   };
 
-  const uploadedPaths: string[] = [];
-  try {
-    for (const item of file.media) {
-      const targetPath = pathMap.get(item.path);
-      if (!targetPath) throw new Error(`A mídia "${item.path}" não possui registro correspondente.`);
+  const uploadedPaths = await uploadBackupMedia(
+    file.media,
+    pathMap,
+    async (item, targetPath) => {
       const bytes = Uint8Array.from(atob(item.base64), character => character.charCodeAt(0));
       const { error: uploadError } = await db.storage.from("media").upload(
         targetPath,
@@ -133,8 +133,14 @@ export async function restoreBackup(file: BackupFile, mode: "merge" | "replace")
         { contentType: item.mime, upsert: false },
       );
       if (uploadError) throw new Error(`Falha ao restaurar uma mídia: ${uploadError.message}`);
-      uploadedPaths.push(targetPath);
-    }
+    },
+    async paths => {
+      const { error: cleanupError } = await db.storage.from("media").remove(paths);
+      if (cleanupError) throw new Error(cleanupError.message);
+    },
+  );
+
+  try {
 
     const { data, error } = await db.rpc("restore_backup", { p: restoredData, p_mode: mode });
     if (error) throw new Error(`Falha ao restaurar os dados: ${error.message}`);
