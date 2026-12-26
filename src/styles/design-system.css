@@ -5051,18 +5051,24 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 }
 
 
-/* GEOMETRIA GLOBAL — uma única margem vertical de página, igual no topo e no fim.
-   O fluxo termina no último componente; nenhum margin/padding herdado é somado depois dele. */
+/* GEOMETRIA GLOBAL — o conteúdo termina no último card, sem altura mínima artificial
+   no main. Breadcrumb e ações usam exatamente o mesmo gutter dos cards. */
 .ss-app > .ss-main {
   display:block !important;
+  align-self:start !important;
   box-sizing:border-box !important;
-  height:auto !important;
+  width:100% !important;
+  height:max-content !important;
   min-height:0 !important;
   padding:0 !important;
 }
+.ss-app > .ss-main > .ss-topbar {
+  box-sizing:border-box !important;
+  width:100% !important;
+  padding-inline:clamp(24px,3.2vw,48px) !important;
+}
 .ss-app > .ss-main > .ss-page-wrap {
   display:flow-root !important;
-  flex:0 0 auto !important;
   box-sizing:border-box !important;
   width:100% !important;
   height:auto !important;
@@ -5078,6 +5084,9 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   padding-block-end:0 !important;
 }
 @media (max-width:1024px) {
+  .ss-app > .ss-main > .ss-topbar {
+    padding-inline:18px !important;
+  }
   .ss-app > .ss-main > .ss-page-wrap {
     padding:17px 18px !important;
   }
@@ -5108,7 +5117,4 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   .ss-app.is-sidebar-collapsed .ss-sidebar-account>button {
     width:32px !important;height:32px !important;border-radius:9px !important;
   }
-}
-@media (max-width:1024px) {
-  .ss-app > .ss-main > .ss-page-wrap { padding-block:17px !important; }
 }
