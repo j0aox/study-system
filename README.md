@@ -88,7 +88,7 @@ requer PostgreSQL 15+ no computador, Linux/macOS).
 
 ## Identidade visual MONO
 
-A identidade padrão é monocromática: preto, branco e escala de cinza. Verde, vermelho e âmbar são reservados a estados semânticos (sucesso, erro e atenção). Em Configurações > Aparência, estão disponíveis os temas automático, MONO claro, MONO escuro, Sépia (papel quente e terracota) e Oceano (azul profundo). O campo legado `color` é mantido no modelo de preferências apenas para compatibilidade com backups anteriores; não altera mais a identidade visual.
+A identidade padrão é monocromática: preto, branco e escala de cinza. Verde, vermelho e âmbar são reservados a estados semânticos (sucesso, erro e atenção). Em Configurações > Aparência, estão disponíveis os temas automático, MONO claro, MONO escuro, Sépia (papel quente e terracota) e Oceano (azul profundo). A cor de destaque é configurável pela bolinha ao lado do botão de saída na barra lateral; ela personaliza ações e elementos primários sem substituir as cores semânticas de sucesso, erro e atenção.
 
 
 ## Referências para o redesign de interfaces
