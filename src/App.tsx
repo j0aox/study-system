@@ -1148,15 +1148,6 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const filteredQuestions = workspaceQuestions.filter(question =>
     selectedSubjects.includes(question.subjects?.name ?? "") &&
     (!selectedTopics.length || selectedTopics.includes(question.topics?.name ?? ""))
-    {accentPickerOpen && createPortal(
-      <div ref={accentPopupRef} className="ss-accent-options" role="group" aria-label="Escolher cor de destaque" style={{ top: accentPopupPosition.top, left: accentPopupPosition.left, visibility: accentPopupPosition.top ? "visible" : "hidden" }}>
-        <span className="ss-accent-options-label">Cor de destaque</span>
-        <div className="ss-accent-options-swatches">
-          {centeredAccentOptions.map(option => <button key={option.id} type="button" className={"ss-accent-swatch" + (accent === option.id ? " is-active" : "")} style={{ "--swatch-color": option.color } as CSSProperties} onClick={() => setAccent(option.id)} aria-label={`Usar cor ${option.label}`} aria-pressed={accent === option.id} title={option.label}><span /></button>)}
-        </div>
-      </div>,
-      document.querySelector(".ss-app") ?? document.body,
-    )}
   );
   const sessionPool = filteredQuestions.filter(question => sessionType === "Todos" || (sessionType === "Flashcards" ? question.type === "flashcard" : question.type === "mcq"));
   const chosenQuestionCount = Math.min(sessionPool.length, sessionLimit === "Sem limite" ? sessionPool.length : Number(sessionLimit));
@@ -1546,6 +1537,15 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       <label>Etiquetas (separadas por vírgula)<input value={questionEditor.tags} onChange={event => setQuestionEditor(current => current && ({ ...current, tags: event.target.value }))} /></label>
       <label>Dificuldade<select value={questionEditor.difficulty} onChange={event => setQuestionEditor(current => current && ({ ...current, difficulty: Number(event.target.value) }))}><option value={1}>Fácil</option><option value={2}>Média</option><option value={3}>Difícil</option></select></label>
     </div><div className="ss-dialog-actions"><button type="button" className="ss-outline-button" disabled={questionSaving} onClick={() => setQuestionEditor(null)}>Cancelar</button><ActionButton disabled={questionSaving} onPress={() => void saveWorkspaceQuestion()}>{questionSaving ? "Salvando…" : "Salvar questão"}</ActionButton></div></section></div>}
+    {accentPickerOpen && createPortal(
+      <div ref={accentPopupRef} className="ss-accent-options" role="group" aria-label="Escolher cor de destaque" style={{ top: accentPopupPosition.top, left: accentPopupPosition.left, visibility: accentPopupPosition.top ? "visible" : "hidden" }}>
+        <span className="ss-accent-options-label">Cor de destaque</span>
+        <div className="ss-accent-options-swatches">
+          {centeredAccentOptions.map(option => <button key={option.id} type="button" className={"ss-accent-swatch" + (accent === option.id ? " is-active" : "")} style={{ "--swatch-color": option.color } as CSSProperties} onClick={() => setAccent(option.id)} aria-label={`Usar cor ${option.label}`} aria-pressed={accent === option.id} title={option.label}><span /></button>)}
+        </div>
+      </div>,
+      document.querySelector(".ss-app") ?? document.body,
+    )}
     {toast && <div className="ss-toast" role="status"><RiCheckDoubleLine />{toast}</div>}
   </div></ConfigProvider>;
 }
