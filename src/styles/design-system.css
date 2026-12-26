@@ -4718,18 +4718,18 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 
 /* PAINEL — terceira linha com cards compactos, próximos de proporções quadradas. */
 .ss-dashboard-page .ss-dashboard-row[data-dashboard-row="2"] {
-  grid-auto-rows:300px !important;
+  grid-auto-rows:360px !important;
   align-items:stretch !important;
 }
 .ss-dashboard-page .ss-dashboard-row[data-dashboard-row="2"] > .ss-dashboard-block {
-  height:300px !important;
+  height:360px !important;
   min-height:0 !important;
-  max-height:300px !important;
+  max-height:360px !important;
 }
 .ss-dashboard-page .ss-dashboard-row[data-dashboard-row="2"] > .ss-dashboard-block > .ss-reference-card {
   height:100% !important;
   min-height:0 !important;
-  max-height:300px !important;
+  max-height:360px !important;
 }
 
 /* PAINEL — Atividade: um único divisor abaixo dos quatro indicadores. */
