@@ -4371,8 +4371,7 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 }
 
 /* ==========================================================================
-   PAINEL — Bento Grid: proporções assimétricas, alturas e fluxo responsivo.
-   Larguras: 1/3, 2/3 ou linha inteira. Nunca cabem mais de 3 cards por linha.
+   PAINEL — Grid adaptativo: linhas com 1, 2 ou 3 cards e alturas configuráveis.
    ========================================================================== */
 .ss-dashboard-blocks {
   grid-template-columns:repeat(12,minmax(0,1fr)) !important;
@@ -4621,5 +4620,17 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   }
   .ss-dashboard-page .ss-dashboard-row {
     grid-template-columns:minmax(0,1fr) !important;
+  }
+}
+
+@media (min-width:641px) and (max-width:1024px) {
+  .ss-dashboard-page .ss-dashboard-row {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+  .ss-dashboard-page .ss-dashboard-row:not(:has(> .ss-dashboard-block:nth-child(2))) {
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+  .ss-dashboard-page .ss-dashboard-row:has(> .ss-dashboard-block:nth-child(3)) > .ss-dashboard-block:last-child {
+    grid-column:1 / -1 !important;
   }
 }
