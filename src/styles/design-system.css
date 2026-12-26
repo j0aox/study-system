@@ -2989,9 +2989,9 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   border-color:var(--ss-muted) !important;
 }
 .ss-dashboard-page .ss-appearance-theme > button.is-active {
-  border-color:var(--ss-accent) !important;
+  border-color:color-mix(in srgb,var(--ss-accent) 28%,var(--ss-line)) !important;
   background:var(--ss-accent-soft) !important;
-  box-shadow:inset 0 0 0 1px var(--ss-accent) !important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ss-accent) 12%,transparent) !important;
 }
 .ss-dashboard-page .ss-appearance-colors {
   display:grid !important;
