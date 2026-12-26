@@ -1,52 +1,154 @@
-"use client";
-import { must } from "@/components/app";
-import { supabase } from "./supabase/client";
-import { packBackup, readBackup, type BackupFile } from "./backup";
+import { supabase } from "./supabase";
+import {
+  packBackup,
+  readBackup,
+  type BackupData,
+  type BackupFile,
+  type BackupMedia,
+} from "./backup";
 
-const toBase64 = (b: Blob) => new Promise<string>((ok, no) => {
-  const r = new FileReader();
-  r.onload = () => ok(String(r.result).split(",")[1]);
-  r.onerror = () => no(r.error);
-  r.readAsDataURL(b);
-});
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-/** Backup completo: todas as tabelas + as imagens, com soma de verificação. */
-export async function createBackup(): Promise<BackupFile> {
-  const db = supabase();
-  const data = must(await db.rpc("export_backup")) as BackupFile["data"];
-  const media: BackupFile["media"] = [];
-  for (const f of data.tables.files as { path: string; mime: string }[]) {
-    const r = await db.storage.from("media").download(f.path);
-    if (r.error) throw new Error(`Não foi possível incluir a imagem ${f.path}; backup cancelado.`);
-    media.push({ path: f.path, mime: f.mime, base64: await toBase64(r.data) });
-  }
-  return packBackup(data, media);
+function getClient() {
+  if (!supabase) throw new Error("O Supabase não está configurado neste ambiente.");
+  return supabase;
 }
 
-export async function restoreBackup(file: BackupFile, mode: "merge" | "replace", userId: string) {
-  const db = supabase();
-  // imagens primeiro: se falharem, o banco não é alterado. Os caminhos passam para a conta atual.
-  let data = file.data;
-  const owners = new Set(file.media.map((m) => m.path.split("/")[0]).filter((o) => o !== userId));
-  for (const o of owners) {
-    if (!/^[0-9a-f-]{36}$/.test(o)) throw new Error("Caminho de imagem inválido no backup.");
-    data = JSON.parse(JSON.stringify(data).replaceAll(`${o}/`, `${userId}/`));
+function toBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === "string" ? reader.result : "";
+      const separator = result.indexOf(",");
+      if (separator < 0) reject(new Error("Não foi possível codificar uma mídia do backup."));
+      else resolve(result.slice(separator + 1));
+    };
+    reader.onerror = () => reject(reader.error ?? new Error("Falha ao ler uma mídia."));
+    reader.readAsDataURL(blob);
+  });
+}
+
+function getOwnedPath(path: string, userId: string): string {
+  const parts = path.split("/");
+  if (parts.length < 2 || !UUID_PATTERN.test(parts[0]) ||
+    parts.some(part => !part || part === "." || part === "..")) {
+    throw new Error("O backup contém um caminho de mídia inválido.");
   }
-  for (const m of file.media) {
-    const path = `${userId}/${m.path.split("/").pop()}`;
-    const bytes = Uint8Array.from(atob(m.base64), (c) => c.charCodeAt(0));
-    const r = await db.storage.from("media").upload(path, new Blob([bytes], { type: m.mime }), { contentType: m.mime, upsert: true });
-    if (r.error) throw new Error("Falha ao restaurar imagens: " + r.error.message);
+  return `${userId}/${parts.slice(1).join("/")}`;
+}
+
+/** Exporta todas as tabelas pelo RPC autorizado e incorpora os objetos do Storage. */
+export async function createBackup(): Promise<BackupFile> {
+  const db = getClient();
+  const { data: payload, error } = await db.rpc("export_backup");
+  if (error) throw new Error(`Falha ao exportar os dados: ${error.message}`);
+  if (!isRecord(payload) || payload.app !== "study-system" || payload.version !== 1 ||
+    typeof payload.exported_at !== "string" || !isRecord(payload.tables)) {
+    throw new Error("O Supabase retornou um formato de backup inesperado.");
   }
-  return must(await db.rpc("restore_backup", { p: data, p_mode: mode }));
+
+  const tables = payload.tables as Record<string, unknown[]>;
+  const fileRows = tables.files ?? [];
+  if (!Array.isArray(fileRows)) throw new Error("A lista de arquivos do banco está inválida.");
+
+  const media: BackupMedia[] = [];
+  for (const row of fileRows) {
+    if (!isRecord(row) || typeof row.path !== "string" || typeof row.mime !== "string") {
+      throw new Error("Existe um registro de mídia inválido no banco.");
+    }
+    const { data: blob, error: downloadError } = await db.storage.from("media").download(row.path);
+    if (downloadError || !blob) {
+      throw new Error(`Não foi possível incluir a mídia "${row.path}". O backup foi cancelado.`);
+    }
+    media.push({ path: row.path, mime: row.mime, base64: await toBase64(blob) });
+  }
+
+  const backupData: BackupData = {
+    app: "study-system",
+    version: 1,
+    exported_at: payload.exported_at,
+    tables,
+  };
+  return packBackup(backupData, media);
+}
+
+/** Restaura mídias em caminhos exclusivos antes de chamar o RPC transacional do banco. */
+export async function restoreBackup(file: BackupFile, mode: "merge" | "replace") {
+  const db = getClient();
+  const { data: authData, error: authError } = await db.auth.getUser();
+  if (authError || !authData.user) {
+    throw new Error("É necessário estar autenticado para restaurar um backup.");
+  }
+  const userId = authData.user.id;
+  const restoreId = crypto.randomUUID();
+  const pathMap = new Map<string, string>();
+  const fileRows = file.data.tables.files ?? [];
+  if (!Array.isArray(fileRows)) throw new Error("A lista de arquivos do backup está inválida.");
+
+  for (const row of fileRows) {
+    if (!isRecord(row) || typeof row.path !== "string" || typeof row.mime !== "string") {
+      throw new Error("O backup contém um registro de arquivo inválido.");
+    }
+    const ownedPath = getOwnedPath(row.path, userId);
+    const relativePath = ownedPath.slice(userId.length + 1);
+    pathMap.set(row.path, `${userId}/restore-${restoreId}/${relativePath}`);
+  }
+
+  if (pathMap.size !== file.media.length || file.media.some(item => !pathMap.has(item.path))) {
+    throw new Error("As mídias e os registros de arquivos do backup não correspondem.");
+  }
+
+  const restoredData: BackupData = {
+    ...file.data,
+    tables: {
+      ...file.data.tables,
+      files: fileRows.map(row => {
+        if (!isRecord(row) || typeof row.path !== "string") return row;
+        return { ...row, path: pathMap.get(row.path) };
+      }),
+    },
+  };
+
+  const uploadedPaths: string[] = [];
+  try {
+    for (const item of file.media) {
+      const targetPath = pathMap.get(item.path);
+      if (!targetPath) throw new Error(`A mídia "${item.path}" não possui registro correspondente.`);
+      const bytes = Uint8Array.from(atob(item.base64), character => character.charCodeAt(0));
+      const { error: uploadError } = await db.storage.from("media").upload(
+        targetPath,
+        new Blob([bytes], { type: item.mime }),
+        { contentType: item.mime, upsert: false },
+      );
+      if (uploadError) throw new Error(`Falha ao restaurar uma mídia: ${uploadError.message}`);
+      uploadedPaths.push(targetPath);
+    }
+
+    const { data, error } = await db.rpc("restore_backup", { p: restoredData, p_mode: mode });
+    if (error) throw new Error(`Falha ao restaurar os dados: ${error.message}`);
+    return data;
+  } catch (error) {
+    if (uploadedPaths.length) {
+      const { error: cleanupError } = await db.storage.from("media").remove(uploadedPaths);
+      if (cleanupError) {
+        throw new Error(`${error instanceof Error ? error.message : "Falha ao restaurar o backup."} Os arquivos enviados parcialmente também não puderam ser removidos: ${cleanupError.message}`);
+      }
+    }
+    throw error;
+  }
 }
 
 export { readBackup };
 
 export function download(name: string, content: string, type: string) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([content], { type }));
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  const blobUrl = URL.createObjectURL(new Blob([content], { type }));
+  const anchor = document.createElement("a");
+  anchor.href = blobUrl;
+  anchor.download = name;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
 }
