@@ -940,8 +940,8 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       const safetyBackup = await createBackup();
       const date = new Date().toISOString().slice(0, 10);
       download(`study-system-backup-seguranca-${date}.json`, JSON.stringify(safetyBackup, null, 2), "application/json;charset=utf-8");
-      await restoreBackup(backup, restoreMode);
-      notify("Backup restaurado. A página será atualizada.");
+      const restoreResult = await restoreBackup(backup, restoreMode);
+      notify(restoreResult.cleanupWarning ?? "Backup restaurado. A página será atualizada.");
       window.setTimeout(() => window.location.reload(), 900);
     } catch (error) {
       notify(error instanceof Error ? error.message : "Não foi possível restaurar o backup.");
