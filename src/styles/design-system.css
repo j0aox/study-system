@@ -4347,3 +4347,25 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   -webkit-text-fill-color:#fff !important;
   border-color:var(--ss-accent) !important;
 }
+
+/* Personalização do painel — botão de salvar usa o destaque ativo do tema. */
+.ss-app .ss-dashboard-editbar .ss-dashboard-save-button {
+  border:1px solid var(--ss-accent) !important;
+  background:var(--ss-accent) !important;
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+}
+.ss-app .ss-dashboard-editbar .ss-dashboard-save-button:hover,
+.ss-app .ss-dashboard-editbar .ss-dashboard-save-button:focus-visible {
+  border-color:var(--ss-accent) !important;
+  background:var(--ss-accent) !important;
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+  filter:brightness(1.08);
+}
+.ss-app .ss-dashboard-editbar .ss-dashboard-save-button:disabled {
+  background:var(--ss-accent) !important;
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+  opacity:.55;
+}
