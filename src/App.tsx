@@ -88,6 +88,10 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const appearanceControlRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    window.localStorage.setItem("study-system:sidebar-collapsed", String(sidebarCollapsed));
+  }, [sidebarCollapsed]);
+
+  useEffect(() => {
     if (!appearanceOpen) return;
 
     const handlePointerDown = (event: PointerEvent) => {
@@ -108,6 +112,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   }, [appearanceOpen]);
 
 
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => window.localStorage.getItem("study-system:sidebar-collapsed") === "true");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [signOutConfirm, setSignOutConfirm] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -1200,10 +1205,11 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
 
   const pageHeader = (eyebrow: string, title: string, subtitle: string, action?: ReactNode) => <div className="ss-page-heading"><div><span className="ss-eyebrow">{eyebrow}</span><h1>{title}</h1><p>{subtitle}</p></div>{action}</div>;
 
-  const sidebar = <aside className={"ss-sidebar-v2 " + (mobileOpen ? "is-open" : "")}>
+  const sidebar = <aside className={"ss-sidebar-v2 " + (mobileOpen ? "is-open " : "") + (sidebarCollapsed ? "is-collapsed" : "")}>
     <div className="ss-sidebar-brand">
       <span className="ss-sidebar-brand-mark"><BookOpen size={19} strokeWidth={1.9} /></span>
       <span><b>Study System</b></span>
+      <button className="ss-sidebar-collapse" type="button" onClick={() => setSidebarCollapsed(value => !value)} aria-label={sidebarCollapsed ? "Expandir barra lateral" : "Recolher barra lateral"} aria-expanded={!sidebarCollapsed} title={sidebarCollapsed ? "Expandir barra lateral" : "Recolher barra lateral"}>{sidebarCollapsed ? <RiArrowRightLine size={17} /> : <RiArrowLeftLine size={17} />}</button>
       <button className="ss-mobile-close" type="button" onClick={() => setMobileOpen(false)} aria-label="Fechar menu"><RiCloseLine size={18} /></button>
     </div>
     <nav className="ss-sidebar-navigation" aria-label="Navegação principal">
@@ -1216,7 +1222,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
         </button>)}
       </section>)}
     </nav>
-    {page === "Painel" && <section className="ss-sidebar-goal-v2"><div><span>META DE HOJE</span><b>{dashboardData?.todayAnswered ?? 0}<small> / {dailyGoal}</small></b></div><div className="ss-sidebar-goal-track"><i style={{width:Math.min(100,Math.round((dashboardData?.todayAnswered ?? 0)/Math.max(1,dailyGoal)*100))+"%"}} /></div><button type="button" onClick={() => navigate("Meu dia")}>Abrir sessão <RiArrowRightLine size={14} /></button></section>}
+    {page === "Painel" && <section className="ss-sidebar-goal-v2"><div><span>META DE HOJE</span><b>{dashboardData?.todayAnswered ?? 0}<small> / {dailyGoal}</small></b></div><div className="ss-sidebar-goal-track"><i style={{width:Math.min(100,Math.round((dashboardData?.todayAnswered ?? 0)/Math.max(1,dailyGoal)*100))+"%"}} /></div><button type="button" onClick={() => navigate("Meu dia")} title="Abrir sessão"><span>Abrir sessão</span><RiArrowRightLine size={14} /></button></section>}
     <div className="ss-sidebar-footer">
       {signOutConfirm && <section className="ss-signout-confirm"><b>Sair da conta?</b><div><button type="button" className="ss-signout-cancel" onClick={() => setSignOutConfirm(false)}>Cancelar</button><button type="button" className="ss-signout-accept" onClick={() => { setSignOutConfirm(false); void onSignOut(); }}>Sair</button></div></section>}
       <div className="ss-sidebar-account"><span className="ss-sidebar-account-avatar">{displayName.trim().split(/\s+/).slice(0,2).map(part => part[0]).join("").toUpperCase()}</span><span className="ss-sidebar-account-copy"><b>{displayName}</b><small>Conta pessoal</small></span><button type="button" onClick={() => setSignOutConfirm(value => !value)} aria-label="Sair da conta" aria-expanded={signOutConfirm} title="Sair"><RiLogoutBoxRLine size={17} /></button></div>
@@ -1583,7 +1589,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   </>;
 
 
-  return <ConfigProvider theme={{ token: { colorPrimary: accentOptions.find(option => option.id === accent)?.color ?? "#c2410c", colorInfo: accentOptions.find(option => option.id === accent)?.color ?? "#c2410c" } }}><div className={"ss-app " + (page === "Painel" ? "ss-dashboard-page" : "")} data-theme={theme} data-accent={accent}>
+  return <ConfigProvider theme={{ token: { colorPrimary: accentOptions.find(option => option.id === accent)?.color ?? "#c2410c", colorInfo: accentOptions.find(option => option.id === accent)?.color ?? "#c2410c" } }}><div className={"ss-app " + (page === "Painel" ? "ss-dashboard-page " : "") + (sidebarCollapsed ? "is-sidebar-collapsed" : "")} data-theme={theme} data-accent={accent}>
     {sidebar}
     {mobileOpen && <button type="button" className="ss-scrim is-visible" aria-label="Fechar menu" onClick={() => setMobileOpen(false)} />}
     <main className="ss-main">
