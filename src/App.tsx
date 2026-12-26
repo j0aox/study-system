@@ -8,7 +8,7 @@ import {
   RiHome5Line, RiMenuLine, RiPlayFill,
   RiSearchLine,
   RiTimeLine, RiBookmarkLine, RiCheckDoubleLine,
-  RiLogoutBoxRLine, RiNotification3Line, RiSparkling2Line
+  RiLogoutBoxRLine, RiSparkling2Line
 } from "@remixicon/react";
 import { ActionButton } from "./components/ui/action-button";
 import { dedupeKey, parseFile, guessMapping, fieldNames, convert, FIELD_LABELS, MAX_FILE_BYTES, type Field, type Mapping, type Raw, type Item } from "./lib/importer";
@@ -26,8 +26,8 @@ type Accent = "laranja" | "lavanda" | "petroleo" | "orquidea" | "ardosia";
 const accentOptions: { id: Accent; label: string; color: string }[] = [
   { id: "laranja", label: "Laranja", color: "#c2410c" },
   { id: "lavanda", label: "Lavanda", color: "#6d4bd8" },
-  { id: "petroleo", label: "Petróleo", color: "#0f6b73" },
-  { id: "orquidea", label: "Orquídea", color: "#a3248f" },
+  { id: "petroleo", label: "Petróleo", color: "#176b73" },
+  { id: "orquidea", label: "Orquídea", color: "#a1258b" },
   { id: "ardosia", label: "Ardósia", color: "#475569" },
 ];
 type Question = { subject: string; topic: string; kind: "Múltipla escolha" | "Flashcard"; prompt: string; options?: string[]; answer: number; explanation: string; front?: string; back?: string; id?: string; subject_id?: string; topic_id?: string | null; optionIds?: string[]; cardState?: CardRow | null };
