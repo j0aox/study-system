@@ -3470,6 +3470,17 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   font-size:11px !important;
   font-weight:650 !important;
 }
+.ss-dashboard-redesign .ss-reference-week-summary-details {
+  display:flex !important;
+  flex-direction:column !important;
+  gap:5px !important;
+  min-width:0 !important;
+}
+.ss-dashboard-redesign .ss-reference-week-summary-details span {
+  color:var(--ss-muted) !important;
+  font-size:11px !important;
+  line-height:1.45 !important;
+}
 .ss-dashboard-redesign .ss-reference-week-summary span {
   color:var(--ss-muted) !important;
   font-size:10px !important;
