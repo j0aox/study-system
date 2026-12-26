@@ -86,6 +86,49 @@ do $body$ declare a jsonb := (select b->'tables' from bk); b jsonb := export_bac
   assert (select count(*) from events)=1,'replace não substituiu eventos';
 end $body$;
 select expect_error($q$select restore_backup('{"app":"study-system","version":1,"tables":{}}','replace')$q$);
+-- Estruturas malformadas são rejeitadas antes de alterar os dados existentes.
+create temp table invalid_backup_cases as
+select
+  jsonb_set(b, ARRAY['tables','unexpected'], '[]'::jsonb, true) as unknown_table,
+  jsonb_set(
+    b, ARRAY['tables','questions'],
+    (b->'tables'->'questions') || jsonb_build_array('nao-e-objeto')
+  ) as invalid_row,
+  jsonb_set(
+    b, ARRAY['tables','questions'],
+    (b->'tables'->'questions') || jsonb_build_array(
+      jsonb_build_object('type','mcq','statement','registro incompleto')
+    )
+  ) as broken_replace
+from bk;
+select expect_error($q$select restore_backup((select unknown_table from invalid_backup_cases),'merge')$q$);
+select expect_error($q$select restore_backup((select invalid_row from invalid_backup_cases),'replace')$q$);
+-- Falha depois dos DELETEs precisa reverter a restauração inteira.
+select expect_error($q$select restore_backup((select broken_replace from invalid_backup_cases),'replace')$q$);
+do $body$ begin
+  assert (select count(*) from questions) = 2, 'replace inválido apagou questões existentes';
+  assert (select count(*) from events) = 1, 'replace inválido apagou eventos existentes';
+  assert (select count(*) from answers) = 2, 'replace inválido apagou respostas existentes';
+end $body$;
+
+-- As sequências continuam acima dos IDs restaurados.
+do $body$
+declare
+  previous_version bigint;
+  next_version bigint;
+  previous_activity bigint;
+  next_activity bigint;
+begin
+  select coalesce(max(id),0) into previous_version from question_versions;
+  update questions set statement = statement || ' ' where type = 'mcq';
+  select max(id) into next_version from question_versions;
+  assert next_version > previous_version, 'sequência de question_versions não avançou';
+
+  select coalesce(max(id),0) into previous_activity from activity_log;
+  insert into activity_log(action) values ('sequence-test') returning id into next_activity;
+  assert next_activity > previous_activity, 'sequência de activity_log não avançou';
+end $body$;
+
 select expect_error($q$select export_backup('00000000-0000-0000-0000-000000000002'::uuid$q$);
 do $body$ begin assert (select count(*) from questions)=2; end $body$;
 
