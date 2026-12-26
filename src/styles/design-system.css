@@ -2009,19 +2009,6 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 .ss-sidebar-account-copy b { font-size:12px !important; }
 .ss-sidebar-account-copy small { font-size:10px !important; }
 .ss-sidebar-account>button { width:36px !important;height:36px !important; }
-.ss-signout-confirm {
-  display:grid !important;gap:8px !important;margin:0 0 10px !important;padding:12px !important;
-  border:1px solid var(--ss-line) !important;border-radius:14px !important;
-  background:var(--ss-card) !important;color:var(--ss-text) !important;font-size:12px !important;
-}
-.ss-signout-confirm>div { display:flex !important;gap:8px !important; }
-.ss-signout-confirm button {
-  min-height:32px !important;flex:1 !important;padding:0 12px !important;
-  border:1px solid var(--ss-line) !important;border-radius:999px !important;
-  background:var(--ss-soft) !important;color:var(--ss-text) !important;font-size:11px !important;
-}
-.ss-signout-confirm .ss-signout-accept { border-color:#dc2626 !important;background:#dc2626 !important;color:#fff !important; }
-
 .ss-main {
   grid-column:2 !important;
   grid-row:1 !important;
@@ -5084,16 +5071,16 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 }
 
 /* CONFIRMAÇÃO DE SAÍDA — fora do contexto de empilhamento do sidebar. */
-.ss-signout-overlay { z-index:2000 !important; }
-.ss-signout-dialog { width:min(440px,calc(100vw - 32px)) !important;max-width:440px !important; }
-.ss-signout-dialog>p { margin:0 !important;color:var(--ss-muted) !important;font-size:13px !important;line-height:1.55 !important; }
-.ss-signout-dialog .ss-dialog-actions { justify-content:flex-end !important;margin-top:22px !important; }
-.ss-signout-dialog .ss-signout-accept {
+.ss-app .ss-signout-overlay { z-index:2000 !important; }
+.ss-app .ss-signout-dialog { width:min(440px,calc(100vw - 32px)) !important;max-width:440px !important; }
+.ss-app .ss-signout-dialog>p { margin:0 !important;color:var(--ss-muted) !important;font-size:13px !important;line-height:1.55 !important; }
+.ss-app .ss-signout-dialog .ss-dialog-actions { justify-content:flex-end !important;margin-top:22px !important; }
+.ss-app .ss-signout-dialog .ss-signout-accept {
   min-height:38px !important;padding:0 16px !important;border:1px solid #dc2626 !important;
   border-radius:999px !important;background:#dc2626 !important;color:#fff !important;
   font-size:11px !important;font-weight:650 !important;cursor:pointer !important;
 }
-.ss-signout-dialog .ss-signout-accept:hover { border-color:#b91c1c !important;background:#b91c1c !important; }
+.ss-app .ss-signout-dialog .ss-signout-accept:hover { border-color:#b91c1c !important;background:#b91c1c !important; }
 
 /* Sidebar recolhido: rodapé compacto, centralizado e sem sobreposição. */
 @media (min-width:1025px) {
