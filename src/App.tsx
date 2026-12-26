@@ -1160,6 +1160,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       {navGroups.map(group => <section className="ss-sidebar-group" key={group.title}>
         <span className="ss-sidebar-group-label">{group.title}</span>
         {group.items.map(item => <button type="button" key={item.name} className={"ss-sidebar-link " + (page === item.name ? "is-active" : "")} onClick={() => navigate(item.name as Page)}>
+          <item.icon size={17} strokeWidth={1.8} aria-hidden="true" />
           <span>{item.name}</span>
           {item.name === "Meu dia" && dashboardData && dashboardData.pendingReviews > 0 && <small>{dashboardData.pendingReviews}</small>}
         </button>)}
