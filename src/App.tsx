@@ -49,10 +49,19 @@ const navGroups = [
   { title: "Sistema", icon: Settings2, items: [{ name: "Lixeira", icon: Trash2 }, { name: "Configurações", icon: Settings2 }] },
 ] as const;
 
+const isPage = (value: string | null): value is Page => Boolean(value && navGroups.some(group => group.items.some(item => item.name === value)));
+const pageFromLocation = (): Page | null => {
+  const route = decodeURIComponent(window.location.hash.replace(/^#\\/?/, ""));
+  return isPage(route) ? route : null;
+};
+const pageHash = (page: Page) => `#/${encodeURIComponent(page)}`;
+
 function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displayName: string }) {
   const [page, setPage] = useState<Page>(() => {
+    const routePage = pageFromLocation();
+    if (routePage) return routePage;
     const saved = window.localStorage.getItem("study-system:page");
-    return saved && navGroups.some(group => group.items.some(item => item.name === saved)) ? saved as Page : "Painel";
+    return isPage(saved) ? saved : "Painel";
   });
   const [currentTime, setCurrentTime] = useState(() => new Date());
   const [theme, setTheme] = useState<Theme>(() => window.localStorage.getItem("study-system:theme") === "dark" ? "dark" : "light");
@@ -309,6 +318,24 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   useEffect(() => {
     window.localStorage.setItem("study-system:page", page);
   }, [page]);
+
+  useEffect(() => {
+    // Mantém a URL sincronizada sem criar uma entrada extra ao carregar ou atualizar a página.
+    if (!pageFromLocation()) {
+      window.history.replaceState({ page }, "", `${window.location.pathname}${window.location.search}${pageHash(page)}`);
+    }
+
+    const handleHistoryNavigation = () => {
+      const routePage = pageFromLocation();
+      if (!routePage) return;
+      setPage(routePage);
+      setMobileOpen(false);
+      if (routePage !== "Simulados") setExamMode("setup");
+    };
+
+    window.addEventListener("popstate", handleHistoryNavigation);
+    return () => window.removeEventListener("popstate", handleHistoryNavigation);
+  }, []);
 
   useEffect(() => {
     const clock = window.setInterval(() => setCurrentTime(new Date()), 60_000);
@@ -839,7 +866,10 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     window.setTimeout(() => setToast(""), 2600);
   };
   const navigate = (next: Page) => {
-    setPage(next);
+    if (next !== page) {
+      window.history.pushState({ page: next }, "", `${window.location.pathname}${window.location.search}${pageHash(next)}`);
+      setPage(next);
+    }
     setMobileOpen(false);
     if (next !== "Simulados") setExamMode("setup");
   };
