@@ -60,12 +60,12 @@ const createDashboardRows = (items: string[]): string[][] => {
   const rows: string[][] = [];
   const remaining = [...items];
   if (remaining[0] === "welcome") rows.push([remaining.shift()!]);
-  for (let index = 0; index < remaining.length; index += 3) rows.push(remaining.slice(index, index + 3));
+  for (let index = 0; index < remaining.length; index += 4) rows.push(remaining.slice(index, index + 4));
   return rows;
 };
 const normalizeDashboardRows = (rows: string[][]): string[][] => rows.flatMap(row => {
-  if (row.length <= 3) return row.length ? [row] : [];
-  const count = Math.ceil(row.length / 3);
+  if (row.length <= 4) return row.length ? [row] : [];
+  const count = Math.ceil(row.length / 4);
   const base = Math.floor(row.length / count);
   const extra = row.length % count;
   const split: string[][] = [];
@@ -1015,6 +1015,17 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     setMobileOpen(false);
     if (next !== "Simulados") setExamMode("setup");
   };
+  const autoScrollDashboardDuringDrag = (clientY: number) => {
+    const edge = 96;
+    const viewportHeight = window.innerHeight;
+    if (clientY < edge) {
+      const intensity = Math.max(0.18, (edge - clientY) / edge);
+      window.scrollBy({ top: -Math.ceil(5 + intensity * 18), behavior: "auto" });
+    } else if (clientY > viewportHeight - edge) {
+      const intensity = Math.max(0.18, (clientY - (viewportHeight - edge)) / edge);
+      window.scrollBy({ top: Math.ceil(5 + intensity * 18), behavior: "auto" });
+    }
+  };
   const moveDashboardItem = (sourceId: string, targetId: string, side: DashboardDropSide) => {
     if (!sourceId || sourceId === targetId) return;
     const rows = dashboardDraftRows.map(row => [...row]);
@@ -1422,9 +1433,9 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   };
   const dashboard = <div className={"ss-dashboard-layout ss-dashboard-redesign ss-dashboard-v3 " + (dashboardCompact ? "is-compact" : "")}>
 
-    {dashboardCustomizeOpen && <section className="ss-dashboard-editbar" aria-live="polite"><div className="ss-dashboard-editbar-top"><div className="ss-dashboard-editbar-copy"><span className="ss-dashboard-editbar-icon"><Settings2 size={16} /></span><div><b>Organização do painel</b><span>Arraste um card para a esquerda ou direita de outro para colocá-lo na mesma linha, ou para cima e para baixo para criar outra linha. Cada linha se ajusta automaticamente: um card ocupa 100%, dois dividem a linha e três ocupam um terço cada.</span></div></div><div className="ss-dashboard-editbar-actions"><label className="ss-dashboard-compact-toggle"><input type="checkbox" checked={dashboardCompact} onChange={event => setDashboardCompact(event.target.checked)} /><span>Espaçamento compacto</span></label><button type="button" className="ss-text-button" onClick={() => { setDashboardDraftVisible([...dashboardWidgetDefaults]); setDashboardDraftOrder([...dashboardWidgetDefaults]); setDashboardDraftRows(createDashboardRows([...dashboardWidgetDefaults])); setDashboardDraftHeights({ ...dashboardWidgetDefaultHeights }); setDashboardCompact(false); }}>Restaurar padrão</button><button type="button" className="ss-outline-button" onClick={() => { setDashboardCustomizeOpen(false); setDashboardDraftOrder(dashboardOrder); setDashboardDraftRows(dashboardRows.map(row => [...row])); setDashboardDraftVisible(dashboardVisible); setDashboardDraftHeights({ ...dashboardHeights }); setSelectedDashboardId(null); }}>Cancelar</button><ActionButton className="ss-dashboard-save-button" onPress={() => { setDashboardOrder(dashboardDraftRows.flat()); setDashboardRows(dashboardDraftRows.map(row => [...row])); setDashboardVisible(dashboardDraftVisible); setDashboardHeights({ ...dashboardDraftHeights }); setDashboardCustomizeOpen(false); setSelectedDashboardId(null); notify("Organização do painel salva."); }}>Salvar alterações</ActionButton></div></div><div className="ss-dashboard-hidden-cards"><span>Cards ocultos</span>{dashboardDraftOrder.filter(id => !dashboardDraftVisible.includes(id)).map(id => <button type="button" key={id} onClick={() => setDashboardDraftVisible(current => [...current,id])}>+ {(dashboardWidgetLabels[id] ?? id)}</button>)}{dashboardDraftOrder.every(id => dashboardDraftVisible.includes(id)) && <small>Nenhum card oculto</small>}</div></section>}
+    {dashboardCustomizeOpen && <section className="ss-dashboard-editbar" aria-live="polite"><div className="ss-dashboard-editbar-top"><div className="ss-dashboard-editbar-copy"><span className="ss-dashboard-editbar-icon"><Settings2 size={16} /></span><div><b>Organização do painel</b><span>Arraste um card para a esquerda ou direita de outro para colocá-lo na mesma linha, ou para cima e para baixo para criar outra linha. Cada linha se ajusta automaticamente: um card ocupa 100%, dois dividem a linha, três ocupam um terço e quatro dividem em quartos.</span></div></div><div className="ss-dashboard-editbar-actions"><label className="ss-dashboard-compact-toggle"><input type="checkbox" checked={dashboardCompact} onChange={event => setDashboardCompact(event.target.checked)} /><span>Espaçamento compacto</span></label><button type="button" className="ss-text-button" onClick={() => { setDashboardDraftVisible([...dashboardWidgetDefaults]); setDashboardDraftOrder([...dashboardWidgetDefaults]); setDashboardDraftRows(createDashboardRows([...dashboardWidgetDefaults])); setDashboardDraftHeights({ ...dashboardWidgetDefaultHeights }); setDashboardCompact(false); }}>Restaurar padrão</button><button type="button" className="ss-outline-button" onClick={() => { setDashboardCustomizeOpen(false); setDashboardDraftOrder(dashboardOrder); setDashboardDraftRows(dashboardRows.map(row => [...row])); setDashboardDraftVisible(dashboardVisible); setDashboardDraftHeights({ ...dashboardHeights }); setSelectedDashboardId(null); }}>Cancelar</button><ActionButton className="ss-dashboard-save-button" onPress={() => { setDashboardOrder(dashboardDraftRows.flat()); setDashboardRows(dashboardDraftRows.map(row => [...row])); setDashboardVisible(dashboardDraftVisible); setDashboardHeights({ ...dashboardDraftHeights }); setDashboardCustomizeOpen(false); setSelectedDashboardId(null); notify("Organização do painel salva."); }}>Salvar alterações</ActionButton></div></div><div className="ss-dashboard-hidden-cards"><span>Cards ocultos</span>{dashboardDraftOrder.filter(id => !dashboardDraftVisible.includes(id)).map(id => <button type="button" key={id} onClick={() => setDashboardDraftVisible(current => [...current,id])}>+ {(dashboardWidgetLabels[id] ?? id)}</button>)}{dashboardDraftOrder.every(id => dashboardDraftVisible.includes(id)) && <small>Nenhum card oculto</small>}</div></section>}
     
-    <div className={"ss-dashboard-blocks " + (dashboardCustomizeOpen ? "is-arranging" : "")}>{(dashboardCustomizeOpen ? dashboardDraftRows : dashboardRows).map((row,rowIndex) => {
+    <div className={"ss-dashboard-blocks " + (dashboardCustomizeOpen ? "is-arranging" : "")} onDragOver={event => { if (dashboardCustomizeOpen && draggedDashboardId) { event.preventDefault(); autoScrollDashboardDuringDrag(event.clientY); } }}>{(dashboardCustomizeOpen ? dashboardDraftRows : dashboardRows).map((row,rowIndex) => {
       const visibleRow = row.filter(id => (dashboardCustomizeOpen ? dashboardDraftVisible : dashboardVisible).includes(id));
       if (!visibleRow.length) return null;
       return <div className="ss-dashboard-row" key={"dashboard-row-" + rowIndex} style={{ gridTemplateColumns: "repeat(" + visibleRow.length + ", minmax(0, 1fr))" }}>{visibleRow.map(id => {
