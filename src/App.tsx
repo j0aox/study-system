@@ -51,7 +51,7 @@ const navGroups = [
 
 const isPage = (value: string | null): value is Page => Boolean(value && navGroups.some(group => group.items.some(item => item.name === value)));
 const pageFromLocation = (): Page | null => {
-  const route = decodeURIComponent(window.location.hash.replace(/^#\\/?/, ""));
+  const route = decodeURIComponent(window.location.hash.slice(1).replace(/^\//, ""));
   return isPage(route) ? route : null;
 };
 const pageHash = (page: Page) => `#/${encodeURIComponent(page)}`;
