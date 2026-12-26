@@ -56,9 +56,14 @@ export function applyLook(p: Prefs) {
   el.classList.toggle("theme-sepia", p.theme === "sepia");
   el.classList.toggle("theme-ocean", ocean);
   el.classList.toggle("no-anim", !p.animations);
-  // As paletas são aplicadas por classes; o campo legado continua apenas para compatibilidade.
-  el.style.removeProperty("--primary");
-  el.style.removeProperty("--on-primary");
+  // A cor escolhida personaliza ações e destaques sem alterar as cores semânticas.
+  const accent = /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : "#3b5bfd";
+  const channels = accent.slice(1).match(/.{2}/g)!.map((v) => parseInt(v, 16) / 255);
+  const luminance = channels.map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+    .reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
+  el.style.setProperty("--primary", accent);
+  el.style.setProperty("--primary-text", accent);
+  el.style.setProperty("--on-primary", luminance > 0.45 ? "#171717" : "#ffffff");
   try { localStorage.setItem("look", JSON.stringify({ theme: p.theme })); } catch { /* opcional */ }
 }
 
