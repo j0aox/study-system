@@ -4633,3 +4633,118 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
     grid-template-columns:repeat(var(--dashboard-row-count, 4),minmax(0,1fr));
   }
 }
+
+
+/* Painel — contraste do botão de compromisso no tema escuro. */
+.ss-dashboard-page[data-theme="dark"] .ss-reference-agenda .ss-reference-add {
+  border-color:var(--ss-accent) !important;
+  background:var(--ss-accent) !important;
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+}
+.ss-dashboard-page[data-theme="dark"] .ss-reference-agenda .ss-reference-add :is(svg,path) {
+  color:#fff !important;
+  stroke:currentColor !important;
+}
+.ss-dashboard-page[data-theme="dark"] .ss-reference-agenda .ss-reference-add:hover,
+.ss-dashboard-page[data-theme="dark"] .ss-reference-agenda .ss-reference-add:focus-visible,
+.ss-dashboard-page[data-theme="dark"] .ss-reference-agenda .ss-reference-add:active {
+  border-color:var(--ss-accent-strong) !important;
+  background:var(--ss-accent-strong) !important;
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+}
+
+/* Evolução dos estudos — gráfico mensal selecionável, no mesmo padrão do semanal. */
+.ss-dashboard-redesign .ss-reference-month-chart {
+  display:flex !important;
+  align-items:flex-end !important;
+  gap:clamp(3px,0.7vw,8px) !important;
+  width:100% !important;
+  height:164px !important;
+  min-width:0 !important;
+}
+.ss-dashboard-redesign .ss-reference-month-chart > button {
+  display:flex !important;
+  flex:1 1 0 !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:flex-end !important;
+  gap:6px !important;
+  height:100% !important;
+  min-width:0 !important;
+  padding:0 2px !important;
+  border:1px solid var(--ss-line) !important;
+  border-radius:10px !important;
+  background:var(--ss-soft) !important;
+  color:var(--ss-text) !important;
+  cursor:pointer !important;
+  text-align:center !important;
+  transition:background-color .16s ease,border-color .16s ease !important;
+}
+.ss-dashboard-redesign .ss-reference-month-chart > button:hover {
+  border-color:var(--ss-accent) !important;
+  background:var(--ss-accent-soft) !important;
+}
+.ss-dashboard-redesign .ss-reference-month-chart > button:focus-visible {
+  outline:2px solid var(--ss-accent) !important;
+  outline-offset:2px !important;
+}
+.ss-dashboard-redesign .ss-reference-month-chart > button > i {
+  display:flex !important;
+  align-items:flex-end !important;
+  width:100% !important;
+  height:105px !important;
+  overflow:hidden !important;
+  border-radius:6px !important;
+  background:transparent !important;
+}
+.ss-dashboard-redesign .ss-reference-month-chart > button > i > span {
+  display:block !important;
+  width:100% !important;
+  min-height:3px !important;
+  border-radius:6px !important;
+  background:var(--ss-weekly-bar-neutral,#ded9e3) !important;
+  transition:height .18s ease,background-color .18s ease !important;
+}
+.ss-dashboard-redesign .ss-reference-month-chart > button.is-selected {
+  border-color:var(--ss-accent) !important;
+  background:var(--ss-accent-soft) !important;
+}
+.ss-dashboard-redesign .ss-reference-month-chart > button.is-selected > i > span {
+  background:var(--ss-accent) !important;
+}
+.ss-dashboard-redesign .ss-reference-month-chart > button > b,
+.ss-dashboard-redesign .ss-reference-month-chart > button > small {
+  color:var(--ss-muted) !important;
+  font-size:10px !important;
+  line-height:1.2 !important;
+  white-space:nowrap !important;
+}
+.ss-dashboard-page[data-theme="dark"] .ss-reference-month-chart {
+  --ss-weekly-bar-neutral:#3d4850;
+}
+.ss-dashboard-redesign .ss-reference-performance > .ss-reference-muted {
+  margin:-4px 0 0 !important;
+  font-size:10px !important;
+}
+.ss-dashboard-redesign .ss-reference-performance-summary {
+  margin-top:10px !important;
+}
+@media (max-width:680px) {
+  .ss-dashboard-redesign .ss-reference-month-chart {
+    gap:3px !important;
+    height:145px !important;
+  }
+  .ss-dashboard-redesign .ss-reference-month-chart > button {
+    padding:0 1px !important;
+    border-radius:7px !important;
+  }
+  .ss-dashboard-redesign .ss-reference-month-chart > button > i {
+    height:88px !important;
+  }
+  .ss-dashboard-redesign .ss-reference-month-chart > button > b,
+  .ss-dashboard-redesign .ss-reference-month-chart > button > small {
+    font-size:9px !important;
+  }
+}
