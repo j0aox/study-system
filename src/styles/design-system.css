@@ -1,9 +1,9 @@
 /* Study System — Design System / Especificação completa
    Estrutura de navegação unificada e tokens visuais. */
 :root{font-family:Inter,system-ui,sans-serif;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
-body{margin:0;min-width:320px;background:#f5f4ef}
+body{margin:0;min-width:320px;background:#e9e9e9}
 .ss-app{
-  --ss-bg:#f5f4ef;--ss-shell:#f6f6f6;--ss-card:#fff;--ss-panel:#fff;--ss-soft:#f3f3f3;
+  --ss-bg:#e9e9e9;--ss-shell:#f6f6f6;--ss-card:#fff;--ss-panel:#fff;--ss-soft:#f3f3f3;
   --ss-text:#1b1b17;--ss-muted:#6b6b68;--ss-border:#e6e6e6;--ss-line:#e6e6e6;
   --ss-accent:#c2410c;--ss-accent-strong:#ee6427;--ss-accent-soft:#f3f3f3;
   --ss-track:#e7e7e2;--ss-ok:#15803d;--ss-warn:#a16207;--ss-bad:#b91c1c;
@@ -231,7 +231,7 @@ body {
 }
 body:has(.ss-app[data-theme="dark"]) { background:#0d0d0d!important; }
 .ss-app {
-  --ss-bg:#f5f4ef!important;
+  --ss-bg:#e9e9e9!important;
   --ss-shell:#f6f6f6!important;
   --ss-card:#fff!important;
   --ss-panel:#fff!important;
