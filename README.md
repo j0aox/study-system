@@ -29,6 +29,7 @@ Para validar a produção:
 
 ```bash
 npm run typecheck
+npm test
 npm run build
 npm run preview
 ```
@@ -82,4 +83,4 @@ A branch de reconstrução mantém o código da branch principal intacto. A apli
 
 Use somente a chave pública no navegador. Nunca coloque a chave `service_role` no `.env.local`, no GitHub ou no código frontend. As tabelas continuam protegidas por RLS e pela verificação de autorização do banco.
 
-O painel, as sessões de estudo, os simulados, o acervo, as importações, as estatísticas, o caderno de erros, as metas e a agenda utilizam dados da conta no Supabase. A agenda depende também da aplicação da migração `0003_events.sql`. A validação inclui `npm run typecheck`, `npm run build` e `bash supabase/tests/run.sh`. Os testes de banco usam um PostgreSQL temporário e não se conectam ao Supabase de produção.
+O painel, as sessões de estudo, os simulados, o acervo, as importações, as estatísticas, o caderno de erros, as metas e a agenda utilizam dados da conta no Supabase. A agenda depende também da aplicação da migração `0003_events.sql`. A validação inclui `npm run typecheck`, `npm test`, `npm run build` e `bash supabase/tests/run.sh`. `npm test` verifica o formato e a integridade dos arquivos de backup; os testes SQL usam um PostgreSQL temporário e não se conectam ao Supabase de produção. Os testes de banco usam um PostgreSQL temporário e não se conectam ao Supabase de produção.
