@@ -1139,7 +1139,6 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const minute = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, "0");
   const second = String(secondsLeft % 60).padStart(2, "0");
 
-  const IconButton = ({ children, label, onPress, className = "" }: { children: ReactNode; label: string; onPress: () => void; className?: string }) => <Tooltip title={label}><button type="button" className={`ss-icon-button ${className}`} aria-label={label} onClick={onPress}>{children}</button></Tooltip>;
   const pageHeader = (eyebrow: string, title: string, subtitle: string, action?: ReactNode) => <div className="ss-page-heading"><div><span className="ss-eyebrow">{eyebrow}</span><h1>{title}</h1><p>{subtitle}</p></div>{action}</div>;
 
   const sidebar = <aside className={"ss-sidebar-v2 " + (mobileOpen ? "is-open" : "")}>
@@ -1151,10 +1150,10 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     <nav className="ss-sidebar-navigation" aria-label="Navegação principal">
       {navGroups.map(group => <section className="ss-sidebar-group" key={group.title}>
         <span className="ss-sidebar-group-label">{group.title}</span>
-        {group.items.map(item => { const ItemIcon = item.icon; return <button type="button" key={item.name} className={"ss-sidebar-link " + (page === item.name ? "is-active" : "")} onClick={() => navigate(item.name as Page)}>
+        {group.items.map(item => <button type="button" key={item.name} className={"ss-sidebar-link " + (page === item.name ? "is-active" : "")} onClick={() => navigate(item.name as Page)}>
           <span>{item.name}</span>
           {item.name === "Meu dia" && dashboardData && dashboardData.pendingReviews > 0 && <small>{dashboardData.pendingReviews}</small>}
-        </button>; })}
+        </button>)}
       </section>)}
     </nav>
     {page === "Painel" && <section className="ss-sidebar-goal-v2"><div><span>META DE HOJE</span><b>{dashboardData?.todayAnswered ?? 0}<small> / {dailyGoal}</small></b></div><div className="ss-sidebar-goal-track"><i style={{width:Math.min(100,Math.round((dashboardData?.todayAnswered ?? 0)/Math.max(1,dailyGoal)*100))+"%"}} /></div><button type="button" onClick={() => navigate("Meu dia")}>Abrir sessão <RiArrowRightLine size={14} /></button></section>}
