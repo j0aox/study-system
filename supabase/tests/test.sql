@@ -20,6 +20,7 @@ set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
 
 insert into subjects (id, name) values ('10000000-0000-0000-0000-000000000001', 'Matemática');
 insert into topics (id, subject_id, name) values ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'Porcentagem');
+insert into events (title,date,subject_id) values ('Revisão inicial','2026-12-26','10000000-0000-0000-0000-000000000001');
 
 select import_questions('a.json', 'json', '[
  {"type":"mcq","statement":"2+2?","options":[{"id":"a","text":"3"},{"id":"b","text":"4"}],"correct_option":"b","subject_id":"10000000-0000-0000-0000-000000000001","topic_id":"20000000-0000-0000-0000-000000000001"},
@@ -63,31 +64,44 @@ select finish_exam('30000000-0000-0000-0000-000000000001', 60);
 select finish_exam('30000000-0000-0000-0000-000000000001', 60);
 do $$ begin assert (select correct from exam_items); assert (select count(*) from answers) = 2; end $$;
 
--- backup e restauração (replace) reproduzem os mesmos dados
+-- Backup inclui a agenda; merge é idempotente e replace reproduz o estado exportado.
 create temp table bk as select export_backup() as b;
+do $ begin assert jsonb_array_length((select b->'tables'->'events' from bk)) = 1; end $;
+insert into events(title,date) values ('Evento temporário','2026-12-27');
 delete from answers;
-do $$ begin perform restore_backup((select b from bk), 'replace'); end $$;
-do $$ declare a jsonb := (select b->'tables' from bk); b jsonb := export_backup()->'tables'; t text; begin
+do $ begin
+  perform restore_backup((select b from bk),'merge');
+  perform restore_backup((select b from bk),'merge');
+  assert (select count(*) from answers)=2,'merge duplicou ou não recuperou respostas';
+  assert (select count(*) from events)=2,'merge deveria preservar evento atual';
+end $;
+do $ begin perform restore_backup((select b from bk),'replace'); end $;
+do $ declare a jsonb := (select b->'tables' from bk); b jsonb := export_backup()->'tables'; t text; begin
   foreach t in array backup_tables() loop
     if t <> 'activity_log' then
-      assert (select coalesce(jsonb_agg(e order by e::text), '[]') from jsonb_array_elements(a->t) e)
-           = (select coalesce(jsonb_agg(e order by e::text), '[]') from jsonb_array_elements(b->t) e), 'diferença em ' || t;
+      assert (select coalesce(jsonb_agg(e order by e::text),'[]') from jsonb_array_elements(a->t) e)
+           = (select coalesce(jsonb_agg(e order by e::text),'[]') from jsonb_array_elements(b->t) e),'diferença em '||t;
     end if;
   end loop;
-end $$;
-select expect_error($$select restore_backup('{"app":"study-system","version":1,"tables":{}}','replace')$$);
-do $$ begin assert (select count(*) from questions) = 2; end $$;
+  assert (select count(*) from events)=1,'replace não substituiu eventos';
+end $;
+select expect_error($select restore_backup('{"app":"study-system","version":1,"tables":{}}','replace')$);
+select expect_error($select export_backup('00000000-0000-0000-0000-000000000002'::uuid)$);
+do $ begin assert (select count(*) from questions)=2; end $;
 
 select undo_import((select id from imports limit 1));
 do $$ begin assert (select count(*) from question_overview) = 0; assert (select count(*) from answers) = 2; end $$;
 
 -- isolamento: outro usuário (não autorizado) não lê nem grava
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
-do $$ begin assert (select count(*) from subjects) = 0 and (select count(*) from questions) = 0; end $$;
+do $ begin assert (select count(*) from subjects) = 0 and (select count(*) from questions) = 0; end $;
+select expect_error($select restore_backup((select b from bk),'replace')$);
 select expect_error($$insert into subjects (name) values ('x')$$);
 select expect_error($$select * from allowed_emails$$);
 reset role;
 set role anon;
-select expect_error($$select * from questions$$);
+select expect_error($select * from questions$);
+select expect_error($select public.is_authorized()$);
+select expect_error($select public.export_backup()$);
 reset role;
 \echo TESTES DE BANCO: OK
