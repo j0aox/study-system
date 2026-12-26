@@ -3,7 +3,7 @@ import { ConfigProvider, Progress, Segmented, Tooltip } from "antd";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis } from "recharts";
 import {
   RiAddLine, RiArrowLeftLine, RiArrowRightLine, RiArrowRightSLine,
-  RiBarChartBoxLine, RiBookOpenLine, RiCheckLine, RiCloseLine,
+  RiBarChartBoxLine, RiCheckLine, RiCloseLine,
   RiEyeLine, RiFileList3Line, RiFlashlightLine,
   RiHome5Line, RiMenuLine, RiPlayFill,
   RiSearchLine,
@@ -1121,6 +1121,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const completedDays = activityDays.filter(day => day.date <= todayKey);
   const weeklyActivityData = completedDays.slice(-7).map(day => ({ day: new Date(day.date + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", ""), respostas: day.count }));
   const weeklyAnswered = weeklyActivityData.reduce((total, day) => total + day.respostas, 0);
+  const weeklyProgress = Math.min(100, Math.round(weeklyAnswered / Math.max(1, weeklyGoal) * 100));
   const last30DaysAnswers = completedDays.slice(-30).reduce((sum, day) => sum + day.count, 0);
   const totalQuestions = dashboardSubjects.reduce((sum, subject) => sum + subject.count, 0);
   const reviewPrioritySubjects = [...dashboardSubjects].filter(subject => subject.due > 0).sort((a, b) => b.due - a.due);
