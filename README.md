@@ -67,6 +67,8 @@ A branch de reconstrução mantém o código da branch principal intacto. A apli
 ### Configuração do Supabase
 
 1. Crie um projeto Supabase e aplique, nesta ordem, os arquivos `supabase/migrations/0001_schema.sql`, `supabase/migrations/0002_security_functions.sql` e `supabase/migrations/0003_events.sql` pelo SQL Editor.
+
+   Se o projeto já recebeu as migrações `0001` e `0002`, execute somente `0003_events.sql`; não reaplique o esquema inicial.
 2. Antes de criar o usuário, autorize o e-mail no SQL Editor:
 
    ```sql
