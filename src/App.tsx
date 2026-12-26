@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ConfigProvider, Progress, Segmented, Tooltip } from "antd";
+import { ConfigProvider, Progress, Segmented } from "antd";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis } from "recharts";
 import {
   RiAddLine, RiArrowLeftLine, RiArrowRightLine, RiArrowRightSLine,
