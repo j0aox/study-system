@@ -389,7 +389,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       const dueQuestionIds = new Set(dueRows.filter(row => activeQuestionIds.has(row.question_id)).map(row => row.question_id));
       const recentAnswers = answerRows.filter(row => row.answered_at >= thirtyDaysAgo);
       const correctAnswers = recentAnswers.filter(row => row.correct).length;
-      const studyMs = sessionRows.reduce((total, row) => total + Number(row.active_ms || 0), 0);
+      const studyMs = sessionRows.filter(row => row.started_at >= todayStart).reduce((total, row) => total + Number(row.active_ms || 0), 0);
       const dateKey = (date: Date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
       const activityCounts = new Map<string, number>();
       answerRows.forEach(row => {
