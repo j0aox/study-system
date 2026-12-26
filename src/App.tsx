@@ -978,9 +978,12 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       explanation: question.explanation ?? "",
     }));
   }, [examPool, requestedExamCount]);
-  const examTopicOptions = useMemo(() => workspaceTopics
-    .filter(topic => examSubject === "Todas as matérias" || topic.subject_id === dashboardSubjects.find(subject => subject.name === examSubject)?.id)
-    .sort((a, b) => a.name.localeCompare(b.name, "pt-BR")), [workspaceTopics, examSubject, dashboardSubjects]);
+  const examTopicOptions = useMemo(() => {
+    const selectedSubjectId = dashboardData?.subjects.find(subject => subject.name === examSubject)?.id;
+    return workspaceTopics
+      .filter(topic => examSubject === "Todas as matérias" || topic.subject_id === selectedSubjectId)
+      .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+  }, [workspaceTopics, examSubject, dashboardData]);
   const examScore = examQuestions.reduce((total, question, index) => total + (examAnswers[index] === question.answer ? 1 : 0), 0);
   const examProgress = examQuestions.length ? Math.round((Object.keys(examAnswers).length / examQuestions.length) * 100) : 0;
   const examAccuracy = examQuestions.length ? Math.round((examScore / examQuestions.length) * 100) : 0;
