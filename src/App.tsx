@@ -1161,7 +1161,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
         {!dashboardLoading && dashboardSubjects.length === 0 && <p className="ss-sidebar-empty">Nenhuma matéria cadastrada.</p>}
       </section>
     </nav>
-    {page === "Painel" && <section className="ss-sidebar-goal-v2"><div><span>META DE HOJE</span><b>{dashboardData?.todayAnswered ?? 0}<small> / {dailyGoal}</small></b></div><div className="ss-sidebar-goal-track"><i style={{width:Math.min(100,Math.round((dashboardData?.todayAnswered ?? 0)/Math.max(1,dailyGoal)*100))+"%"}} /></div><p>{(dashboardData?.todayAnswered ?? 0) >= dailyGoal ? "Meta concluída. Excelente trabalho!" : "Um pouco de cada vez. Continue avançando."}</p><button type="button" onClick={() => navigate("Meu dia")}>Abrir sessão <RiArrowRightLine size={14} /></button></section>}
+    {page === "Painel" && <section className="ss-sidebar-goal-v2"><div><span>META DE HOJE</span><b>{dashboardData?.todayAnswered ?? 0}<small> / {dailyGoal}</small></b></div><div className="ss-sidebar-goal-track"><i style={{width:Math.min(100,Math.round((dashboardData?.todayAnswered ?? 0)/Math.max(1,dailyGoal)*100))+"%"}} /></div><button type="button" onClick={() => navigate("Meu dia")}>Abrir sessão <RiArrowRightLine size={14} /></button></section>}
     <div className="ss-sidebar-footer">
       <div className="ss-sidebar-account"><span className="ss-sidebar-account-avatar">{displayName.trim().split(/\s+/).slice(0,2).map(part => part[0]).join("").toUpperCase()}</span><span className="ss-sidebar-account-copy"><b>{displayName}</b><small>Conta pessoal</small></span><button type="button" onClick={() => { void onSignOut(); }} aria-label="Sair da conta" title="Sair"><RiLogoutBoxRLine size={17} /></button></div>
     </div>
