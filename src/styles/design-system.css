@@ -1614,3 +1614,273 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 .ss-theme-toggle:focus-visible{outline:2px solid var(--ss-accent)!important;outline-offset:4px;border-radius:999px!important}
 @media(max-width:640px){.ss-theme-toggle{width:50px!important;height:30px!important}.ss-theme-track{width:50px;height:28px}.ss-theme-thumb{width:20px;height:20px}.ss-app[data-theme="dark"] .ss-theme-thumb{transform:translateX(22px)}}
 @media(prefers-reduced-motion:reduce){.ss-theme-track,.ss-theme-thumb,.ss-theme-sun,.ss-theme-moon{transition:none!important}}
+
+
+/* Dashboard reference alignment — card order, shared surfaces and calm navigation. */
+@media (min-width:1181px) {
+  .ss-dashboard-blocks {
+    grid-template-columns:repeat(12,minmax(0,1fr)) !important;
+    gap:16px !important;
+    align-items:stretch !important;
+  }
+  .ss-dashboard-block { grid-column:span 6 !important; min-width:0 !important; }
+  .ss-dashboard-block.block-priorities,
+  .ss-dashboard-block.block-activity,
+  .ss-dashboard-block.block-weekly { grid-column:span 4 !important; }
+  .ss-dashboard-block > .ss-surface {
+    display:flex !important;
+    flex-direction:column !important;
+    height:100%;
+    min-width:0;
+    padding:18px !important;
+    border:1px solid var(--ss-border) !important;
+    border-radius:20px !important;
+    background:var(--ss-card) !important;
+    box-shadow:var(--ss-shadow) !important;
+    gap:14px !important;
+  }
+}
+@media (min-width:681px) and (max-width:1180px) {
+  .ss-dashboard-blocks {
+    display:grid !important;
+    grid-template-columns:repeat(6,minmax(0,1fr)) !important;
+    gap:13px !important;
+  }
+  .ss-dashboard-block { grid-column:span 3 !important; min-width:0 !important; }
+  .ss-dashboard-block > .ss-surface {
+    height:100%;
+    padding:16px !important;
+    border:1px solid var(--ss-border) !important;
+    border-radius:18px !important;
+    background:var(--ss-card) !important;
+    box-shadow:var(--ss-shadow) !important;
+  }
+}
+@media (max-width:680px) {
+  .ss-dashboard-blocks { grid-template-columns:minmax(0,1fr) !important; gap:11px !important; }
+  .ss-dashboard-block { grid-column:1 / -1 !important; }
+  .ss-dashboard-block > .ss-surface {
+    padding:16px !important;
+    border:1px solid var(--ss-border) !important;
+    border-radius:17px !important;
+    background:var(--ss-card) !important;
+    box-shadow:var(--ss-shadow) !important;
+  }
+}
+
+/* Sidebar: active state stays neutral; accent is reserved for key actions. */
+.ss-sidebar-link {
+  border-radius:11px !important;
+  transition:background .2s ease,color .2s ease,transform .2s ease !important;
+}
+.ss-sidebar-link:hover {
+  background:var(--ss-soft) !important;
+  color:var(--ss-text) !important;
+}
+.ss-sidebar-link.is-active {
+  background:var(--ss-soft) !important;
+  color:var(--ss-text) !important;
+  font-weight:650 !important;
+  box-shadow:none !important;
+}
+.ss-sidebar-link.is-active::before { display:none !important; }
+.ss-sidebar-link>small {
+  border:1px solid var(--ss-border) !important;
+  background:var(--ss-card) !important;
+  color:var(--ss-muted) !important;
+}
+.ss-sidebar-account-avatar {
+  border:1px solid var(--ss-border) !important;
+  background:var(--ss-soft) !important;
+  color:var(--ss-accent-strong) !important;
+  font-size:10px !important;
+  font-weight:700 !important;
+}
+.ss-sidebar-account>button:hover {
+  background:var(--ss-soft) !important;
+  color:var(--ss-text) !important;
+}
+
+/* Sidebar goal follows the compact neutral card from reference screen 3. */
+.ss-sidebar-goal-v2 {
+  gap:9px !important;
+  padding:14px !important;
+  border:1px solid var(--ss-border) !important;
+  border-radius:16px !important;
+  background:var(--ss-soft) !important;
+  box-shadow:none !important;
+}
+.ss-sidebar-goal-v2>div:first-child>span {
+  color:var(--ss-muted) !important;
+  letter-spacing:.09em !important;
+}
+.ss-sidebar-goal-v2>div:first-child>b {
+  color:var(--ss-text) !important;
+  font-size:16px !important;
+}
+.ss-sidebar-goal-v2 .ss-sidebar-goal-track {
+  height:7px !important;
+  background:var(--ss-track) !important;
+}
+.ss-sidebar-goal-v2 .ss-sidebar-goal-track i { background:var(--ss-accent) !important; }
+.ss-sidebar-goal-v2>button {
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  min-height:34px !important;
+  padding:0 13px !important;
+  border:1px solid var(--ss-border) !important;
+  border-radius:999px !important;
+  background:var(--ss-card) !important;
+  color:var(--ss-text) !important;
+  font-size:10px !important;
+  font-weight:650 !important;
+  transition:background .18s ease,border-color .18s ease !important;
+}
+.ss-sidebar-goal-v2>button:hover {
+  border-color:var(--ss-accent) !important;
+  background:var(--ss-accent-soft) !important;
+}
+
+/* Reference header: controls remain available, without a heavy fixed bar. */
+@media (min-width:1025px) {
+  .ss-topbar {
+    position:relative !important;
+    top:auto !important;
+    z-index:2 !important;
+    height:48px !important;
+    min-height:48px !important;
+    padding:0 0 8px !important;
+    border:0 !important;
+    background:transparent !important;
+  }
+  .ss-page-wrap { padding-top:20px !important; }
+}
+.ss-topbar-actions { gap:8px !important; }
+.ss-search-trigger,.ss-outline-button {
+  min-height:36px !important;
+  border-radius:999px !important;
+  transition:background .18s ease,border-color .18s ease,color .18s ease !important;
+}
+
+/* Shared card rhythm and typography from the reference interface. */
+.ss-dashboard-redesign .ss-reference-card-heading h2,
+.ss-dashboard-redesign .ss-reference-card > h2 {
+  color:var(--ss-text) !important;
+  font-size:14px !important;
+  font-weight:650 !important;
+  letter-spacing:-.025em !important;
+}
+.ss-dashboard-redesign .ss-reference-card-heading {
+  gap:10px !important;
+  margin-bottom:0 !important;
+}
+.ss-dashboard-redesign .ss-reference-tag {
+  border:1px solid var(--ss-border) !important;
+  border-radius:999px !important;
+  background:var(--ss-soft) !important;
+  color:var(--ss-muted) !important;
+  padding:5px 9px !important;
+  font-size:9px !important;
+  font-weight:650 !important;
+}
+.ss-dashboard-redesign .ss-reference-big {
+  color:var(--ss-text) !important;
+  font-size:30px !important;
+  font-weight:650 !important;
+  letter-spacing:-.04em !important;
+}
+.ss-dashboard-redesign .ss-reference-big small {
+  color:var(--ss-muted) !important;
+  font-size:12px !important;
+  font-weight:500 !important;
+  letter-spacing:0 !important;
+}
+.ss-dashboard-redesign .ss-reference-stat,
+.ss-dashboard-redesign .ss-reference-week-chart > div,
+.ss-dashboard-redesign .ss-reference-consistency-foot > b {
+  border:1px solid var(--ss-line) !important;
+  border-radius:15px !important;
+  background:var(--ss-soft) !important;
+}
+.ss-dashboard-redesign .ss-reference-stat-accent {
+  border-color:color-mix(in srgb,var(--ss-accent) 22%,var(--ss-line)) !important;
+  background:var(--ss-accent-soft) !important;
+  color:var(--ss-text) !important;
+}
+.ss-dashboard-redesign .ss-reference-stat-accent strong { color:var(--ss-accent-strong) !important; }
+.ss-dashboard-redesign .ss-reference-list-row,
+.ss-dashboard-redesign .ss-reference-subject-row,
+.ss-dashboard-redesign .ss-reference-exam-row,
+.ss-dashboard-redesign .ss-reference-weak-row {
+  border-color:var(--ss-line) !important;
+}
+.ss-dashboard-redesign .ss-reference-focus .ss-reference-progress {
+  height:11px !important;
+  border-radius:999px !important;
+  background:repeating-linear-gradient(45deg,var(--ss-line) 0 4px,transparent 4px 8px) !important;
+}
+.ss-dashboard-redesign .ss-reference-focus .ss-reference-progress i {
+  border-radius:999px !important;
+  background:var(--ss-accent) !important;
+}
+.ss-dashboard-redesign .ss-reference-focus-controls button {
+  width:30px !important;
+  height:30px !important;
+  border:1px solid var(--ss-border) !important;
+  border-radius:50% !important;
+  background:var(--ss-soft) !important;
+  color:var(--ss-text) !important;
+}
+.ss-dashboard-redesign .ss-reference-card .ss-action-button {
+  min-height:42px !important;
+  border-radius:999px !important;
+  font-size:11px !important;
+}
+.ss-dashboard-welcome-actions .ss-action-button,
+.ss-dashboard-editbar-actions .ss-action-button {
+  min-height:42px !important;
+  border-radius:999px !important;
+}
+.ss-dashboard-welcome-actions .ss-outline-button,
+.ss-dashboard-editbar-actions .ss-outline-button {
+  min-height:42px !important;
+  border-radius:999px !important;
+}
+.ss-dashboard-redesign .ss-reference-consistency .ss-reference-heatmap {
+  grid-template-columns:repeat(18,8px) !important;
+  grid-auto-flow:row !important;
+  gap:4px !important;
+  justify-content:start !important;
+}
+.ss-dashboard-redesign .ss-reference-consistency .ss-reference-heatmap span {
+  width:8px !important;
+  height:8px !important;
+  border-radius:2px !important;
+  background:var(--ss-track) !important;
+}
+.ss-dashboard-redesign .ss-reference-consistency .ss-reference-heatmap span[data-level="1"] { background:color-mix(in srgb,var(--ss-accent) 22%,var(--ss-card)) !important; }
+.ss-dashboard-redesign .ss-reference-consistency .ss-reference-heatmap span[data-level="2"] { background:color-mix(in srgb,var(--ss-accent) 42%,var(--ss-card)) !important; }
+.ss-dashboard-redesign .ss-reference-consistency .ss-reference-heatmap span[data-level="3"] { background:color-mix(in srgb,var(--ss-accent) 66%,var(--ss-card)) !important; }
+.ss-dashboard-redesign .ss-reference-consistency .ss-reference-heatmap span[data-level="4"] { background:var(--ss-accent) !important; }
+.ss-dashboard-redesign .ss-reference-consistency-foot {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:9px !important;
+}
+.ss-dashboard-redesign .ss-reference-consistency-foot>b {
+  display:flex !important;
+  align-items:baseline !important;
+  gap:5px !important;
+  padding:10px 12px !important;
+  color:var(--ss-text) !important;
+  font-size:16px !important;
+}
+.ss-dashboard-redesign .ss-reference-consistency-foot>b small {
+  color:var(--ss-muted) !important;
+  font-size:9px !important;
+  font-weight:500 !important;
+}
+@media(prefers-reduced-motion:reduce) {
+  .ss-sidebar-link,.ss-sidebar-goal-v2>button,.ss-search-trigger,.ss-outline-button { transition:none !important; }
+}
