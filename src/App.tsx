@@ -1297,7 +1297,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
           </button>
           {expanded&&<div className="ss-reference-topic-list">
             {subject.topicDetails.length?subject.topicDetails.map(topic=><button type="button" key={topic.id} className="ss-reference-topic-row" onClick={()=>{setSelectedSubjects([subject.name]);setSelectedTopics([topic.name]);navigate("Matérias");}}>
-              <span><b>{topic.name}</b><small>{topic.count} questões · {topic.answered} respostas</small></span>
+              <span><span className="ss-reference-topic-name"><i style={{background:subject.color}}/><b>{topic.name}</b></span><small>{topic.count} questões · {topic.answered} respostas</small></span>
               <span className="ss-reference-topic-progress"><i><span style={{width:(topic.accuracy??0)+"%",background:subject.color}}/></i><b>{topic.accuracy==null?"Sem dados":topic.accuracy+"%"}</b></span>
             </button>):<p className="ss-empty-day">Nenhum assunto cadastrado nesta matéria.</p>}
           </div>}
