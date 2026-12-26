@@ -1,20 +1,32 @@
-create table public.events (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid not null default auth.uid() references auth.users on delete cascade,
-  title text not null check (length(trim(title)) > 0),
-  type text not null default 'Estudo',
-  subject_id uuid references public.subjects on delete set null,
-  date date not null,
-  start_time time,
-  end_time time,
-  color text not null default '#3b5bdb',
-  notes text not null default '',
-  created_at timestamptz not null default now()
-);
-create index events_date_idx on public.events (user_id, date);
+-- Evolui a agenda-base sem recriar a tabela nem perder eventos existentes.
+alter table public.events
+  add column if not exists subject_id uuid,
+  add column if not exists end_time time,
+  add column if not exists color text not null default '#3b5bdb',
+  add column if not exists notes text not null default '';
+
+alter table public.events drop constraint if exists events_type_check;
+alter table public.events drop constraint if exists events_subject_id_fkey;
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname='events_subject_user_fkey'
+      and conrelid='public.events'::regclass
+  ) then
+    alter table public.events
+      add constraint events_subject_user_fkey
+      foreign key (subject_id,user_id)
+      references public.subjects(id,user_id)
+      on delete set null (subject_id);
+  end if;
+end $$;
+
+create index if not exists events_date_idx on public.events(user_id,date);
 alter table public.events enable row level security;
+drop policy if exists owner on public.events;
 create policy owner on public.events for all to authenticated
   using (user_id = auth.uid() and public.is_authorized())
   with check (user_id = auth.uid() and public.is_authorized());
 revoke all on public.events from anon;
-grant select, insert, update, delete on public.events to authenticated, service_role;
+grant select,insert,update,delete on public.events to authenticated,service_role;
