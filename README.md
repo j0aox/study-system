@@ -81,4 +81,4 @@ A branch de reconstrução mantém o código da branch principal intacto. A apli
 
 Use somente a chave pública no navegador. Nunca coloque a chave `service_role` no `.env.local`, no GitHub ou no código frontend. As tabelas continuam protegidas por RLS e pela verificação de autorização do banco.
 
-O painel visual ainda contém indicadores demonstrativos nesta etapa. A conexão dos indicadores e das consultas de estudo com os dados reais será feita depois de validar a autenticação.
+O painel, as sessões de estudo, os simulados, o acervo, as importações, as estatísticas, o caderno de erros, as metas e a agenda utilizam dados da conta no Supabase. A agenda depende também da aplicação da migração `0003_events.sql`. A validação final deve incluir `npm run typecheck`, `npm run build` e testes de fluxo com uma conta autorizada.
