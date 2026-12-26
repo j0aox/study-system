@@ -4157,3 +4157,139 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 .ss-dashboard-page .ss-reference-weekly .ss-reference-week-chart {
   margin-top:auto !important;
 }
+
+
+/* Painel — card de matérias expansível com precisão por assunto. */
+.ss-dashboard-page .ss-reference-subjects-description {
+  margin:-5px 0 2px !important;
+  font-size:11px !important;
+  line-height:1.45 !important;
+}
+.ss-dashboard-page .ss-reference-subject-group {
+  display:grid !important;
+  gap:0 !important;
+  min-width:0 !important;
+  border-bottom:1px solid var(--ss-line) !important;
+}
+.ss-dashboard-page .ss-reference-subject-group:last-of-type {
+  border-bottom:0 !important;
+}
+.ss-dashboard-page .ss-reference-subject-row {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) minmax(82px,112px) 18px !important;
+  align-items:center !important;
+  gap:12px !important;
+  width:100% !important;
+  min-width:0 !important;
+  padding:11px 2px !important;
+  border:0 !important;
+  border-radius:9px !important;
+  background:transparent !important;
+  color:var(--ss-text) !important;
+  text-align:left !important;
+  cursor:pointer !important;
+}
+.ss-dashboard-page .ss-reference-subject-row:hover,
+.ss-dashboard-page .ss-reference-subject-row:focus-visible {
+  background:var(--ss-soft) !important;
+  outline:none !important;
+}
+.ss-dashboard-page .ss-reference-subject-progress,
+.ss-dashboard-page .ss-reference-topic-progress {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) auto !important;
+  align-items:center !important;
+  gap:8px !important;
+  min-width:0 !important;
+}
+.ss-dashboard-page .ss-reference-subject-progress>i,
+.ss-dashboard-page .ss-reference-topic-progress>i {
+  display:block !important;
+  width:100% !important;
+  height:6px !important;
+  overflow:hidden !important;
+  border-radius:999px !important;
+  background:var(--ss-track) !important;
+}
+.ss-dashboard-page .ss-reference-subject-progress>i>span,
+.ss-dashboard-page .ss-reference-topic-progress>i>span {
+  display:block !important;
+  height:100% !important;
+  border-radius:inherit !important;
+  transition:width .2s ease !important;
+}
+.ss-dashboard-page .ss-reference-subject-progress>b,
+.ss-dashboard-page .ss-reference-topic-progress>b {
+  min-width:40px !important;
+  color:var(--ss-text) !important;
+  font-size:10px !important;
+  font-weight:650 !important;
+  text-align:right !important;
+  white-space:nowrap !important;
+  font-variant-numeric:tabular-nums !important;
+}
+.ss-dashboard-page .ss-reference-subject-chevron {
+  color:var(--ss-muted) !important;
+  transition:transform .18s ease !important;
+}
+.ss-dashboard-page .ss-reference-subject-group.is-expanded .ss-reference-subject-chevron {
+  transform:rotate(90deg) !important;
+}
+.ss-dashboard-page .ss-reference-topic-list {
+  display:grid !important;
+  gap:2px !important;
+  margin:0 0 10px 24px !important;
+  padding:5px 0 2px 12px !important;
+  border-left:2px solid var(--ss-line) !important;
+}
+.ss-dashboard-page .ss-reference-topic-row {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) minmax(82px,112px) !important;
+  align-items:center !important;
+  gap:10px !important;
+  width:100% !important;
+  min-width:0 !important;
+  padding:8px 9px !important;
+  border:0 !important;
+  border-radius:8px !important;
+  background:transparent !important;
+  color:var(--ss-text) !important;
+  text-align:left !important;
+  cursor:pointer !important;
+}
+.ss-dashboard-page .ss-reference-topic-row:hover,
+.ss-dashboard-page .ss-reference-topic-row:focus-visible {
+  background:var(--ss-soft) !important;
+  outline:none !important;
+}
+.ss-dashboard-page .ss-reference-topic-row>span:first-child {
+  display:grid !important;
+  gap:3px !important;
+  min-width:0 !important;
+}
+.ss-dashboard-page .ss-reference-topic-row>span:first-child>b {
+  overflow:hidden !important;
+  color:var(--ss-text) !important;
+  font-size:10px !important;
+  font-weight:600 !important;
+  text-overflow:ellipsis !important;
+  white-space:nowrap !important;
+}
+.ss-dashboard-page .ss-reference-topic-row>span:first-child>small {
+  color:var(--ss-muted) !important;
+  font-size:9px !important;
+}
+@media(max-width:520px) {
+  .ss-dashboard-page .ss-reference-subject-row {
+    grid-template-columns:minmax(0,1fr) minmax(76px,96px) 16px !important;
+    gap:7px !important;
+  }
+  .ss-dashboard-page .ss-reference-topic-row {
+    grid-template-columns:minmax(0,1fr) minmax(76px,96px) !important;
+    gap:7px !important;
+  }
+  .ss-dashboard-page .ss-reference-topic-list {
+    margin-left:14px !important;
+    padding-left:8px !important;
+  }
+}
