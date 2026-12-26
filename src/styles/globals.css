@@ -2025,7 +2025,7 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
 /* Cabeçalho editorial */
 .ss-dashboard-redesign {gap:18px}
 .ss-dashboard-redesign .ss-dashboard-welcome {
-  min-height:142px;align-items:center;margin:0;padding:0 0 24px;border:0;border-bottom:1px solid var(--ss-border);
+  align-items:center;margin:0;padding:0 0 24px;border:0;border-bottom:1px solid var(--ss-border);
   border-radius:0;background:transparent!important;box-shadow:none;
 }
 .ss-dashboard-redesign .ss-dashboard-welcome-copy {max-width:720px}
@@ -2396,7 +2396,7 @@ kbd{padding:2px 5px;border:1px solid var(--ss-border);border-radius:5px;backgrou
 .ss-app .ss-topbar {background:var(--ss-card)!important;border-bottom:1px solid var(--ss-border)!important}
 .ss-app .ss-page-wrap {background:var(--ss-bg)!important}
 .ss-dashboard-redesign {gap:17px!important}
-.ss-dashboard-redesign .ss-dashboard-welcome {min-height:130px!important;border-bottom-color:var(--ss-border)!important}
+.ss-dashboard-redesign .ss-dashboard-welcome {border-bottom-color:var(--ss-border)!important}
 .ss-dashboard-redesign .ss-dashboard-welcome-copy h1 {font-family:Inter,sans-serif!important;font-weight:750!important;letter-spacing:-.045em!important}
 .ss-dashboard-redesign .ss-dashboard-welcome-actions .ss-action-button {
   border-color:var(--ss-accent)!important;background:var(--ss-accent)!important;color:#fff!important;
@@ -2603,7 +2603,7 @@ body {background:var(--ss-bg);padding:0}
 .ss-page-wrap {width:100%!important;max-width:none!important;margin:0!important;padding:25px 8px 35px!important}
 .ss-dashboard-redesign {gap:14px!important}
 .ss-dashboard-redesign .ss-dashboard-welcome {
-  min-height:148px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
   gap:24px!important;padding:23px 25px!important;border:1px solid var(--ss-border)!important;
   border-radius:20px!important;background:var(--ss-card)!important;box-shadow:var(--ss-shadow)!important;
 }
