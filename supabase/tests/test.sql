@@ -66,16 +66,16 @@ do $$ begin assert (select correct from exam_items); assert (select count(*) fro
 
 -- Backup inclui a agenda; merge é idempotente e replace reproduz o estado exportado.
 create temp table bk as select export_backup() as b;
-do $ begin assert jsonb_array_length((select b->'tables'->'events' from bk)) = 1; end $;
+do $body$ begin assert jsonb_array_length((select b->'tables'->'events' from bk)) = 1; end $body$;
 insert into events(title,date) values ('Evento temporário','2026-12-27');
 delete from answers;
-do $ begin
+do $body$ begin
   perform restore_backup((select b from bk),'merge');
   perform restore_backup((select b from bk),'merge');
   assert (select count(*) from answers)=2,'merge duplicou ou não recuperou respostas';
   assert (select count(*) from events)=2,'merge deveria preservar evento atual';
-end $;
-do $ begin perform restore_backup((select b from bk),'replace'); end $;
+end $body$;
+do $body$ begin perform restore_backup((select b from bk),'replace'); end $body$;
 do $ declare a jsonb := (select b->'tables' from bk); b jsonb := export_backup()->'tables'; t text; begin
   foreach t in array backup_tables() loop
     if t <> 'activity_log' then
@@ -84,10 +84,10 @@ do $ declare a jsonb := (select b->'tables' from bk); b jsonb := export_backup()
     end if;
   end loop;
   assert (select count(*) from events)=1,'replace não substituiu eventos';
-end $;
-select expect_error($select restore_backup('{"app":"study-system","version":1,"tables":{}}','replace')$);
-select expect_error($select export_backup('00000000-0000-0000-0000-000000000002'::uuid)$);
-do $ begin assert (select count(*) from questions)=2; end $;
+end $body$;
+select expect_error($q$select restore_backup('{"app":"study-system","version":1,"tables":{}}','replace')$q$);
+select expect_error($q$select export_backup('00000000-0000-0000-0000-000000000002'::uuid$q$);
+do $body$ begin assert (select count(*) from questions)=2; end $body$;
 
 select undo_import((select id from imports limit 1));
 do $$ begin assert (select count(*) from question_overview) = 0; assert (select count(*) from answers) = 2; end $$;
