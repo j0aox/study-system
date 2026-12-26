@@ -3525,3 +3525,32 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   .ss-dashboard-page .ss-dashboard-block.block-performance,
   .ss-dashboard-page .ss-dashboard-block.block-subjects { grid-column:1 / -1 !important; }
 }
+
+/* Resumo semanal em cartão interno, seguindo o padrão dos cards cinza. */
+.ss-dashboard-redesign .ss-reference-week-summary {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  flex-wrap:wrap !important;
+  gap:6px 12px !important;
+  margin-top:14px !important;
+  padding:12px 14px !important;
+  border:1px solid var(--ss-line) !important;
+  border-radius:14px !important;
+  background:var(--ss-soft) !important;
+  color:var(--ss-text) !important;
+}
+.ss-dashboard-redesign .ss-reference-week-summary strong {
+  font-size:11px !important;
+  font-weight:650 !important;
+}
+.ss-dashboard-redesign .ss-reference-week-summary span {
+  color:var(--ss-muted) !important;
+  font-size:10px !important;
+}
+@media(max-width:520px) {
+  .ss-dashboard-redesign .ss-reference-week-summary {
+    align-items:flex-start !important;
+    flex-direction:column !important;
+  }
+}
