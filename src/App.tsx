@@ -18,7 +18,7 @@ import { mergePrefs } from "./lib/prefs";
 import { createBackup, download, readBackup, restoreBackup } from "./lib/backup-client";
 import { MAX_BACKUP_FILE_BYTES } from "./lib/backup";
 import type { CardRow, SessionKind } from "./lib/types";
-import { Activity, BookOpen, BookMarked, CalendarDays, ChartNoAxesColumn, CircleHelp, FileQuestion, FolderOpen, LayoutDashboard, Settings2, Sun, Moon, Upload, Flag, Target, Trash2 } from "lucide-react";
+import { Activity, BookOpen, BookMarked, CalendarDays, ChartNoAxesColumn, CircleHelp, FileQuestion, FolderOpen, LayoutDashboard, Settings2, Sun, Moon, Upload, Flag, Target, Trash2, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 type Page = "Painel" | "Meu dia" | "Simulados" | "Calendário" | "Matérias" | "Questões" | "Biblioteca" | "Importar" | "Estatísticas" | "Caderno de erros" | "Metas" | "Lixeira" | "Configurações";
 type Theme = "light" | "dark";
@@ -1211,7 +1211,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     <div className="ss-sidebar-brand">
       <span className="ss-sidebar-brand-mark"><BookOpen size={19} strokeWidth={1.9} /></span>
       <span><b>Study System</b></span>
-      <button className="ss-sidebar-collapse" type="button" onClick={() => setSidebarCollapsed(value => !value)} aria-label={sidebarCollapsed ? "Expandir barra lateral" : "Recolher barra lateral"} aria-expanded={!sidebarCollapsed} title={sidebarCollapsed ? "Expandir barra lateral" : "Recolher barra lateral"}>{sidebarCollapsed ? <RiArrowRightLine size={17} /> : <RiArrowLeftLine size={17} />}</button>
+      <button className="ss-sidebar-collapse" type="button" onClick={() => setSidebarCollapsed(value => !value)} aria-label={sidebarCollapsed ? "Expandir barra lateral" : "Recolher barra lateral"} aria-expanded={!sidebarCollapsed} title={sidebarCollapsed ? "Expandir barra lateral" : "Recolher barra lateral"}>{sidebarCollapsed ? <PanelLeftOpen size={17} strokeWidth={1.8} /> : <PanelLeftClose size={17} strokeWidth={1.8} />}</button>
       <button className="ss-mobile-close" type="button" onClick={() => setMobileOpen(false)} aria-label="Fechar menu"><RiCloseLine size={18} /></button>
     </div>
     <nav className="ss-sidebar-navigation" aria-label="Navegação principal">
