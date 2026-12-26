@@ -48,7 +48,7 @@ begin
      or jsonb_typeof(p->'tables') is distinct from 'object' then
     raise exception 'Arquivo de backup incompatível ou inválido';
   end if;
-  if p_mode not in ('merge','replace') then raise exception 'Modo inválido'; end if;
+  if p_mode is null or p_mode not in ('merge','replace') then raise exception 'Modo inválido'; end if;
 
   if exists (
     select 1 from jsonb_object_keys(p->'tables') as supplied(key)
