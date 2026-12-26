@@ -75,13 +75,23 @@ export async function createBackup(): Promise<BackupFile> {
 }
 
 /** Restaura mídias em caminhos exclusivos antes de chamar o RPC transacional do banco. */
-export async function restoreBackup(file: BackupFile, mode: "merge" | "replace") {
+export type RestoreBackupResult = { counts: unknown; cleanupWarning?: string };
+
+export async function restoreBackup(file: BackupFile, mode: "merge" | "replace"): Promise<RestoreBackupResult> {
   const db = getClient();
   const { data: authData, error: authError } = await db.auth.getUser();
   if (authError || !authData.user) {
     throw new Error("É necessário estar autenticado para restaurar um backup.");
   }
   const userId = authData.user.id;
+  let previousMediaPaths: string[] = [];
+  if (mode === "replace") {
+    const { data: existingFiles, error: filesError } = await db.from("files").select("path");
+    if (filesError) throw new Error(`Não foi possível verificar as mídias atuais: ${filesError.message}`);
+    previousMediaPaths = (existingFiles ?? [])
+      .map(row => row.path)
+      .filter((path): path is string => typeof path === "string" && path.length > 0);
+  }
   const restoreId = crypto.randomUUID();
   const pathMap = new Map<string, string>();
   const fileRows = file.data.tables.files ?? [];
@@ -128,7 +138,17 @@ export async function restoreBackup(file: BackupFile, mode: "merge" | "replace")
 
     const { data, error } = await db.rpc("restore_backup", { p: restoredData, p_mode: mode });
     if (error) throw new Error(`Falha ao restaurar os dados: ${error.message}`);
-    return data;
+
+    if (mode === "replace" && previousMediaPaths.length) {
+      const { error: cleanupError } = await db.storage.from("media").remove(previousMediaPaths);
+      if (cleanupError) {
+        return {
+          counts: data,
+          cleanupWarning: `Dados restaurados, mas ${previousMediaPaths.length} mídia(s) antiga(s) não puderam ser removidas: ${cleanupError.message}`,
+        };
+      }
+    }
+    return { counts: data };
   } catch (error) {
     if (uploadedPaths.length) {
       const { error: cleanupError } = await db.storage.from("media").remove(uploadedPaths);
