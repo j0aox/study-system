@@ -180,7 +180,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                       onClick={() => { void savePrefs({ color: accent.value }); }}
                       className={cx("grid size-8 shrink-0 place-items-center rounded-full transition-all duration-200 ease-out",
                         selectedAccent.value === accent.value ? "scale-110" : "hover:scale-110")}
-                      style={{ animation: "accent-dot-in 180ms ease-out both", animationDelay: `${index * 35}ms` }}>
+                      style={{ animation: "accent-dot-in 180ms ease-out both", animationDelay: `${(centeredAccents.length - 1 - index) * 35}ms` }}>
                       <span className={cx("size-5 rounded-full transition-shadow", selectedAccent.value === accent.value && "ring-2 ring-primary ring-offset-2 ring-offset-bg")}
                         style={{ background: accent.value }} />
                     </button>
