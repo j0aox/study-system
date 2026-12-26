@@ -3464,42 +3464,34 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 }
 
 
-/* Sua constância: heatmap anual em semanas, com rolagem horizontal em telas estreitas. */
+/* Sua constância: grade compacta de 18 colunas por 7 linhas, sem rolagem. */
 .ss-dashboard-page .ss-reference-consistency {
   min-width:0 !important;
   overflow:hidden !important;
   gap:12px !important;
 }
-.ss-dashboard-page .ss-reference-consistency .ss-reference-heatmap-scroll {
-  width:100% !important;
-  max-width:100% !important;
-  min-width:0 !important;
-  overflow-x:auto !important;
-  overflow-y:hidden !important;
-  padding:3px 2px 7px !important;
-  scrollbar-width:thin !important;
-  scrollbar-color:var(--ss-border) transparent !important;
-}
 .ss-dashboard-page .ss-reference-consistency .ss-reference-heatmap {
   display:grid !important;
-  grid-template-columns:repeat(53,9px) !important;
-  grid-template-rows:repeat(7,9px) !important;
+  grid-template-columns:repeat(18,13px) !important;
+  grid-template-rows:repeat(7,13px) !important;
   grid-auto-flow:column !important;
   gap:3px !important;
   width:max-content !important;
+  max-width:100% !important;
   min-width:0 !important;
+  overflow:visible !important;
 }
 .ss-dashboard-page .ss-reference-consistency .ss-reference-heatmap button {
   display:block !important;
-  width:9px !important;
-  min-width:9px !important;
-  height:9px !important;
-  min-height:9px !important;
+  width:13px !important;
+  min-width:13px !important;
+  height:13px !important;
+  min-height:13px !important;
   aspect-ratio:1 / 1 !important;
   margin:0 !important;
   padding:0 !important;
   border:0 !important;
-  border-radius:2px !important;
+  border-radius:3px !important;
   appearance:none !important;
   background:var(--ss-soft) !important;
   box-shadow:none !important;
