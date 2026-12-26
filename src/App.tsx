@@ -320,21 +320,27 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   }, [page]);
 
   useEffect(() => {
-    // Mantém a URL sincronizada sem criar uma entrada extra ao carregar ou atualizar a página.
+    // Normaliza a primeira entrada sem criar um passo extra no histórico.
     if (!pageFromLocation()) {
       window.history.replaceState({ page }, "", `${window.location.pathname}${window.location.search}${pageHash(page)}`);
     }
 
-    const handleHistoryNavigation = () => {
+    // O navegador pode notificar a navegação por popstate e/ou hashchange,
+    // dependendo de como a entrada do histórico foi criada.
+    const syncPageWithUrl = () => {
       const routePage = pageFromLocation();
       if (!routePage) return;
-      setPage(routePage);
+      setPage(current => current === routePage ? current : routePage);
       setMobileOpen(false);
       if (routePage !== "Simulados") setExamMode("setup");
     };
 
-    window.addEventListener("popstate", handleHistoryNavigation);
-    return () => window.removeEventListener("popstate", handleHistoryNavigation);
+    window.addEventListener("popstate", syncPageWithUrl);
+    window.addEventListener("hashchange", syncPageWithUrl);
+    return () => {
+      window.removeEventListener("popstate", syncPageWithUrl);
+      window.removeEventListener("hashchange", syncPageWithUrl);
+    };
   }, []);
 
   useEffect(() => {
