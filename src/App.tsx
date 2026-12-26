@@ -79,7 +79,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     return isPage(saved) ? saved : "Painel";
   });
   const [currentTime, setCurrentTime] = useState(() => new Date());
-  const [theme, setTheme] = useState<Theme>(() => window.localStorage.getItem("study-system:theme") === "dark" ? "dark" : "light");
+  const [theme, setTheme] = useState<Theme>(() => { const saved = window.localStorage.getItem("study-system:theme"); return saved === "light" || saved === "dark" ? saved : "dark"; });
   const [accent, setAccent] = useState<Accent>(() => {
     const saved = window.localStorage.getItem("study-system:accent");
     return accentOptions.some(option => option.id === saved) ? saved as Accent : "laranja";
