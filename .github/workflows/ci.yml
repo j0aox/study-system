@@ -20,6 +20,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Typecheck
         run: npm run typecheck
+      - name: Backup unit tests
+        run: npm test
       - name: Production build
         run: npm run build
 
