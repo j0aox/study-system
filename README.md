@@ -66,10 +66,9 @@ A branch de reconstrução mantém o código da branch principal intacto. A apli
 
 ### Configuração do Supabase
 
-1. Crie um projeto Supabase e aplique, nesta ordem, os arquivos `supabase/migrations/0001_schema.sql`, `supabase/migrations/0002_security_functions.sql` e `supabase/migrations/0003_events.sql` pelo SQL Editor.
-
-   Se o projeto já recebeu as migrações `0001` e `0002`, execute somente `0003_events.sql`; não reaplique o esquema inicial.
-2. Antes de criar o usuário, autorize o e-mail no SQL Editor:
+1. Em um projeto novo, aplique os arquivos de `supabase/migrations` em ordem numérica, uma única vez cada. `0003_events.sql` cria a agenda, `0004_events.sql` a evolui e `0005_backup_hardening.sql` atualiza as RPCs de backup.
+2. Em um projeto existente, **não reaplique migrações antigas**. Confira o histórico em `supabase_migrations.schema_migrations` e aplique somente as pendentes, após criar um backup de segurança. A migração `0005_backup_hardening.sql` não substitui a revisão do histórico de eventos.
+3. Antes de criar o usuário, autorize o e-mail no SQL Editor:
 
    ```sql
    insert into public.allowed_emails (email)
@@ -77,10 +76,10 @@ A branch de reconstrução mantém o código da branch principal intacto. A apli
    on conflict (email) do nothing;
    ```
 
-3. No painel do Supabase, crie manualmente o usuário em **Authentication → Users → Add user**. Mantenha desabilitado o cadastro público.
-4. Copie `.env.example` para `.env.local` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` com os valores do projeto. Use a publishable key atual ou a anon public key legada.
-5. Reinicie o Vite com `npm run dev` e entre com o e-mail e a senha cadastrados.
+4. No painel do Supabase, crie manualmente o usuário em **Authentication → Users → Add user**. Mantenha desabilitado o cadastro público.
+5. Copie `.env.example` para `.env.local` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` com os valores do projeto. Use a publishable key atual ou a anon public key legada.
+6. Reinicie o Vite com `npm run dev` e entre com o e-mail e a senha cadastrados.
 
 Use somente a chave pública no navegador. Nunca coloque a chave `service_role` no `.env.local`, no GitHub ou no código frontend. As tabelas continuam protegidas por RLS e pela verificação de autorização do banco.
 
-O painel, as sessões de estudo, os simulados, o acervo, as importações, as estatísticas, o caderno de erros, as metas e a agenda utilizam dados da conta no Supabase. A agenda depende também da aplicação da migração `0003_events.sql`. A validação final deve incluir `npm run typecheck`, `npm run build` e testes de fluxo com uma conta autorizada.
+O painel, as sessões de estudo, os simulados, o acervo, as importações, as estatísticas, o caderno de erros, as metas e a agenda utilizam dados da conta no Supabase. A agenda depende também da aplicação da migração `0003_events.sql`. A validação inclui `npm run typecheck`, `npm run build` e `bash supabase/tests/run.sh`. Os testes de banco usam um PostgreSQL temporário e não se conectam ao Supabase de produção.
