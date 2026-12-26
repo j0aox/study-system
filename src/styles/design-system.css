@@ -2918,16 +2918,35 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 }
 .ss-dashboard-redesign .ss-reference-add {
   display:inline-flex !important;
+  width:100% !important;
+  height:44px !important;
+  min-height:44px !important;
+  box-sizing:border-box !important;
   align-items:center !important;
   justify-content:center !important;
-  gap:6px !important;
-  min-height:44px !important;
-  padding:0 18px !important;
-  border:1px solid var(--ss-line) !important;
+  gap:8px !important;
+  margin-top:auto !important;
+  padding:0 17px !important;
+  border:1px solid #1d1d18 !important;
   border-radius:999px !important;
-  background:var(--ss-soft) !important;
-  color:var(--ss-text) !important;
+  background:#1d1d18 !important;
+  color:#fff !important;
   font-size:11px !important;
+  font-weight:600 !important;
+  line-height:1.1 !important;
+  flex-shrink:0 !important;
+  transition:filter .16s,transform .16s,box-shadow .16s !important;
+}
+.ss-dashboard-redesign .ss-reference-add:hover:not(:disabled),
+.ss-dashboard-redesign .ss-reference-add:focus-visible,
+.ss-dashboard-redesign .ss-reference-add:active {
+  border-color:#1d1d18 !important;
+  background:#1d1d18 !important;
+  color:#fff !important;
+}
+.ss-dashboard-redesign .ss-reference-add:hover:not(:disabled) {
+  filter:brightness(1.08) !important;
+  transform:translateY(-1px);
 }
 .ss-dashboard-redesign .ss-reference-focus .ss-reference-progress {
   height:12px !important;
@@ -3351,8 +3370,7 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 .ss-dashboard-page .ss-reference-month-chart i>span {
   background:var(--ref-accent-2,var(--ss-accent-strong)) !important;
 }
-.ss-dashboard-page .ss-reference-link,
-.ss-dashboard-page .ss-reference-add { color:var(--ref-accent,var(--ss-accent)) !important; }
+.ss-dashboard-page .ss-reference-link { color:var(--ref-accent,var(--ss-accent)) !important; }
 .ss-dashboard-page .ss-reference-week-days button.is-selected {
   background:var(--ref-accent,var(--ss-accent)) !important;
   color:#fff !important;
