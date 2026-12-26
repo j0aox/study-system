@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BarChart3, Bell, BookOpen, CalendarDays, FileUp, Home, Library, ListChecks, LogOut, Menu, Moon, NotebookPen, PanelLeft, Search, Settings, Sun, Sunrise, Target, Timer } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { APP_NAME } from "@/lib/config";
@@ -54,6 +54,22 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [menu, setMenu] = useState(false);
   const [notes, setNotes] = useState<Note[]>([]);
   const [open, setOpen] = useState(false);\n  const [colorOpen, setColorOpen] = useState(false);
+  const colorPickerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!colorOpen) return;
+    const dismissOutside = (event: PointerEvent) => {
+      if (!colorPickerRef.current?.contains(event.target as Node)) setColorOpen(false);
+    };
+    const dismissEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setColorOpen(false);
+    };
+    document.addEventListener("pointerdown", dismissOutside);
+    document.addEventListener("keydown", dismissEscape);
+    return () => {
+      document.removeEventListener("pointerdown", dismissOutside);
+      document.removeEventListener("keydown", dismissEscape);
+    };
+  }, [colorOpen]);
   const active = (h: string) => (h === "/" ? path === "/" : path.startsWith(h));
 
   useEffect(() => {
@@ -146,10 +162,23 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <span className="flex-1 min-w-0 text-sm"><span className="block truncate font-medium">{name}</span><span className="block truncate text-xs text-(--side-muted)">{user.email}</span></span></>}
             <button aria-label="Alternar tema claro e escuro" title="Alternar tema" onClick={() => savePrefs({ theme: dark() ? "light" : "dark" })} className="grid place-items-center size-9 shrink-0 rounded-lg text-(--side-muted) hover:bg-(--side-hover)">
               <Moon size={18} className="dark:hidden" /><Sun size={18} className="hidden dark:block" /></button>
-            <div className="flex items-center gap-1">
-              <button type="button" aria-label="Cor de destaque" title="Cor de destaque" onClick={() => setColorOpen(true)}
+            <div className="relative flex items-center gap-1" ref={colorPickerRef}>
+              <button type="button" aria-label="Cor de destaque" title="Cor de destaque" aria-expanded={colorOpen}
+                onClick={() => setColorOpen((value) => !value)}
                 className="size-5 shrink-0 rounded-full border-2 border-(--side-flat) ring-1 ring-(--side-line) transition-transform hover:scale-110"
                 style={{ backgroundColor: prefs.color }} />
+              {colorOpen && <div role="dialog" aria-label="Cor de destaque"
+                className="absolute bottom-full right-0 z-50 mb-3 w-[min(17rem,calc(100vw-2rem))] rounded-2xl border border-line bg-card p-4 text-fg shadow-2xl">
+                <h2 className="mb-4 text-sm font-semibold">Cor de destaque</h2>
+                <div className="flex items-center justify-between gap-3">
+                  {accentOptions.map((color) => <button key={color.value} type="button" aria-label={color.name}
+                    aria-pressed={prefs.color === color.value} title={color.name}
+                    onClick={() => { void savePrefs({ color: color.value }); setColorOpen(false); }}
+                    className="size-8 shrink-0 rounded-full border-2 border-card transition-transform hover:scale-110"
+                    style={{ backgroundColor: color.value, boxShadow: prefs.color === color.value ? `0 0 0 2px var(--card), 0 0 0 4px ${color.value}` : undefined }} />
+                  )}
+                </div>
+              </div>}
               <button aria-label="Sair" onClick={logout} className="grid place-items-center size-9 rounded-lg text-(--side-muted) hover:bg-(--side-hover)"><LogOut size={18} /></button>
             </div>
           </div>
@@ -180,17 +209,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <button aria-label="Mais opções" onClick={() => setMenu(true)} className={cx(tab, "text-(--side-muted)")}><Menu size={18} aria-hidden />Mais</button>
       </nav>
       <Palette items={[...NAV.map((n) => [n[0], n[1]] as const), ...subjects.map((s) => [`/library?subject=${s.id}`, s.name] as const)]} />
-      {colorOpen && <Modal title="Cor de destaque" onClose={() => setColorOpen(false)}>
-        <div className="flex items-center justify-center gap-5 py-3">
-          {accentOptions.map((color) => <button key={color.value} type="button" aria-label={color.name}
-            aria-pressed={prefs.color === color.value} title={color.name}
-            onClick={() => { void savePrefs({ color: color.value }); setColorOpen(false); }}
-            className={cx("size-8 shrink-0 rounded-full border-2 border-card transition-transform hover:scale-110",
-              prefs.color === color.value ? "ring-2 ring-offset-2 ring-offset-card scale-110" : "ring-1 ring-line")}
-            style={{ backgroundColor: color.value, ["--tw-ring-color" as string]: color.value }} />
-          )}
-        </div>
-      </Modal>}
       {menu && <Modal title="Menu" onClose={() => setMenu(false)}><div className="side rounded-xl p-2" style={{ background: "var(--side-flat)" }}>{navigation(false)}<div className="pt-3">{link(SETTINGS, false)}<button onClick={logout} className="flex w-full items-center gap-3 rounded-lg px-3 min-h-10 text-sm text-(--side-muted)"><LogOut size={18} aria-hidden />Sair</button></div></div></Modal>}
       {open && (
         <Modal title="Notificações" onClose={() => { setOpen(false); setNotes(notes.map((n) => ({ ...n, read_at: n.read_at ?? "x" }))); }}>
