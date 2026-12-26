@@ -327,10 +327,16 @@ body:has(.ss-app[data-theme="dark"]) { background:#0d0d0d!important; }
 .ss-sidebar-navigation {
   flex:1 1 auto!important;
   min-height:0!important;
+  overflow-x:hidden!important;
   overflow-y:auto!important;
   padding:16px 11px!important;
-  scrollbar-width:thin;
-  scrollbar-color:var(--ss-border) transparent;
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+}
+.ss-sidebar-navigation::-webkit-scrollbar {
+  display:none!important;
+  width:0!important;
+  height:0!important;
 }
 .ss-sidebar-group { display:grid!important;gap:4px!important;margin:0 0 19px!important; }
 .ss-sidebar-group-label { padding:0 9px 7px!important;color:var(--ss-muted)!important;font-size:9px!important;font-weight:700!important;letter-spacing:.1em!important;text-transform:uppercase; }
