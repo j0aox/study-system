@@ -2507,13 +2507,10 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   }
 }
 
-/* Painel: remove a faixa de controles acima da saudação e preserva o respiro. */
-.ss-app.ss-dashboard-page > .ss-main > .ss-topbar {
-  display:none !important;
-}
+/* Painel: mantém a faixa de controles e cria respiro acima dela. */
 .ss-app.ss-dashboard-page > .ss-main {
   padding-top:22px !important;
 }
-.ss-app.ss-dashboard-page > .ss-main > .ss-page-wrap {
-  margin-top:0 !important;
+.ss-app.ss-dashboard-page > .ss-main > .ss-topbar {
+  display:flex !important;
 }
