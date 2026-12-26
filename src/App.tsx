@@ -455,7 +455,6 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       });
       const colors = ["#71717a", "#a1a1aa", "#52525b", "#d4d4d8", "#3f3f46"];
       const questionSubjectById = new Map(questionRows.map(question => [question.id, question.subject_id]));
-      const questionTopicById = new Map(questionRows.map(question => [question.id, question.topic_id]));
       const subjectsData = subjectRows.map((subject, index) => {
         const subjectQuestions = questionRows.filter(question => question.subject_id === subject.id);
         const subjectQuestionIds = new Set(subjectQuestions.map(question => question.id));
