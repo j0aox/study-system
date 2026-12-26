@@ -3603,13 +3603,19 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 }
 
 
-/* O botão principal do Painel acompanha a cor escolhida também no tema escuro. */
+/* Botão principal do Painel: mantém a cor escolhida em todos os estados,
+   inclusive no estado padrão do HeroUI no tema escuro. */
 .ss-app.ss-dashboard-page[data-theme="dark"] .ss-dashboard-welcome-actions button.ss-dashboard-start-button,
-.ss-app.ss-dashboard-page[data-theme="dark"] .ss-dashboard-welcome-actions button.ss-dashboard-start-button:hover:not(:disabled),
+.ss-app.ss-dashboard-page[data-theme="dark"] .ss-dashboard-welcome-actions button.ss-dashboard-start-button:not(:hover):not(:focus-visible):not(:active),
+.ss-app.ss-dashboard-page[data-theme="dark"] .ss-dashboard-welcome-actions button.ss-dashboard-start-button:hover,
+.ss-app.ss-dashboard-page[data-theme="dark"] .ss-dashboard-welcome-actions button.ss-dashboard-start-button:focus,
 .ss-app.ss-dashboard-page[data-theme="dark"] .ss-dashboard-welcome-actions button.ss-dashboard-start-button:focus-visible,
-.ss-app.ss-dashboard-page[data-theme="dark"] .ss-dashboard-welcome-actions button.ss-dashboard-start-button:active:not(:disabled) {
-  border-color:var(--ss-accent) !important;
+.ss-app.ss-dashboard-page[data-theme="dark"] .ss-dashboard-welcome-actions button.ss-dashboard-start-button:active {
+  --button-background:var(--ss-accent) !important;
+  border:1px solid var(--ss-accent) !important;
   background:var(--ss-accent) !important;
+  background-color:var(--ss-accent) !important;
+  background-image:none !important;
   color:#fff !important;
   -webkit-text-fill-color:#fff !important;
   opacity:1 !important;
