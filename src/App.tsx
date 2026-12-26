@@ -25,7 +25,7 @@ type Theme = "light" | "dark";
 type Accent = "laranja" | "lavanda" | "petroleo" | "orquidea" | "ardosia";
 const accentOptions: { id: Accent; label: string; color: string }[] = [
   { id: "laranja", label: "Laranja", color: "#c2410c" },
-  { id: "lavanda", label: "Lavanda", color: "#6d4bd8" },
+  { id: "lavanda", label: "Lavanda", color: "#6d4fd8" },
   { id: "petroleo", label: "Petróleo", color: "#176b73" },
   { id: "orquidea", label: "Orquídea", color: "#a1258b" },
   { id: "ardosia", label: "Ardósia", color: "#475569" },
