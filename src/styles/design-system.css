@@ -1575,3 +1575,32 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   .ss-topbar-actions .ss-icon-button,
   .ss-theme-toggle{width:34px;height:34px}
 }
+
+
+/* Sliding light/dark theme switch */
+.ss-theme-toggle{
+  position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:54px!important;height:32px!important;padding:0!important;flex:none!important;
+  border:0!important;border-radius:999px!important;background:transparent!important;color:inherit!important;
+  cursor:pointer;transition:transform .18s ease!important;
+}
+.ss-theme-toggle:hover{background:transparent!important;border-color:transparent!important;color:inherit!important}
+.ss-theme-track{
+  position:relative;display:block;width:54px;height:30px;overflow:hidden;border:1px solid var(--ss-border);
+  border-radius:999px;background:var(--ss-soft);transition:background .28s ease,border-color .28s ease;
+}
+.ss-theme-sun,.ss-theme-moon{position:absolute;top:50%;z-index:1;transform:translateY(-50%);pointer-events:none;transition:opacity .2s ease,color .2s ease}
+.ss-theme-sun{left:7px;color:#b7791f;opacity:1}
+.ss-theme-moon{right:7px;color:#d6dcf5;opacity:.55}
+.ss-theme-thumb{
+  position:absolute;top:3px;left:3px;z-index:2;width:22px;height:22px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 4px rgb(0 0 0 / 22%);
+  transform:translateX(0);transition:transform .32s cubic-bezier(.22,.8,.25,1),background .25s ease,box-shadow .25s ease;
+}
+.ss-app[data-theme="dark"] .ss-theme-track{background:var(--ss-accent);border-color:var(--ss-accent)}
+.ss-app[data-theme="dark"] .ss-theme-thumb{transform:translateX(24px);background:#fff;box-shadow:0 1px 5px rgb(0 0 0 / 30%)}
+.ss-app[data-theme="dark"] .ss-theme-sun{opacity:.5;color:#fff}
+.ss-app[data-theme="dark"] .ss-theme-moon{opacity:1;color:#fff}
+.ss-theme-toggle:focus-visible{outline:2px solid var(--ss-accent)!important;outline-offset:4px;border-radius:999px!important}
+@media(max-width:640px){.ss-theme-toggle{width:50px!important;height:30px!important}.ss-theme-track{width:50px;height:28px}.ss-theme-thumb{width:20px;height:20px}.ss-app[data-theme="dark"] .ss-theme-thumb{transform:translateX(22px)}}
+@media(prefers-reduced-motion:reduce){.ss-theme-track,.ss-theme-thumb,.ss-theme-sun,.ss-theme-moon{transition:none!important}}
