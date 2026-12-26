@@ -3,7 +3,7 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* MONO — identidade monocromática. Cor só aparece em estados semânticos. */
+/* MONO — identidade monocromática com cor de destaque configurável para ações primárias. */
 :root {
   color-scheme: light;
   --primary: #171717;
