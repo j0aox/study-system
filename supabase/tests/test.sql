@@ -94,14 +94,16 @@ do $$ begin assert (select count(*) from question_overview) = 0; assert (select 
 
 -- isolamento: outro usuário (não autorizado) não lê nem grava
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
-do $ begin assert (select count(*) from subjects) = 0 and (select count(*) from questions) = 0; end $;
-select expect_error($select restore_backup((select b from bk),'replace')$);
-select expect_error($$insert into subjects (name) values ('x')$$);
-select expect_error($$select * from allowed_emails$$);
+do $body$ begin
+  assert (select count(*) from subjects) = 0 and (select count(*) from questions) = 0;
+end $body$;
+select expect_error($q$select restore_backup((select b from bk),'replace')$q$);
+select expect_error($q$insert into subjects (name) values ('x')$q$);
+select expect_error($q$select * from allowed_emails$q$);
 reset role;
 set role anon;
-select expect_error($select * from questions$);
-select expect_error($select public.is_authorized()$);
-select expect_error($select public.export_backup()$);
+select expect_error($q$select * from questions$q$);
+select expect_error($q$select public.is_authorized()$q$);
+select expect_error($q$select public.export_backup()$q$);
 reset role;
 \echo TESTES DE BANCO: OK
