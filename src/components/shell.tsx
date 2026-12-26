@@ -172,23 +172,19 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <span className="size-3.5 rounded-full ring-1 ring-black/10" style={{ background: selectedAccent.value }} />
               </button>
               {accentOpen && (
-                <div id="accent-color-popover" role="dialog" aria-label="Cor de destaque"
-                  className="absolute bottom-full right-0 z-50 mb-2 w-64 rounded-xl border border-line bg-card p-3 text-fg shadow-2xl">
-                  <div className="mb-3 flex items-center justify-between gap-3">
-                    <span className="text-sm font-semibold">Cor de destaque</span>
-                    <span className="text-xs text-muted">{selectedAccent.name}</span>
-                  </div>
-                  <div className="flex items-center justify-center gap-3">
-                    {centeredAccents.map((accent) => (
-                      <button key={accent.value} type="button" aria-label={accent.name} title={accent.name}
-                        aria-pressed={selectedAccent.value === accent.value}
-                        onClick={() => { void savePrefs({ color: accent.value }); }}
-                        className={cx("grid size-8 shrink-0 place-items-center rounded-full transition",
-                          selectedAccent.value === accent.value ? "scale-110 ring-2 ring-primary ring-offset-2 ring-offset-card" : "hover:scale-110")}>
-                        <span className="size-5 rounded-full" style={{ background: accent.value }} />
-                      </button>
-                    ))}
-                  </div>
+                <div id="accent-color-popover" role="group" aria-label="Cor de destaque"
+                  className="absolute bottom-0 right-full z-50 mr-2 flex items-center gap-2 whitespace-nowrap">
+                  {centeredAccents.map((accent, index) => (
+                    <button key={accent.value} type="button" aria-label={accent.name} title={accent.name}
+                      aria-pressed={selectedAccent.value === accent.value}
+                      onClick={() => { void savePrefs({ color: accent.value }); }}
+                      className={cx("grid size-8 shrink-0 place-items-center rounded-full transition-all duration-200 ease-out",
+                        selectedAccent.value === accent.value ? "scale-110" : "hover:scale-110")}
+                      style={{ animation: "accent-dot-in 180ms ease-out both", animationDelay: `${index * 35}ms` }}>
+                      <span className={cx("size-5 rounded-full transition-shadow", selectedAccent.value === accent.value && "ring-2 ring-primary ring-offset-2 ring-offset-bg")}
+                        style={{ background: accent.value }} />
+                    </button>
+                  ))}
                 </div>
               )}
             </div>
