@@ -121,6 +121,8 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [eventOpen, setEventOpen] = useState(false);
+  const [editingEventId, setEditingEventId] = useState<string | null>(null);
+  const [eventSaving, setEventSaving] = useState(false);
   const [toast, setToast] = useState("");
   const [dashboardData, setDashboardData] = useState<DashboardSnapshot | null>(null);
   const [dashboardLoading, setDashboardLoading] = useState(true);
@@ -1366,12 +1368,54 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const selectedEvents = savedEvents.filter(event => event.date === selectedDateKey).sort((a, b) => a.time.localeCompare(b.time));
   const updateCalendarMonth = (offset: number) => { const next = new Date(agendaYear, agendaMonthIndex + offset, 1); setAgendaDate([next.getFullYear(), String(next.getMonth() + 1).padStart(2, "0"), "01"].join("-")); setSelectedDay(1); };
   const setWeeklyTarget = (value: number) => { const next = Math.max(20, Math.min(500, value)); setWeeklyGoal(next); window.localStorage.setItem("study-system:weekly-goal", String(next)); };
+  const closeEventDialog = () => { if (eventSaving) return; setEventOpen(false); setEditingEventId(null); };
+  const openNewEvent = (date = selectedDateKey) => {
+    setEditingEventId(null); setEventTitle(""); setEventType("Estudo"); setEventTime("14:00"); setEventDate(date); setEventOpen(true);
+  };
+  const openEventEditor = (event: { id: string; date: string; title: string; time: string; type: string }) => {
+    setEditingEventId(event.id); setEventTitle(event.title); setEventType(event.type);
+    setEventTime(event.time === "—" ? "" : event.time); setEventDate(event.date); setEventOpen(true);
+  };
+  const saveCalendarEvent = async () => {
+    if (!eventTitle.trim()) return notify("Informe um título para o compromisso.");
+    if (!eventDate) return notify("Escolha a data do compromisso.");
+    if (!supabase || eventSaving) return notify("Banco de dados não configurado.");
+    setEventSaving(true);
+    const payload = { title: eventTitle.trim(), date: eventDate, start_time: eventTime || null, type: eventType };
+    try {
+      if (editingEventId) {
+        const { error } = await supabase.from("events").update(payload).eq("id", editingEventId);
+        if (error) throw new Error(error.message);
+        setSavedEvents(current => current.map(event => event.id === editingEventId
+          ? { ...event, date: eventDate, title: payload.title, time: eventTime || "—", type: eventType }
+          : event));
+        notify("Compromisso atualizado.");
+      } else {
+        const { data, error } = await supabase.from("events").insert(payload).select("id").single();
+        if (error || !data) throw new Error(error?.message ?? "Não foi possível salvar o compromisso.");
+        setSavedEvents(current => [...current, { id: data.id, date: eventDate, title: payload.title, time: eventTime || "—", type: eventType }]);
+        notify("Evento salvo na agenda.");
+      }
+      setAgendaDate(eventDate);
+      const [, , day] = eventDate.split("-").map(Number);
+      setSelectedDay(day);
+      setEventOpen(false); setEditingEventId(null); setEventTitle("");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Não foi possível salvar o compromisso.");
+    } finally { setEventSaving(false); }
+  };
+  const removeCalendarEvent = async (event: { id: string; title: string }) => {
+    if (!supabase || !window.confirm("Excluir o compromisso \"" + event.title + "\"?")) return;
+    const { error } = await supabase.from("events").delete().eq("id", event.id);
+    if (error) notify("Não foi possível excluir o compromisso: " + error.message);
+    else { setSavedEvents(current => current.filter(item => item.id !== event.id)); notify("Compromisso excluído."); }
+  };
 
   const calendarPage = <>
-    {pageHeader("PLANEJAMENTO", "Calendário de estudos", "Organize revisões, sessões e compromissos em uma visão mensal.", <ActionButton onPress={() => { setEventDate(selectedDateKey); setEventOpen(true); }}><RiAddLine size={16} />Novo evento</ActionButton>)}
+    {pageHeader("PLANEJAMENTO", "Calendário de estudos", "Organize revisões, sessões e compromissos em uma visão mensal.", <ActionButton onPress={() => openNewEvent()}><RiAddLine size={16} />Novo evento</ActionButton>)}
     <div className="ss-workspace-grid ss-calendar-workspace">
       <section className="ss-surface ss-workspace-card"><div className="ss-section-heading"><div><span className="ss-overline">AGENDA MENSAL</span><h3>{agendaMonth.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}</h3><p>Selecione um dia para consultar sua programação.</p></div><div className="ss-calendar-controls"><button onClick={() => updateCalendarMonth(-1)} aria-label="Mês anterior"><RiArrowLeftLine /></button><button onClick={() => updateCalendarMonth(1)} aria-label="Próximo mês"><RiArrowRightLine /></button></div></div><div className="ss-calendar-weekdays">{["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map(day => <span key={day}>{day}</span>)}</div><div className="ss-calendar ss-calendar-full">{calendarDays.map((day, index) => day === null ? <span key={"blank-" + index} /> : <button key={day} className={"ss-calendar-day " + (selectedDay === day ? "is-selected " : "") + (savedEvents.some(event => event.date === [agendaYear, String(agendaMonthIndex + 1).padStart(2, "0"), String(day).padStart(2, "0")].join("-")) ? "has-activity" : "")} onClick={() => setSelectedDay(day)}><small>{new Date(agendaYear, agendaMonthIndex, day).toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "")}</small><b>{day}</b></button>)}</div><div className="ss-calendar-legend"><span><i />Evento agendado</span><span><i className="is-selected" />Dia selecionado</span></div></section>
-      <aside className="ss-surface ss-workspace-card"><span className="ss-overline">PROGRAMAÇÃO DO DIA</span><h3>{new Date(selectedDateKey + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</h3>{selectedEvents.length ? selectedEvents.map(event => <article className="ss-agenda-event" key={event.id}><span>{event.time}</span><div><b>{event.title}</b><small>{event.type}</small></div></article>) : <div className="ss-workspace-empty"><span className="ss-workspace-empty-icon"><CalendarDays size={17} /></span><b>Nenhum compromisso neste dia</b><p>Adicione uma sessão, revisão ou prova para organizar sua rotina.</p><button className="ss-outline-button" onClick={() => { setEventDate(selectedDateKey); setEventOpen(true); }}><RiAddLine />Adicionar evento</button></div>}<div className="ss-agenda-summary"><span>Eventos neste mês</span><b>{savedEvents.filter(event => event.date.startsWith(agendaDate.slice(0, 7))).length}</b></div></aside>
+      <aside className="ss-surface ss-workspace-card"><span className="ss-overline">PROGRAMAÇÃO DO DIA</span><h3>{new Date(selectedDateKey + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</h3>{selectedEvents.length ? selectedEvents.map(event => <article className="ss-agenda-event" key={event.id}><span>{event.time}</span><div><b>{event.title}</b><small>{event.type}</small><div className="ss-agenda-event-actions"><button type="button" className="ss-text-button" onClick={() => openEventEditor(event)}>Editar</button><button type="button" className="ss-text-button ss-agenda-delete" onClick={() => void removeCalendarEvent(event)}>Excluir</button></div></div></article>) : <div className="ss-workspace-empty"><span className="ss-workspace-empty-icon"><CalendarDays size={17} /></span><b>Nenhum compromisso neste dia</b><p>Adicione uma sessão, revisão ou prova para organizar sua rotina.</p><button className="ss-outline-button" onClick={() => { setEventDate(selectedDateKey); setEventOpen(true); }}><RiAddLine />Adicionar evento</button></div>}<div className="ss-agenda-summary"><span>Eventos neste mês</span><b>{savedEvents.filter(event => event.date.startsWith(agendaDate.slice(0, 7))).length}</b></div></aside>
     </div>
   </>;
 
@@ -1555,18 +1599,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
         {!hasGlobalSearchResults && <div className="ss-command-foot">Nenhum resultado encontrado para “{searchQuery.trim()}”.</div>}
         <div className="ss-command-foot">Mostrando resultados do conteúdo já carregado na sua conta.</div>
       </>}
-    </section></div>}{eventOpen && <div className="ss-overlay" onMouseDown={() => setEventOpen(false)}><section className="ss-event-dialog" onMouseDown={event => event.stopPropagation()}><div className="ss-dialog-heading"><div><span className="ss-overline">AGENDA PESSOAL</span><h3>Novo compromisso</h3></div><button onClick={() => setEventOpen(false)}><RiCloseLine /></button></div><label>Título do evento<input value={eventTitle} onChange={event => setEventTitle(event.target.value)} placeholder="Ex.: Revisar metabolismo energético" /></label><div className="ss-event-fields"><label>Data<input type="date" value={eventDate} onChange={event => setEventDate(event.target.value)} /></label><label>Horário<input type="time" value={eventTime} onChange={event => setEventTime(event.target.value)} /></label><label>Tipo<select value={eventType} onChange={event => setEventType(event.target.value)}><option>Estudo</option><option>Revisão</option><option>Prova</option><option>Leitura</option></select></label></div><div className="ss-dialog-actions"><button className="ss-outline-button" onClick={() => setEventOpen(false)}>Cancelar</button><ActionButton onPress={async () => {
-      if (!eventTitle.trim()) { notify("Informe um título para o compromisso."); return; }
-      if (!eventDate) { notify("Escolha a data do compromisso."); return; }
-      if (!supabase) { notify("Banco de dados não configurado."); return; }
-      const { data, error } = await supabase.from("events").insert({
-        title: eventTitle.trim(), date: eventDate, start_time: eventTime || null, type: eventType,
-      }).select("id").single();
-      if (error) { notify("Não foi possível salvar o evento: " + error.message); return; }
-      setSavedEvents(current => [...current, { id: data.id, date: eventDate, title: eventTitle.trim(), time: eventTime || "—", type: eventType }]);
-      setAgendaDate(eventDate); const [, ,day]=eventDate.split("-").map(Number); setSelectedDay(day);
-      setEventOpen(false); notify("Evento salvo na agenda."); setEventTitle("");
-    }}>Salvar evento</ActionButton></div></section></div>}
+    </section></div>}{eventOpen && <div className="ss-overlay" onMouseDown={closeEventDialog}><section className="ss-event-dialog" onMouseDown={event => event.stopPropagation()}><div className="ss-dialog-heading"><div><span className="ss-overline">AGENDA PESSOAL</span><h3>{editingEventId ? "Editar compromisso" : "Novo compromisso"}</h3></div><button type="button" onClick={closeEventDialog} aria-label="Fechar"><RiCloseLine /></button></div><label>Título do evento<input value={eventTitle} onChange={event => setEventTitle(event.target.value)} placeholder="Ex.: Revisar metabolismo energético" /></label><div className="ss-event-fields"><label>Data<input type="date" value={eventDate} onChange={event => setEventDate(event.target.value)} /></label><label>Horário<input type="time" value={eventTime} onChange={event => setEventTime(event.target.value)} /></label><label>Tipo<select value={eventType} onChange={event => setEventType(event.target.value)}><option>Estudo</option><option>Revisão</option><option>Prova</option><option>Leitura</option></select></label></div><div className="ss-dialog-actions"><button className="ss-outline-button" onClick={closeEventDialog} disabled={eventSaving}>Cancelar</button><ActionButton onPress={() => void saveCalendarEvent()} disabled={eventSaving}>{eventSaving ? "Salvando…" : editingEventId ? "Salvar alterações" : "Salvar evento"}</ActionButton></div></section></div>}
     {session && <div className="ss-session-overlay"><section className="ss-session-shell"><header className="ss-session-header"><div><span className="ss-overline">SESSÃO DE ESTUDO · FSRS</span><b>{activeQuestion.subject}</b><small>{activeQuestion.topic}</small></div><div className="ss-session-progress"><span>{sessionIndex + 1} / {sessionQuestions.length}</span><Progress percent={(sessionIndex + 1) / sessionQuestions.length * 100} showInfo={false} strokeColor="var(--ss-accent)" /></div><button onClick={() => void closeStudySession()} aria-label="Fechar sessão"><RiCloseLine /></button></header><div className="ss-session-content"><div className="ss-session-meta"><span>{activeQuestion.kind}</span><span><RiTimeLine /> Estimativa: 1 min</span></div>{activeQuestion.kind === "Flashcard" ? <><div className="ss-flashcard"><span className="ss-overline">PERGUNTA</span><h2>{activeQuestion.front}</h2>{revealed && <div className="ss-flash-answer"><span className="ss-overline">RESPOSTA</span><p>{activeQuestion.back}</p></div>}</div><div className="ss-session-actions">{!revealed ? <ActionButton onPress={() => setRevealed(true)}><RiEyeLine />Revelar resposta <kbd>Espaço</kbd></ActionButton> : <div className="ss-rating-actions">{["Errei","Difícil","Bom","Fácil"].map((rating, index) => <button key={rating} className={"ss-rating rating-" + index} onClick={() => nextSessionQuestion(rating)}>{rating}</button>)}</div>}</div></> : <><div className="ss-question-card"><span className="ss-overline">RESPONDA ANTES DE CONFIRMAR</span><h2>{activeQuestion.prompt}</h2><div className="ss-session-options">{activeQuestion.options?.map((option, index) => <button key={option} disabled={confirmed} className={(selectedAnswer === index ? "is-selected " : "") + (confirmed && index === activeQuestion.answer ? "is-correct " : "") + (confirmed && selectedAnswer === index && selectedAnswer !== activeQuestion.answer ? "is-wrong" : "")} onClick={() => setSelectedAnswer(index)}><b>{String.fromCharCode(65 + index)}</b><span>{option}</span>{confirmed && index === activeQuestion.answer && <RiCheckLine />}</button>)}</div>{confirmed && <div className="ss-explanation"><b>{selectedAnswer === activeQuestion.answer ? "Resposta correta" : "Vamos revisar esse ponto"}</b><p>{activeQuestion.explanation}</p></div>}</div><div className="ss-session-actions">{!confirmed ? <ActionButton disabled={selectedAnswer === null} onPress={() => setConfirmed(true)}>Confirmar resposta <kbd>Enter</kbd></ActionButton> : <div className="ss-rating-actions">{["Errei","Difícil","Bom","Fácil"].map((rating, index) => <button key={rating} className={"ss-rating rating-" + index} onClick={() => nextSessionQuestion(rating)}>{rating}</button>)}</div>}</div></>}</div><footer className="ss-session-footer"><span>Atalhos: <kbd>1–4</kbd> selecionar · <kbd>Enter</kbd> confirmar · <kbd>Esc</kbd> sair</span><span>Respostas salvas automaticamente</span></footer></section></div>}
     {subjectEditor && <div className="ss-overlay" onMouseDown={() => !subjectSaving && setSubjectEditor(null)}><section className="ss-event-dialog" onMouseDown={event => event.stopPropagation()}><div className="ss-dialog-heading"><div><span className="ss-overline">ORGANIZAÇÃO DO ACERVO</span><h3>{subjectEditor.id ? "Editar matéria" : "Nova matéria"}</h3></div><button type="button" onClick={() => setSubjectEditor(null)}><RiCloseLine /></button></div><label>Nome da matéria<input autoFocus value={subjectEditor.name} onChange={event => setSubjectEditor(current => current && ({ ...current, name: event.target.value }))} placeholder="Ex.: Nutrição Clínica" /></label><label>Cor de identificação<input type="color" value={subjectEditor.color} onChange={event => setSubjectEditor(current => current && ({ ...current, color: event.target.value }))} /></label><div className="ss-dialog-actions"><button className="ss-outline-button" onClick={() => setSubjectEditor(null)} disabled={subjectSaving}>Cancelar</button><ActionButton onPress={() => void saveSubject()} disabled={subjectSaving}>{subjectSaving ? "Salvando…" : "Salvar matéria"}</ActionButton></div></section></div>}
     {topicEditor && <div className="ss-overlay" onMouseDown={() => !topicSaving && setTopicEditor(null)}><section className="ss-event-dialog" onMouseDown={event => event.stopPropagation()}><div className="ss-dialog-heading"><div><span className="ss-overline">ORGANIZAÇÃO DO CONTEÚDO</span><h3>Novo assunto</h3></div><button type="button" onClick={() => setTopicEditor(null)}><RiCloseLine /></button></div><label>Nome do assunto<input autoFocus value={topicEditor.name} onChange={event => setTopicEditor(current => current && ({ ...current, name: event.target.value }))} placeholder="Ex.: Avaliação antropométrica" /></label><div className="ss-dialog-actions"><button className="ss-outline-button" onClick={() => setTopicEditor(null)} disabled={topicSaving}>Cancelar</button><ActionButton onPress={() => void saveTopic()} disabled={topicSaving}>{topicSaving ? "Salvando…" : "Salvar assunto"}</ActionButton></div></section></div>}
