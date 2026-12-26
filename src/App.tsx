@@ -22,7 +22,17 @@ import { Activity, BookOpen, BookMarked, CalendarDays, ChartNoAxesColumn, Circle
 
 type Page = "Painel" | "Meu dia" | "Simulados" | "Calendário" | "Matérias" | "Questões" | "Biblioteca" | "Importar" | "Estatísticas" | "Caderno de erros" | "Metas" | "Lixeira" | "Configurações";
 type Theme = "light" | "dark";
+type DashboardDropSide = "left" | "right" | "top" | "bottom";
 type Accent = "laranja" | "lavanda" | "petroleo" | "orquidea" | "ardosia";
+const getDashboardDropSide = (clientX: number, clientY: number, rect: DOMRect): DashboardDropSide => {
+  const distances: { side: DashboardDropSide; value: number }[] = [
+    { side: "left", value: (clientX - rect.left) / Math.max(1, rect.width) },
+    { side: "right", value: (rect.right - clientX) / Math.max(1, rect.width) },
+    { side: "top", value: (clientY - rect.top) / Math.max(1, rect.height) },
+    { side: "bottom", value: (rect.bottom - clientY) / Math.max(1, rect.height) },
+  ];
+  return distances.reduce((nearest, current) => current.value < nearest.value ? current : nearest).side;
+};
 const accentOptions: { id: Accent; label: string; color: string }[] = [
   { id: "laranja", label: "Laranja", color: "#c2410c" },
   { id: "lavanda", label: "Lavanda", color: "#6d4fd8" },
@@ -171,6 +181,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [dashboardDraftHeights, setDashboardDraftHeights] = useState<Record<string, 1 | 2 | 3>>({});
   const [draggedDashboardId, setDraggedDashboardId] = useState<string | null>(null);
   const [dragOverDashboardId, setDragOverDashboardId] = useState<string | null>(null);
+  const [dragOverDashboardSide, setDragOverDashboardSide] = useState<DashboardDropSide>("left");
   const [selectedDashboardId, setSelectedDashboardId] = useState<string | null>(null);
   const [dashboardCompact, setDashboardCompact] = useState(() => window.localStorage.getItem("study-system:dashboard-compact") === "true");
   const [dashboardVisible, setDashboardVisible] = useState<string[]>(() => readDashboardWidgetPreference("study-system:dashboard-visible"));
@@ -981,8 +992,9 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     setMobileOpen(false);
     if (next !== "Simulados") setExamMode("setup");
   };
-  const moveDashboardItem = (sourceId: string, targetId: string, placeAfter = false) => {
+  const moveDashboardItem = (sourceId: string, targetId: string, side: DashboardDropSide) => {
     if (!sourceId || sourceId === targetId) return;
+    const placeAfter = side === "right" || side === "bottom";
     setDashboardDraftOrder(current => {
       const next = [...current];
       const sourceIndex = next.indexOf(sourceId);
@@ -992,17 +1004,21 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       next.splice(targetIndex + (placeAfter ? 1 : 0), 0, moved);
       return next;
     });
-    setDashboardDraftWidths(current => ({ ...current, [sourceId]: current[targetId] ?? current[sourceId] ?? 1 }));
-    setDashboardDraftHeights(current => ({ ...current, [sourceId]: current[targetId] ?? current[sourceId] ?? 1 }));
+    setDashboardDraftWidths(current => {
+      const targetWidth = current[targetId] ?? dashboardWidgetDefaultSizes[targetId] ?? 1;
+      const nextWidth = side === "left" || side === "right" ? (targetWidth === 1 ? 2 : targetWidth === 2 ? 1 : 3) : targetWidth;
+      return { ...current, [sourceId]: nextWidth };
+    });
+    setDashboardDraftHeights(current => ({ ...current, [sourceId]: current[targetId] ?? dashboardWidgetDefaultHeights[targetId] ?? 1 }));
     setSelectedDashboardId(sourceId);
   };
-  const moveDashboardWithKeyboard = (id: string, direction: "left" | "right" | "up" | "down") => {
+  const moveDashboardWithKeyboard = (id: string, direction: DashboardDropSide) => {
     const visibleOrder = dashboardDraftOrder.filter(item => dashboardDraftVisible.includes(item));
     const index = visibleOrder.indexOf(id);
     if (index < 0) return;
-    const offset = direction === "left" ? -1 : direction === "right" ? 1 : direction === "up" ? -3 : 3;
+    const offset = direction === "left" || direction === "top" ? -1 : 1;
     const targetIndex = Math.max(0, Math.min(visibleOrder.length - 1, index + offset));
-    if (targetIndex !== index) moveDashboardItem(id, visibleOrder[targetIndex], targetIndex > index);
+    if (targetIndex !== index) moveDashboardItem(id, visibleOrder[targetIndex], direction);
   };
   const finishExam = async () => {
     if (!examQuestions.length) { notify("Não há questões disponíveis para concluir este simulado."); setExamMode("setup"); return; }
@@ -1381,13 +1397,13 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   };
   const dashboard = <div className={"ss-dashboard-layout ss-dashboard-redesign ss-dashboard-v3 " + (dashboardCompact ? "is-compact" : "")}>
 
-    {dashboardCustomizeOpen && <section className="ss-dashboard-editbar" aria-live="polite"><div className="ss-dashboard-editbar-top"><div className="ss-dashboard-editbar-copy"><span className="ss-dashboard-editbar-icon"><Settings2 size={16} /></span><div><b>Organização do painel</b><span>Arraste qualquer card para reposicioná-lo. Combine larguras de ⅓, ⅔ ou linha inteira com alturas baixas, médias ou altas. Até três cards por linha.</span></div></div><div className="ss-dashboard-editbar-actions"><label className="ss-dashboard-compact-toggle"><input type="checkbox" checked={dashboardCompact} onChange={event => setDashboardCompact(event.target.checked)} /><span>Espaçamento compacto</span></label><button type="button" className="ss-text-button" onClick={() => { setDashboardDraftVisible([...dashboardWidgetDefaults]); setDashboardDraftOrder([...dashboardWidgetDefaults]); setDashboardDraftWidths({ ...dashboardWidgetDefaultSizes }); setDashboardDraftHeights({ ...dashboardWidgetDefaultHeights }); setDashboardCompact(false); }}>Restaurar padrão</button><button type="button" className="ss-outline-button" onClick={() => { setDashboardCustomizeOpen(false); setDashboardDraftOrder(dashboardOrder); setDashboardDraftVisible(dashboardVisible); setDashboardDraftWidths({ ...dashboardWidths }); setDashboardDraftHeights({ ...dashboardHeights }); setSelectedDashboardId(null); }}>Cancelar</button><ActionButton className="ss-dashboard-save-button" onPress={() => { setDashboardOrder(dashboardDraftOrder); setDashboardVisible(dashboardDraftVisible); setDashboardWidths({ ...dashboardDraftWidths }); setDashboardHeights({ ...dashboardDraftHeights }); setDashboardCustomizeOpen(false); setSelectedDashboardId(null); notify("Organização do painel salva."); }}>Salvar alterações</ActionButton></div></div><div className="ss-dashboard-hidden-cards"><span>Cards ocultos</span>{dashboardDraftOrder.filter(id => !dashboardDraftVisible.includes(id)).map(id => <button type="button" key={id} onClick={() => setDashboardDraftVisible(current => [...current,id])}>+ {(dashboardWidgetLabels[id] ?? id)}</button>)}{dashboardDraftOrder.every(id => dashboardDraftVisible.includes(id)) && <small>Nenhum card oculto</small>}</div></section>}
+    {dashboardCustomizeOpen && <section className="ss-dashboard-editbar" aria-live="polite"><div className="ss-dashboard-editbar-top"><div className="ss-dashboard-editbar-copy"><span className="ss-dashboard-editbar-icon"><Settings2 size={16} /></span><div><b>Organização do painel</b><span>Arraste um card para qualquer lado de outro. A grade reorganiza os espaços e ajusta as proporções automaticamente; você também pode definir largura e altura.</span></div></div><div className="ss-dashboard-editbar-actions"><label className="ss-dashboard-compact-toggle"><input type="checkbox" checked={dashboardCompact} onChange={event => setDashboardCompact(event.target.checked)} /><span>Espaçamento compacto</span></label><button type="button" className="ss-text-button" onClick={() => { setDashboardDraftVisible([...dashboardWidgetDefaults]); setDashboardDraftOrder([...dashboardWidgetDefaults]); setDashboardDraftWidths({ ...dashboardWidgetDefaultSizes }); setDashboardDraftHeights({ ...dashboardWidgetDefaultHeights }); setDashboardCompact(false); }}>Restaurar padrão</button><button type="button" className="ss-outline-button" onClick={() => { setDashboardCustomizeOpen(false); setDashboardDraftOrder(dashboardOrder); setDashboardDraftVisible(dashboardVisible); setDashboardDraftWidths({ ...dashboardWidths }); setDashboardDraftHeights({ ...dashboardHeights }); setSelectedDashboardId(null); }}>Cancelar</button><ActionButton className="ss-dashboard-save-button" onPress={() => { setDashboardOrder(dashboardDraftOrder); setDashboardVisible(dashboardDraftVisible); setDashboardWidths({ ...dashboardDraftWidths }); setDashboardHeights({ ...dashboardDraftHeights }); setDashboardCustomizeOpen(false); setSelectedDashboardId(null); notify("Organização do painel salva."); }}>Salvar alterações</ActionButton></div></div><div className="ss-dashboard-hidden-cards"><span>Cards ocultos</span>{dashboardDraftOrder.filter(id => !dashboardDraftVisible.includes(id)).map(id => <button type="button" key={id} onClick={() => setDashboardDraftVisible(current => [...current,id])}>+ {(dashboardWidgetLabels[id] ?? id)}</button>)}{dashboardDraftOrder.every(id => dashboardDraftVisible.includes(id)) && <small>Nenhum card oculto</small>}</div></section>}
     
     <div className={"ss-dashboard-blocks " + (dashboardCustomizeOpen ? "is-arranging" : "")}>{(dashboardCustomizeOpen ? dashboardDraftOrder : dashboardOrder).filter(id => (dashboardCustomizeOpen ? dashboardDraftVisible : dashboardVisible).includes(id)).map(id => {
       const size = (dashboardCustomizeOpen ? dashboardDraftWidths : dashboardWidths)[id] ?? dashboardWidgetDefaultSizes[id] ?? 1;
       const height = (dashboardCustomizeOpen ? dashboardDraftHeights : dashboardHeights)[id] ?? dashboardWidgetDefaultHeights[id] ?? 1;
-      return <div className={"ss-dashboard-block block-" + id + (dashboardCustomizeOpen ? " is-arranging" : "") + (dragOverDashboardId===id ? " is-drop-target" : "") + (draggedDashboardId===id ? " is-dragging" : "") + (selectedDashboardId===id ? " is-selected" : "")} data-size={size} data-height={height} key={id} onDragOver={event => { if (dashboardCustomizeOpen && draggedDashboardId) { event.preventDefault(); event.dataTransfer.dropEffect="move"; } }} onDragEnter={() => { if (dashboardCustomizeOpen && draggedDashboardId && draggedDashboardId!==id) setDragOverDashboardId(id); }} onDrop={event => { if (!dashboardCustomizeOpen) return; event.preventDefault(); const source=draggedDashboardId || event.dataTransfer.getData("text/plain"); const rect=event.currentTarget.getBoundingClientRect(); const after=rect.width >= rect.height ? event.clientX > rect.left + rect.width/2 : event.clientY > rect.top + rect.height/2; if(source) moveDashboardItem(source,id,after); setDraggedDashboardId(null); setDragOverDashboardId(null); }}>
-        {dashboardCustomizeOpen && <><button type="button" className="ss-dashboard-card-handle" draggable aria-label={"Mover card " + (dashboardWidgetLabels[id] ?? id)} aria-pressed={selectedDashboardId===id} title="Arraste para reposicionar" onClick={() => setSelectedDashboardId(id)} onDragStart={event => { setDraggedDashboardId(id); setSelectedDashboardId(id); event.dataTransfer.effectAllowed="move"; event.dataTransfer.setData("text/plain",id); }} onDragEnd={() => { setDraggedDashboardId(null); setDragOverDashboardId(null); }} onKeyDown={event => { const keys: Record<string,"left"|"right"|"up"|"down">={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"}; const direction=keys[event.key]; if(direction){event.preventDefault();moveDashboardWithKeyboard(id,direction);} }}><span aria-hidden="true">⠿</span><small>mover</small></button>
+      return <div className={"ss-dashboard-block block-" + id + (dashboardCustomizeOpen ? " is-arranging" : "") + (dragOverDashboardId===id ? " is-drop-target is-drop-" + dragOverDashboardSide : "") + (draggedDashboardId===id ? " is-dragging" : "") + (selectedDashboardId===id ? " is-selected" : "")} data-size={size} data-height={height} key={id} onDragOver={event => { if (dashboardCustomizeOpen && draggedDashboardId && draggedDashboardId!==id) { event.preventDefault(); event.dataTransfer.dropEffect="move"; const rect=event.currentTarget.getBoundingClientRect(); setDragOverDashboardId(id); setDragOverDashboardSide(getDashboardDropSide(event.clientX,event.clientY,rect)); } }} onDragEnter={event => { if (dashboardCustomizeOpen && draggedDashboardId && draggedDashboardId!==id) { const rect=event.currentTarget.getBoundingClientRect(); setDragOverDashboardId(id); setDragOverDashboardSide(getDashboardDropSide(event.clientX,event.clientY,rect)); } }} onDrop={event => { if (!dashboardCustomizeOpen) return; event.preventDefault(); const source=draggedDashboardId || event.dataTransfer.getData("text/plain"); const rect=event.currentTarget.getBoundingClientRect(); const side=getDashboardDropSide(event.clientX,event.clientY,rect); if(source) moveDashboardItem(source,id,side); setDraggedDashboardId(null); setDragOverDashboardId(null); }}>
+        {dashboardCustomizeOpen && <><button type="button" className="ss-dashboard-card-handle" draggable aria-label={"Mover card " + (dashboardWidgetLabels[id] ?? id)} aria-pressed={selectedDashboardId===id} title="Arraste para reposicionar" onClick={() => setSelectedDashboardId(id)} onDragStart={event => { setDraggedDashboardId(id); setSelectedDashboardId(id); event.dataTransfer.effectAllowed="move"; event.dataTransfer.setData("text/plain",id); }} onDragEnd={() => { setDraggedDashboardId(null); setDragOverDashboardId(null); }} onKeyDown={event => { const keys: Record<string,DashboardDropSide>={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"top",ArrowDown:"bottom"}; const direction=keys[event.key]; if(direction){event.preventDefault();moveDashboardWithKeyboard(id,direction);} }}><span aria-hidden="true">⠿</span><small>mover</small></button>
           {id !== "welcome" && <button type="button" className="ss-dashboard-card-hide" onClick={() => setDashboardDraftVisible(current => current.filter(value => value!==id))} aria-label={"Ocultar " + (dashboardWidgetLabels[id] ?? "card")}>×</button>}
           <div className="ss-dashboard-card-sizing" role="group" aria-label={"Largura de " + (dashboardWidgetLabels[id] ?? "card")}><span>Largura</span>{([1,2,3] as const).map(columns => <button type="button" key={columns} aria-pressed={size===columns} title={columns===1?"Um terço da linha":columns===2?"Dois terços da linha":"Linha completa"} onClick={() => setDashboardDraftWidths(current => ({...current,[id]:columns}))}>{columns}</button>)}</div>
           <div className="ss-dashboard-card-height" role="group" aria-label={"Altura de " + (dashboardWidgetLabels[id] ?? "card")}><span>Altura</span>{([1,2,3] as const).map(rows => <button type="button" key={rows} aria-pressed={height===rows} title={rows===1?"Baixa":rows===2?"Média":"Alta"} onClick={() => setDashboardDraftHeights(current => ({...current,[id]:rows}))}>{rows===1?"B":rows===2?"M":"A"}</button>)}</div>
