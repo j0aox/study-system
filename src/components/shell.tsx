@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BarChart3, Bell, BookOpen, CalendarDays, FileUp, Home, Library, ListChecks, LogOut, Menu, Moon, NotebookPen, PanelLeft, Search, Settings, Sun, Sunrise, Target, Timer } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { APP_NAME } from "@/lib/config";
@@ -29,6 +29,14 @@ const MOBILE = ["/", "/today", "/library", "/exams"];
 const SHORT: Record<string, string> = { "/": "Painel" };
 const tab = "flex flex-col items-center justify-center gap-0.5 min-h-12 rounded-xl text-[.6875rem]";
 
+const ACCENT_COLORS = [
+  { name: "Azul", value: "#3b5bfd" },
+  { name: "Laranja", value: "#e2591c" },
+  { name: "Lavanda", value: "#8561ee" },
+  { name: "Petróleo", value: "#14858f" },
+  { name: "Orquídea", value: "#c13aab" },
+] as const;
+
 type Note = { id: string; title: string; body: string; read_at: string | null; created_at: string };
 
 export function Shell({ children }: { children: React.ReactNode }) {
@@ -47,7 +55,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [menu, setMenu] = useState(false);
   const [notes, setNotes] = useState<Note[]>([]);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false);\n  const [accentOpen, setAccentOpen] = useState(false);\n  const accentRef = useRef<HTMLDivElement>(null);
   const active = (h: string) => (h === "/" ? path === "/" : path.startsWith(h));
 
   useEffect(() => {
@@ -94,6 +102,25 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const current = NAV.find((n) => active(n[0]));
   const group = GROUPS.find((g) => g[1].some((n) => n === current))?.[0];
   const dark = () => document.documentElement.classList.contains("dark");
+  const selectedAccent = ACCENT_COLORS.find((color) => color.value.toLowerCase() === prefs.color.toLowerCase()) ?? ACCENT_COLORS[0];
+  const centeredAccents = ACCENT_COLORS.map((_, offset) =>
+    ACCENT_COLORS[(ACCENT_COLORS.findIndex((color) => color.value === selectedAccent.value) - 2 + offset + ACCENT_COLORS.length) % ACCENT_COLORS.length]);
+
+  useEffect(() => {
+    if (!accentOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!accentRef.current?.contains(event.target as Node)) setAccentOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setAccentOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [accentOpen]);
 
   const link = ([href, label, Icon]: Item, compact: boolean) => (
     <Link key={href} href={href} title={label} aria-label={compact ? label : undefined} aria-current={active(href) ? "page" : undefined} onClick={() => setMenu(false)}
@@ -136,6 +163,33 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <span className="flex-1 min-w-0 text-sm"><span className="block truncate font-medium">{name}</span><span className="block truncate text-xs text-(--side-muted)">{user.email}</span></span></>}
             <button aria-label="Alternar tema claro e escuro" title="Alternar tema" onClick={() => savePrefs({ theme: dark() ? "light" : "dark" })} className="grid place-items-center size-9 shrink-0 rounded-lg text-(--side-muted) hover:bg-(--side-hover)">
               <Moon size={18} className="dark:hidden" /><Sun size={18} className="hidden dark:block" /></button>
+            <div ref={accentRef} className="relative">
+              <button type="button" aria-label={`Cor de destaque: ${selectedAccent.name}`} aria-expanded={accentOpen}
+                aria-controls="accent-color-popover" title="Cor de destaque" onClick={() => setAccentOpen((value) => !value)}
+                className="grid place-items-center size-9 rounded-lg text-(--side-muted) hover:bg-(--side-hover)">
+                <span className="size-3.5 rounded-full ring-1 ring-black/10" style={{ background: selectedAccent.value }} />
+              </button>
+              {accentOpen && (
+                <div id="accent-color-popover" role="dialog" aria-label="Cor de destaque"
+                  className="absolute bottom-full right-0 z-50 mb-2 w-64 rounded-xl border border-line bg-card p-3 text-fg shadow-2xl">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <span className="text-sm font-semibold">Cor de destaque</span>
+                    <span className="text-xs text-muted">{selectedAccent.name}</span>
+                  </div>
+                  <div className="flex items-center justify-center gap-3">
+                    {centeredAccents.map((accent) => (
+                      <button key={accent.value} type="button" aria-label={accent.name} title={accent.name}
+                        aria-pressed={selectedAccent.value === accent.value}
+                        onClick={() => { void savePrefs({ color: accent.value }); }}
+                        className={cx("grid size-8 shrink-0 place-items-center rounded-full transition",
+                          selectedAccent.value === accent.value ? "scale-110 ring-2 ring-primary ring-offset-2 ring-offset-card" : "hover:scale-110")}>
+                        <span className="size-5 rounded-full" style={{ background: accent.value }} />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
             <button aria-label="Sair" onClick={logout} className="grid place-items-center size-9 rounded-lg text-(--side-muted) hover:bg-(--side-hover)"><LogOut size={18} /></button>
           </div>
         </div>
