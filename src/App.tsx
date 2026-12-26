@@ -1379,7 +1379,8 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const saveCalendarEvent = async () => {
     if (!eventTitle.trim()) return notify("Informe um título para o compromisso.");
     if (!eventDate) return notify("Escolha a data do compromisso.");
-    if (!supabase || eventSaving) return notify("Banco de dados não configurado.");
+    if (eventSaving) return;
+    if (!supabase) return notify("Banco de dados não configurado.");
     setEventSaving(true);
     const payload = { title: eventTitle.trim(), date: eventDate, start_time: eventTime || null, type: eventType };
     try {
