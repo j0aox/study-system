@@ -1798,7 +1798,7 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   letter-spacing:0 !important;
 }
 .ss-dashboard-redesign .ss-reference-stat,
-.ss-dashboard-redesign .ss-reference-week-chart > div,
+.ss-dashboard-redesign .ss-reference-week-chart > button,
 .ss-dashboard-redesign .ss-reference-consistency-foot > b {
   border:1px solid var(--ss-line) !important;
   border-radius:15px !important;
@@ -2277,7 +2277,7 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 }
 
 /* Outros cartões do painel e controles internos. */
-.ss-dashboard-redesign .ss-reference-week-chart>div {
+.ss-dashboard-redesign .ss-reference-week-chart>button {
   border:1px solid var(--ss-line) !important;border-radius:18px !important;background:var(--ss-soft) !important;
 }
 .ss-dashboard-redesign .ss-reference-focus .ss-reference-progress {
@@ -2702,22 +2702,33 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   width:100% !important;
   height:180px !important;
 }
-.ss-dashboard-redesign .ss-reference-week-chart > div {
+.ss-dashboard-redesign .ss-reference-week-chart > button {
   display:flex !important;
   flex:1 1 0 !important;
+  min-width:0 !important;
   flex-direction:column !important;
   align-items:center !important;
   justify-content:flex-end !important;
   gap:7px !important;
   height:100% !important;
+  padding:0 2px !important;
   border:0 !important;
-  border-radius:0 !important;
+  border-radius:9px !important;
   background:transparent !important;
   color:var(--ss-text) !important;
+  cursor:pointer !important;
   text-align:center !important;
   font-size:11px !important;
+  transition:background-color .16s ease, transform .16s ease !important;
 }
-.ss-dashboard-redesign .ss-reference-week-chart > div > i {
+.ss-dashboard-redesign .ss-reference-week-chart > button:hover {
+  background:var(--ss-soft) !important;
+}
+.ss-dashboard-redesign .ss-reference-week-chart > button:focus-visible {
+  outline:2px solid var(--ss-accent) !important;
+  outline-offset:2px !important;
+}
+.ss-dashboard-redesign .ss-reference-week-chart > button > i {
   display:flex !important;
   width:100% !important;
   height:120px !important;
@@ -2726,17 +2737,24 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   border-radius:8px !important;
   background:transparent !important;
 }
-.ss-dashboard-redesign .ss-reference-week-chart > div > i > span {
+.ss-dashboard-redesign .ss-reference-week-chart > button > i > span {
   display:block !important;
   width:100% !important;
   min-height:3px !important;
   border-radius:8px !important;
-  background:var(--ss-accent-strong) !important;
+  background:var(--ss-weekly-bar-neutral,#ded9e3) !important;
+  transition:background-color .18s ease, height .18s ease !important;
 }
-.ss-dashboard-redesign .ss-reference-week-chart > div > b,
-.ss-dashboard-redesign .ss-reference-week-chart > div > small {
+.ss-dashboard-redesign .ss-reference-week-chart > button.is-selected > i > span {
+  background:var(--ss-accent) !important;
+}
+.ss-dashboard-redesign .ss-reference-week-chart > button > b,
+.ss-dashboard-redesign .ss-reference-week-chart > button > small {
   color:var(--ss-muted) !important;
   font-size:11px !important;
+}
+.ss-dashboard-page[data-theme="dark"] .ss-reference-week-chart {
+  --ss-weekly-bar-neutral:#3d4850;
 }
 .ss-dashboard-redesign .ss-reference-chart-foot {
   color:var(--ss-muted) !important;
@@ -3290,7 +3308,6 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   background:var(--ss-soft) !important;
 }
 .ss-dashboard-page .ss-reference-progress>i,
-.ss-dashboard-page .ss-reference-week-chart i>span,
 .ss-dashboard-page .ss-reference-month-chart i>span {
   background:var(--ref-accent-2,var(--ss-accent-strong)) !important;
 }
