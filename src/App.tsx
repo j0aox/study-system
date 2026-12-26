@@ -56,6 +56,12 @@ type DashboardTopic = { id: string; name: string; count: number; answered: numbe
 type DashboardSubject = { id: string; name: string; color: string; count: number; due: number; topics: number; answered: number; correct: number; accuracy: number | null; topicDetails: DashboardTopic[] };
 type DashboardSnapshot = { pendingReviews: number; accuracy: number | null; studyMinutes: number; todayAnswered: number; activeDays: { date: string; count: number }[]; questionTypes: { id: string; type: "mcq" | "flashcard" }[]; dailyAnswers: { question_id: string; correct: boolean; date: string }[]; dailyStudyMs: { active_ms: number; date: string }[]; currentStreak: number; longestStreak: number; totalActiveDays: number; subjects: DashboardSubject[]; chart: { month: string; revisoes: number; novas: number; respostas: number }[] };
 const dashboardWidgetDefaults = ["welcome","priorities","activity","weekly","consistency","agenda","subjects","focus","performance","exams","simulados","weakpoints"];
+const dashboardLayoutPresets: { id: string; label: string; description: string; rows: string[][] }[] = [
+  { id:"balanced", label:"Equilibrado", description:"Distribui os principais indicadores e conteúdos em linhas balanceadas.", rows:[["welcome"],["priorities","weekly","focus","activity"],["agenda","performance","consistency","subjects"],["exams","simulados","weakpoints"]] },
+  { id:"focus", label:"Foco nos estudos", description:"Prioriza revisões, meta diária e agenda.", rows:[["welcome"],["priorities","focus","weekly"],["agenda","consistency","performance"],["activity","subjects","weakpoints","exams"],["simulados"]] },
+  { id:"analytics", label:"Análise", description:"Agrupa gráficos, desempenho e pontos de atenção.", rows:[["welcome"],["activity","weekly","performance","consistency"],["subjects","weakpoints","priorities","simulados"],["agenda","focus","exams"]] },
+  { id:"compact", label:"Compacto", description:"Organiza os cards em blocos curtos e objetivos.", rows:[["welcome"],["priorities","agenda","focus","weekly"],["activity","subjects","performance","consistency"],["exams","simulados","weakpoints"]] },
+];
 const createDashboardRows = (items: string[]): string[][] => {
   const rows: string[][] = [];
   const remaining = [...items];
@@ -198,6 +204,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [selectedPerformanceMonth, setSelectedPerformanceMonth] = useState<number | null>(null);
   const [dailyGoal, setDailyGoal] = useState(() => Number(window.localStorage.getItem("study-system:daily-goal")) || 30);
   const [dashboardCustomizeOpen, setDashboardCustomizeOpen] = useState(false);
+  const [selectedDashboardLayout, setSelectedDashboardLayout] = useState(() => window.localStorage.getItem("study-system:dashboard-layout-preset") || "custom");
   const [dashboardDraftOrder, setDashboardDraftOrder] = useState<string[]>([]);
   const [dashboardRows, setDashboardRows] = useState<string[][]>(() => readDashboardWidgetRows(readDashboardWidgetPreference("study-system:dashboard-order")));
   const [dashboardDraftRows, setDashboardDraftRows] = useState<string[][]>([]);
@@ -413,6 +420,10 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   useEffect(() => {
     window.localStorage.setItem("study-system:dashboard-rows", JSON.stringify(dashboardRows));
   }, [dashboardRows]);
+
+  useEffect(() => {
+    window.localStorage.setItem("study-system:dashboard-layout-preset", selectedDashboardLayout);
+  }, [selectedDashboardLayout]);
 
   useEffect(() => {
     window.localStorage.setItem("study-system:dashboard-heights", JSON.stringify(dashboardHeights));
@@ -1440,6 +1451,13 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     </section>,
   };
   const dashboard = <div className={"ss-dashboard-layout ss-dashboard-redesign ss-dashboard-v3 " + (dashboardCompact ? "is-compact" : "")}>
+
+    <section className="ss-dashboard-layout-picker" aria-label="Layouts prontos do painel">
+      <div className="ss-dashboard-layout-picker-copy"><b>Layout do painel</b><span>Escolha uma organização pronta. Sua personalização manual continua disponível.</span></div>
+      <div className="ss-dashboard-layout-options">
+        {dashboardLayoutPresets.map(preset => <button type="button" key={preset.id} className={selectedDashboardLayout===preset.id?"is-active":""} aria-pressed={selectedDashboardLayout===preset.id} title={preset.description} onClick={() => { setDashboardRows(preset.rows.map(row=>[...row])); setDashboardOrder(preset.rows.flat()); setDashboardVisible([...dashboardWidgetDefaults]); setDashboardHeights({...dashboardWidgetDefaultHeights}); setDashboardCustomizeOpen(false); setSelectedDashboardId(null); setSelectedDashboardLayout(preset.id); notify("Layout "+preset.label+" aplicado."); }}>{preset.label}</button>)}
+      </div>
+    </section>
 
     {dashboardCustomizeOpen && <section className="ss-dashboard-editbar" aria-live="polite"><div className="ss-dashboard-editbar-top"><div className="ss-dashboard-editbar-copy"><span className="ss-dashboard-editbar-icon"><Settings2 size={16} /></span><div><b>Organização do painel</b><span>Arraste um card para a esquerda ou direita de outro para colocá-lo na mesma linha, ou para cima e para baixo para criar outra linha. Cada linha se ajusta automaticamente: um card ocupa 100%, dois dividem a linha, três ocupam um terço e quatro dividem em quartos.</span></div></div><div className="ss-dashboard-editbar-actions"><label className="ss-dashboard-compact-toggle"><input type="checkbox" checked={dashboardCompact} onChange={event => setDashboardCompact(event.target.checked)} /><span>Espaçamento compacto</span></label><button type="button" className="ss-text-button" onClick={() => { setDashboardDraftVisible([...dashboardWidgetDefaults]); setDashboardDraftOrder([...dashboardWidgetDefaults]); setDashboardDraftRows(createDashboardRows([...dashboardWidgetDefaults])); setDashboardDraftHeights({ ...dashboardWidgetDefaultHeights }); setDashboardCompact(false); }}>Restaurar padrão</button><button type="button" className="ss-outline-button" onClick={() => { setDashboardCustomizeOpen(false); setDashboardDraftOrder(dashboardOrder); setDashboardDraftRows(dashboardRows.map(row => [...row])); setDashboardDraftVisible(dashboardVisible); setDashboardDraftHeights({ ...dashboardHeights }); setSelectedDashboardId(null); }}>Cancelar</button><ActionButton className="ss-dashboard-save-button" onPress={() => { setDashboardOrder(dashboardDraftRows.flat()); setDashboardRows(dashboardDraftRows.map(row => [...row])); setDashboardVisible(dashboardDraftVisible); setDashboardHeights({ ...dashboardDraftHeights }); setDashboardCustomizeOpen(false); setSelectedDashboardId(null); notify("Organização do painel salva."); }}>Salvar alterações</ActionButton></div></div><div className="ss-dashboard-hidden-cards"><span>Cards ocultos</span>{dashboardDraftOrder.filter(id => !dashboardDraftVisible.includes(id)).map(id => <button type="button" key={id} onClick={() => setDashboardDraftVisible(current => [...current,id])}>+ {(dashboardWidgetLabels[id] ?? id)}</button>)}{dashboardDraftOrder.every(id => dashboardDraftVisible.includes(id)) && <small>Nenhum card oculto</small>}</div></section>}
     
