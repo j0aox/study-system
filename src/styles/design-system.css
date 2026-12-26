@@ -3323,12 +3323,14 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   color:var(--ss-text) !important;
 }
 .ss-dashboard-page .ss-reference-stat-accent {
-  border-color:color-mix(in srgb,var(--ss-accent) 24%,var(--ss-line)) !important;
-  background:color-mix(in srgb,var(--ss-accent) 10%,var(--ss-card)) !important;
-  color:var(--ss-text) !important;
+  border:1px solid var(--ss-accent) !important;
+  background:var(--ss-accent) !important;
+  color:#fff !important;
 }
+.ss-dashboard-page .ss-reference-stat-accent small,
+.ss-dashboard-page .ss-reference-stat-accent span,
 .ss-dashboard-page .ss-reference-stat-accent strong {
-  color:var(--ss-accent-strong) !important;
+  color:#fff !important;
 }
 .ss-dashboard-page .ss-reference-subject-summary,
 .ss-dashboard-page .ss-reference-events>button,
