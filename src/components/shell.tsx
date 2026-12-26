@@ -173,7 +173,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </button>
               {accentOpen && (
                 <div id="accent-color-popover" role="group" aria-label="Cor de destaque"
-                  className="absolute bottom-0 right-full z-50 mr-2 flex items-center gap-2 whitespace-nowrap">
+                  className="absolute bottom-0 right-full z-50 mr-2 flex flex-row items-center gap-2 whitespace-nowrap">
                   {centeredAccents.map((accent, index) => (
                     <button key={accent.value} type="button" aria-label={accent.name} title={accent.name}
                       aria-pressed={selectedAccent.value === accent.value}
