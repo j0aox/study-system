@@ -5028,3 +5028,36 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   grid-template-rows:repeat(7,auto) !important;
   gap:clamp(4px,0.65vw,6px) !important;
 }
+
+
+/* Painel — modo de espaçamento compacto.
+   Reduz somente o ritmo visual; não altera a largura, a ordem ou a altura
+   configurada dos cards, nem o tamanho dos botões de ação. */
+.ss-dashboard-layout.is-compact {
+  gap:10px !important;
+}
+.ss-dashboard-layout.is-compact .ss-dashboard-blocks {
+  gap:11px !important;
+}
+.ss-dashboard-layout.is-compact .ss-dashboard-row {
+  gap:11px !important;
+}
+.ss-dashboard-layout.is-compact .ss-dashboard-block > .ss-reference-card {
+  padding:13px !important;
+  gap:9px !important;
+}
+.ss-dashboard-layout.is-compact .ss-reference-card-heading {
+  gap:8px !important;
+}
+.ss-dashboard-layout.is-compact .ss-reference-card h2 {
+  font-size:16px !important;
+}
+.ss-dashboard-layout.is-compact .ss-reference-consistency .ss-reference-heatmap {
+  gap:clamp(3px,0.55vw,5px) !important;
+}
+@media (max-width:640px) {
+  .ss-dashboard-layout.is-compact .ss-dashboard-blocks,
+  .ss-dashboard-layout.is-compact .ss-dashboard-row {
+    gap:9px !important;
+  }
+}
