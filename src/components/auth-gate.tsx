@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { BookOpen, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+import { ArrowRight, BookOpen, ChartNoAxesColumnIncreasing, Eye, EyeOff, LockKeyhole, Mail, Moon, RotateCcw, Sun } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import "../styles/auth.css";
 
@@ -30,6 +30,7 @@ export default function AuthGate({ children }: AuthGateProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
   const displayName = (() => {
     const metadata = session?.user.user_metadata ?? {};
     const candidate = metadata.full_name ?? metadata.name ?? metadata.display_name;
@@ -160,38 +161,48 @@ export default function AuthGate({ children }: AuthGateProps) {
   if (status === "authorized") return <>{children(signOut, displayName)}</>;
 
   return (
-    <main className="ss-auth-screen">
-      <section className="ss-auth-card">
-        <div className="ss-auth-brand"><span className="ss-auth-brand-icon"><BookOpen size={21} /></span><span>STUDY SYSTEM</span></div>
-        <div className="ss-auth-intro">
-          <span className="ss-auth-eyebrow">AMBIENTE PESSOAL</span>
-          <h1>Acesse seus estudos.</h1>
-          <p>Entre com a conta autorizada para continuar de onde parou.</p>
+    <main className={"ss-auth-screen ss-auth-reference " + (theme === "dark" ? "is-dark" : "is-light")}>
+      <aside className="ss-auth-story">
+        <div className="ss-auth-story-brand"><span><BookOpen size={22}/></span><b>Study System</b></div>
+        <h1>Um passo de cada vez, todos os dias.</h1>
+        <div className="ss-auth-story-features">
+          <div><span><RotateCcw size={20}/></span><p><b>Revisão espaçada</b><small>Os cartões voltam na hora certa.</small></p></div>
+          <div><span><BookOpen size={20}/></span><p><b>Simulados e questões</b><small>Pratique e veja onde errar menos.</small></p></div>
+          <div><span><ChartNoAxesColumnIncreasing size={20}/></span><p><b>Seu progresso</b><small>Constância, horas e acerto por matéria.</small></p></div>
         </div>
-
-        {!isSupabaseConfigured ? (
-          <div className="ss-auth-config" role="alert">
-            <b>Conexão com o Supabase não configurada.</b>
-            <p>Crie o arquivo <code>.env.local</code> na raiz do projeto e informe:</p>
-            <pre>VITE_SUPABASE_URL=https://SEU-PROJETO.supabase.co{"\n"}VITE_SUPABASE_ANON_KEY=SUA_CHAVE_PUBLICA</pre>
-            <small>Depois, reinicie o servidor com <code>npm run dev</code>.</small>
+      </aside>
+      <section className="ss-auth-panel">
+        <button type="button" className="ss-auth-theme-toggle" onClick={() => setTheme(value => value === "light" ? "dark" : "light")} aria-label={theme === "light" ? "Ativar tema escuro" : "Ativar tema claro"} title={theme === "light" ? "Tema escuro" : "Tema claro"}>
+          {theme === "light" ? <Moon size={18}/> : <Sun size={18}/>}
+        </button>
+        <div className="ss-auth-card">
+          <div className="ss-auth-intro">
+            <span className="ss-auth-eyebrow">ACESSO PRIVADO</span>
+            <h2>Bem-vindo de volta</h2>
+            <p>Entre para continuar de onde parou.</p>
           </div>
-        ) : (
-          <form className="ss-auth-form" onSubmit={handleSignIn}>
-            <label htmlFor="ss-auth-email">E-mail</label>
-            <div className="ss-auth-input-wrap"><Mail size={17} /><input id="ss-auth-email" type="email" autoComplete="username" placeholder="seu@email.com" value={email} onChange={event => setEmail(event.target.value)} required /></div>
-            <label htmlFor="ss-auth-password">Senha</label>
-            <div className="ss-auth-input-wrap"><LockKeyhole size={17} /><input id="ss-auth-password" type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Sua senha" value={password} onChange={event => setPassword(event.target.value)} required /><button type="button" className="ss-auth-eye" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div>
-            <button className="ss-auth-submit" type="submit" disabled={busy}>{busy ? "Aguarde..." : "Entrar"}</button>
-            <button className="ss-auth-reset" type="button" onClick={handlePasswordReset} disabled={busy}>Esqueci minha senha</button>
-          </form>
-        )}
-
-        {error && <p className="ss-auth-error" role="alert">{error}</p>}
-        {notice && <p className="ss-auth-notice" role="status">{notice}</p>}
-        <div className="ss-auth-footnote"><LockKeyhole size={13} /> Acesso privado. Não há criação pública de contas.</div>
+          {!isSupabaseConfigured ? (
+            <div className="ss-auth-config" role="alert">
+              <b>Conexão com o Supabase não configurada.</b>
+              <p>Crie o arquivo <code>.env.local</code> na raiz do projeto e informe:</p>
+              <pre>VITE_SUPABASE_URL=https://SEU-PROJETO.supabase.co{"\n"}VITE_SUPABASE_ANON_KEY=SUA_CHAVE_PUBLICA</pre>
+              <small>Depois, reinicie o servidor com <code>npm run dev</code>.</small>
+            </div>
+          ) : (
+            <form className="ss-auth-form" onSubmit={handleSignIn}>
+              <label htmlFor="ss-auth-email">E-mail</label>
+              <div className="ss-auth-input-wrap"><Mail size={18}/><input id="ss-auth-email" type="email" autoComplete="username" placeholder="voce@exemplo.com" value={email} onChange={event => setEmail(event.target.value)} required /></div>
+              <label htmlFor="ss-auth-password">Senha</label>
+              <div className="ss-auth-input-wrap"><LockKeyhole size={18}/><input id="ss-auth-password" type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Sua senha" value={password} onChange={event => setPassword(event.target.value)} required /><button type="button" className="ss-auth-eye" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}>{showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}</button></div>
+              <div className="ss-auth-form-options"><span>Conta pessoal</span><button className="ss-auth-reset" type="button" onClick={handlePasswordReset} disabled={busy}>Esqueci a senha</button></div>
+              <button className="ss-auth-submit" type="submit" disabled={busy}>{busy ? "Aguarde..." : <>Entrar <ArrowRight size={17}/></>}</button>
+            </form>
+          )}
+          {error && <p className="ss-auth-error" role="alert">{error}</p>}
+          {notice && <p className="ss-auth-notice" role="status">{notice}</p>}
+          <div className="ss-auth-footnote"><LockKeyhole size={14}/> Acesso privado. Não há criação pública de contas.</div>
+        </div>
       </section>
-      <span className="ss-auth-copyright">STUDY SYSTEM · ESPAÇO DE APRENDIZAGEM</span>
     </main>
   );
 }
