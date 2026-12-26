@@ -3575,23 +3575,29 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   }
 }
 
-/* Tema escuro: ações principais claras no painel para manter contraste. */
-.ss-app[data-theme="dark"] .ss-dashboard-page .ss-sidebar-goal-v2 > button,
-.ss-app[data-theme="dark"] .ss-dashboard-page .ss-reference-priorities > .ss-action-button,
-.ss-app[data-theme="dark"] .ss-dashboard-page .ss-reference-simulados > .ss-action-button {
-  border-color:#fff !important;
+/* Tema escuro do Painel: ações principais claras e com texto legível.
+   O atributo data-theme e a classe ss-dashboard-page pertencem ao mesmo .ss-app. */
+.ss-app.ss-dashboard-page[data-theme="dark"] .ss-sidebar-goal-v2 > button,
+.ss-app.ss-dashboard-page[data-theme="dark"] .ss-reference-priorities > .ss-action-button,
+.ss-app.ss-dashboard-page[data-theme="dark"] .ss-reference-simulados > .ss-action-button {
+  border:1px solid #fff !important;
   background:#fff !important;
   color:#1d1d1d !important;
+  -webkit-text-fill-color:#1d1d1d !important;
+  opacity:1 !important;
 }
 
-.ss-app[data-theme="dark"] .ss-dashboard-page .ss-sidebar-goal-v2 > button:hover,
-.ss-app[data-theme="dark"] .ss-dashboard-page .ss-reference-priorities > .ss-action-button:hover:not(:disabled),
-.ss-app[data-theme="dark"] .ss-dashboard-page .ss-reference-priorities > .ss-action-button:focus-visible,
-.ss-app[data-theme="dark"] .ss-dashboard-page .ss-reference-priorities > .ss-action-button:active:not(:disabled),
-.ss-app[data-theme="dark"] .ss-dashboard-page .ss-reference-simulados > .ss-action-button:hover:not(:disabled),
-.ss-app[data-theme="dark"] .ss-dashboard-page .ss-reference-simulados > .ss-action-button:focus-visible,
-.ss-app[data-theme="dark"] .ss-dashboard-page .ss-reference-simulados > .ss-action-button:active:not(:disabled) {
+.ss-app.ss-dashboard-page[data-theme="dark"] .ss-sidebar-goal-v2 > button:hover,
+.ss-app.ss-dashboard-page[data-theme="dark"] .ss-sidebar-goal-v2 > button:focus-visible,
+.ss-app.ss-dashboard-page[data-theme="dark"] .ss-sidebar-goal-v2 > button:active,
+.ss-app.ss-dashboard-page[data-theme="dark"] .ss-reference-priorities > .ss-action-button:hover:not(:disabled),
+.ss-app.ss-dashboard-page[data-theme="dark"] .ss-reference-priorities > .ss-action-button:focus-visible,
+.ss-app.ss-dashboard-page[data-theme="dark"] .ss-reference-priorities > .ss-action-button:active:not(:disabled),
+.ss-app.ss-dashboard-page[data-theme="dark"] .ss-reference-simulados > .ss-action-button:hover:not(:disabled),
+.ss-app.ss-dashboard-page[data-theme="dark"] .ss-reference-simulados > .ss-action-button:focus-visible,
+.ss-app.ss-dashboard-page[data-theme="dark"] .ss-reference-simulados > .ss-action-button:active:not(:disabled) {
   border-color:#fff !important;
   background:#fff !important;
   color:#1d1d1d !important;
+  -webkit-text-fill-color:#1d1d1d !important;
 }
