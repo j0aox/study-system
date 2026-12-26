@@ -32,3 +32,82 @@
 .ss-auth-spinner{width:22px;height:22px;border:2px solid #dedad5;border-top-color:#38332f;border-radius:50%;animation:ss-auth-spin .7s linear infinite}
 @keyframes ss-auth-spin{to{transform:rotate(360deg)}}
 @media(max-width:520px){.ss-auth-card{padding:30px 24px}.ss-auth-intro{margin-top:34px}.ss-auth-intro h1{font-size:27px}}
+
+
+/* Login — estrutura e hierarquia da referência new design.html */
+.ss-auth-reference {
+  display:grid;
+  grid-template-columns:minmax(360px,1.04fr) minmax(420px,.96fr);
+  align-items:stretch;
+  gap:0;
+  min-height:100vh;
+  padding:16px;
+  background:var(--auth-page,#f6f6f3);
+  color:var(--auth-text,#20201d);
+  font-family:Inter,"DM Sans",sans-serif;
+}
+.ss-auth-reference.is-light {
+  --auth-page:#f6f6f3;--auth-panel:#fff;--auth-soft:#f3f2ee;--auth-line:#e6e4de;
+  --auth-text:#24231f;--auth-muted:#77756e;--auth-accent:#c2410c;--auth-accent-2:#ee6427;
+}
+.ss-auth-reference.is-dark {
+  --auth-page:#0d0d0d;--auth-panel:#161616;--auth-soft:#262626;--auth-line:#303030;
+  --auth-text:#f4f4f4;--auth-muted:#a3a3a3;--auth-accent:#c2410c;--auth-accent-2:#ee6427;
+}
+.ss-auth-reference .ss-auth-story {
+  display:flex;flex-direction:column;justify-content:space-between;gap:34px;
+  min-height:calc(100vh - 32px);padding:clamp(30px,4vw,58px);
+  border-radius:26px;color:#fff;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--auth-accent) 68%,#ffd9a8),var(--auth-accent));
+}
+.ss-auth-reference.is-dark .ss-auth-story {background:linear-gradient(150deg,color-mix(in srgb,var(--auth-accent) 55%,#33251e),#713014)}
+.ss-auth-story-brand {display:flex;align-items:center;gap:13px;font-size:18px;font-weight:750}
+.ss-auth-story-brand>span {display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--auth-accent)}
+.ss-auth-story h1 {max-width:620px;margin:30px 0;font-size:clamp(34px,4vw,52px);font-weight:650;line-height:1.12;letter-spacing:-.045em}
+.ss-auth-story-features {display:grid;gap:19px}
+.ss-auth-story-features>div {display:flex;align-items:center;gap:14px}
+.ss-auth-story-features>div>span {display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:14px;background:#ffffff2b}
+.ss-auth-story-features p {display:grid;gap:3px;margin:0}
+.ss-auth-story-features b {font-size:13px}
+.ss-auth-story-features small {color:#ffffffdf;font-size:12px}
+.ss-auth-reference .ss-auth-panel {position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0;padding:36px clamp(28px,5vw,76px)}
+.ss-auth-reference .ss-auth-theme-toggle {position:absolute;top:22px;right:24px;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--auth-line);border-radius:14px;background:var(--auth-soft);color:var(--auth-muted)}
+.ss-auth-reference .ss-auth-card {width:100%;max-width:420px;margin:auto;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.ss-auth-reference .ss-auth-intro {margin:0 0 30px}
+.ss-auth-reference .ss-auth-eyebrow {color:var(--auth-muted);font-size:10px;letter-spacing:.14em}
+.ss-auth-reference .ss-auth-intro h2 {margin:0 0 7px;color:var(--auth-text);font-size:29px;font-weight:650;letter-spacing:-.035em}
+.ss-auth-reference .ss-auth-intro p {color:var(--auth-muted);font-size:13px}
+.ss-auth-reference .ss-auth-form {gap:10px}
+.ss-auth-reference .ss-auth-form label {margin-top:7px;color:var(--auth-text);font-size:12px;font-weight:650}
+.ss-auth-reference .ss-auth-input-wrap {height:49px;margin-top:6px;padding:0 14px;border:1px solid var(--auth-line);border-radius:14px;background:var(--auth-soft);color:var(--auth-muted)}
+.ss-auth-reference .ss-auth-input-wrap:focus-within {border-color:var(--auth-accent-2);box-shadow:0 0 0 3px color-mix(in srgb,var(--auth-accent-2) 20%,transparent)}
+.ss-auth-reference .ss-auth-input-wrap input {color:var(--auth-text);font-size:13px}
+.ss-auth-reference .ss-auth-input-wrap input::placeholder {color:var(--auth-muted)}
+.ss-auth-reference .ss-auth-eye {color:var(--auth-muted)}
+.ss-auth-form-options {display:flex;justify-content:space-between;align-items:center;gap:10px;margin:7px 0 3px;color:var(--auth-muted);font-size:11px}
+.ss-auth-reference .ss-auth-reset {padding:5px 0;color:var(--auth-accent-2);font-size:11px;font-weight:650}
+.ss-auth-reference .ss-auth-submit {display:flex;align-items:center;justify-content:center;gap:10px;height:49px;margin-top:5px;border:1px solid var(--auth-accent);border-radius:99px;background:var(--auth-accent);color:#fff;font-size:13px;font-weight:700}
+.ss-auth-reference .ss-auth-submit:hover:not(:disabled) {background:var(--auth-accent-2)}
+.ss-auth-reference .ss-auth-footnote {justify-content:flex-start;margin-top:28px;padding-top:17px;border-color:var(--auth-line);color:var(--auth-muted);font-size:10px}
+.ss-auth-reference .ss-auth-error {background:color-mix(in srgb,#dc2626 12%,var(--auth-panel));color:#dc6a62}
+.ss-auth-reference .ss-auth-notice {background:color-mix(in srgb,#16a34a 10%,var(--auth-panel));color:#3b9960}
+.ss-auth-reference .ss-auth-config {border-color:var(--auth-line);background:var(--auth-soft);color:var(--auth-muted)}
+.ss-auth-reference .ss-auth-config pre {background:#24211f}
+@media(max-width:900px) {
+  .ss-auth-reference {grid-template-columns:1fr;padding:12px}
+  .ss-auth-reference .ss-auth-story {min-height:auto;padding:28px;border-radius:20px;gap:22px}
+  .ss-auth-story h1 {max-width:600px;margin:10px 0;font-size:clamp(30px,7vw,42px)}
+  .ss-auth-story-features {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .ss-auth-story-features>div {align-items:flex-start;flex-direction:column;gap:8px}
+  .ss-auth-story-features>div>span {width:38px;height:38px}
+  .ss-auth-story-features small {font-size:10px}
+  .ss-auth-reference .ss-auth-panel {min-height:560px;padding:62px 24px 34px}
+}
+@media(max-width:560px) {
+  .ss-auth-reference .ss-auth-story {padding:24px}
+  .ss-auth-story h1 {font-size:32px}
+  .ss-auth-story-features {grid-template-columns:1fr;gap:13px}
+  .ss-auth-story-features>div {align-items:center;flex-direction:row}
+  .ss-auth-reference .ss-auth-panel {min-height:530px;padding:58px 12px 26px}
+  .ss-auth-reference .ss-auth-card {max-width:100%}
+}
