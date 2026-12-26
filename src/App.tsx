@@ -16,6 +16,8 @@ import { dedupeKey, parseFile, guessMapping, fieldNames, convert, FIELD_LABELS, 
 import { supabase } from "./lib/supabase";
 import { review as scheduleReview, affectsSchedule } from "./lib/fsrs";
 import { mergePrefs } from "./lib/prefs";
+import { createBackup, download, readBackup, restoreBackup } from "./lib/backup-client";
+import { MAX_BACKUP_FILE_BYTES } from "./lib/backup";
 import type { CardRow, SessionKind } from "./lib/types";
 import { Activity, BookOpen, BookMarked, CalendarDays, ChartNoAxesColumn, CircleHelp, FileQuestion, FolderOpen, LayoutDashboard, Settings2, Sun, Moon, Upload, Flag, Target, Trash2 } from "lucide-react";
 
@@ -179,6 +181,8 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [examHistory, setExamHistory] = useState<ExamHistory[]>([]);
   const [examHistoryLoading, setExamHistoryLoading] = useState(true);
   const [backupBusy, setBackupBusy] = useState(false);
+  const [restoreMode, setRestoreMode] = useState<"merge" | "replace">("merge");
+  const restoreInputRef = useRef<HTMLInputElement | null>(null);
   const [importHistory, setImportHistory] = useState<ImportHistoryRow[]>([]);
   const [importHistoryLoading, setImportHistoryLoading] = useState(true);
   const [examSubject, setExamSubject] = useState("Todas as matérias");
@@ -897,29 +901,53 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   };
 
   const exportBackup = async () => {
-    const client = supabase;
-    if (!client || backupBusy) return;
+    if (!supabase || backupBusy) return;
     setBackupBusy(true);
     try {
-      const tables = ["subjects","topics","questions","question_versions","card_states","review_logs","answers","study_sessions","exams","exam_items","events","goals","achievements","tags","imports","activity_log","preferences"] as const;
-      const results = await Promise.all(tables.map(table => client.from(table).select("*")));
-      const failed = results.find(result => result.error);
-      if (failed?.error) throw new Error(failed.error.message);
-      const data = Object.fromEntries(tables.map((table,index) => [table, results[index].data ?? []]));
-      const backup = { app: "Study System", version: 1, exported_at: new Date().toISOString(), data };
-      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url; link.download = "study-system-backup-" + new Date().toISOString().slice(0,10) + ".json";
-      document.body.appendChild(link); link.click(); link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      notify("Backup completo exportado.");
-    } catch (error) { notify(error instanceof Error ? error.message : "Não foi possível exportar o backup."); }
-    finally { setBackupBusy(false); }
+      const backup = await createBackup();
+      const date = new Date().toISOString().slice(0, 10);
+      download(`study-system-backup-${date}.json`, JSON.stringify(backup, null, 2), "application/json;charset=utf-8");
+      notify("Backup completo exportado, incluindo os arquivos de mídia.");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Não foi possível exportar o backup.");
+    } finally {
+      setBackupBusy(false);
+    }
   };
   const notify = (message: string) => {
     setToast(message);
     window.setTimeout(() => setToast(""), 2600);
+  };
+  const restoreBackupFromFile = async (file: File) => {
+    if (!supabase || backupBusy) return;
+    if (file.size > MAX_BACKUP_FILE_BYTES) {
+      notify("O arquivo excede o limite de 150 MB.");
+      return;
+    }
+    setBackupBusy(true);
+    try {
+      const backup = await readBackup(await file.text());
+      const totalRecords = Object.values(backup.data.tables).reduce((sum, rows) => sum + rows.length, 0);
+      const modeDescription = restoreMode === "replace"
+        ? "SUBSTITUIR os dados atuais da conta pelos dados do arquivo"
+        : "MESCLAR os dados do arquivo com os dados atuais (conflitos existentes serão preservados)";
+      const confirmed = window.confirm(
+        `Backup validado. Foram encontrados ${totalRecords} registros e ${backup.media.length} arquivos de mídia.\n\nModo escolhido: ${modeDescription}.\n\nAntes da restauração, será baixado um backup de segurança da conta atual. Deseja continuar?`
+      );
+      if (!confirmed) return;
+
+      // A restauração só começa se o backup de segurança da conta atual for concluído.
+      const safetyBackup = await createBackup();
+      const date = new Date().toISOString().slice(0, 10);
+      download(`study-system-backup-seguranca-${date}.json`, JSON.stringify(safetyBackup, null, 2), "application/json;charset=utf-8");
+      await restoreBackup(backup, restoreMode);
+      notify("Backup restaurado. A página será atualizada.");
+      window.setTimeout(() => window.location.reload(), 900);
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Não foi possível restaurar o backup.");
+    } finally {
+      setBackupBusy(false);
+    }
   };
   const navigate = (next: Page) => {
     if (next !== page) {
@@ -1479,7 +1507,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   </>;
 
   const importPage = <>
-    {pageHeader("ENTRADA DE CONTEÚDO", "Importar questões", "Importe arquivos JSON ou CSV, confira o mapeamento, escolha o destino e confirme os registros.", <div className="ss-page-actions"><button className="ss-outline-button" onClick={() => void exportBackup()} disabled={backupBusy}>{backupBusy ? "Exportando…" : "Exportar backup"}</button><span className="ss-live-pill"><i />JSON E CSV</span></div>)}
+    {pageHeader("ENTRADA DE CONTEÚDO", "Importar questões", "Importe arquivos JSON ou CSV, confira o mapeamento, escolha o destino e confirme os registros.", <span className="ss-live-pill"><i />JSON E CSV</span>)}
     <div className="ss-import-layout">
       <section className="ss-surface ss-workspace-card">
         <span className="ss-overline">01 / SELECIONE O ARQUIVO</span><h3>Importar do NotebookLM</h3>
@@ -1534,6 +1562,20 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
         <div className="ss-setting-note"><b>Sincronização automática</b><p>As alterações de FSRS e metas são salvas nas preferências da conta. Tema e cor de destaque continuam disponíveis na barra lateral.</p></div>
       </section>
     </div>
+    <section className="ss-surface ss-workspace-card ss-backup-card">
+      <div className="ss-section-heading"><div><span className="ss-overline">03 / SEGURANÇA DOS DADOS</span><h3>Backup e restauração</h3><p>Exporte seu acervo completo ou restaure um arquivo de backup compatível.</p></div></div>
+      <div className="ss-backup-actions">
+        <div><b>Exportar backup completo</b><p>Inclui as tabelas da conta e os arquivos de mídia armazenados no Supabase.</p></div>
+        <button type="button" className="ss-outline-button" onClick={() => void exportBackup()} disabled={backupBusy}>{backupBusy ? "Processando…" : "Baixar backup"}</button>
+      </div>
+      <div className="ss-backup-restore">
+        <div><b>Restaurar a partir de um arquivo</b><p>O arquivo é validado antes de qualquer alteração. Um backup de segurança da conta atual será baixado antes da restauração.</p></div>
+        <label>Modo de restauração<select value={restoreMode} onChange={event => setRestoreMode(event.target.value as "merge" | "replace")} disabled={backupBusy}><option value="merge">Mesclar — preservar registros existentes</option><option value="replace">Substituir — trocar os dados atuais</option></select></label>
+        <input ref={restoreInputRef} type="file" accept=".json,application/json" hidden onChange={event => { const file = event.target.files?.[0]; if (file) void restoreBackupFromFile(file); event.target.value = ""; }} />
+        <button type="button" className="ss-outline-button" onClick={() => restoreInputRef.current?.click()} disabled={backupBusy}>{backupBusy ? "Restaurando…" : "Selecionar backup para restaurar"}</button>
+      </div>
+      <p className="ss-backup-warning">A opção “Substituir” apaga os registros atuais da conta antes de inserir o conteúdo do arquivo. Confira o arquivo e mantenha o backup de segurança em local separado.</p>
+    </section>
   </>;
   const statsPage = <>
     {pageHeader("ACOMPANHAMENTO", "Estatísticas", "Entenda sua evolução, frequência e desempenho ao longo do tempo.", <span className="ss-live-pill"><i />DADOS DA CONTA</span>)}
