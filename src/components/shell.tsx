@@ -53,7 +53,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [menu, setMenu] = useState(false);
   const [notes, setNotes] = useState<Note[]>([]);
-  const [open, setOpen] = useState(false);\n  const [colorOpen, setColorOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [colorOpen, setColorOpen] = useState(false);
   const colorPickerRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!colorOpen) return;
@@ -169,11 +170,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 style={{ backgroundColor: prefs.color }} />
               {colorOpen && <div role="dialog" aria-label="Cor de destaque"
                 className="absolute bottom-full right-0 z-50 mb-3 w-[min(17rem,calc(100vw-2rem))] rounded-2xl border border-line bg-card p-4 text-fg shadow-2xl">
-                <h2 className="mb-4 text-sm font-semibold">Cor de destaque</h2>
-                <div className="flex items-center justify-between gap-3">
+                <div className="mb-4 flex items-center justify-between gap-3 whitespace-nowrap"><h2 className="text-sm font-semibold">Cor de destaque</h2><span className="text-xs font-medium text-muted">{selectedAccent.name}</span></div>
+                <div className="grid grid-cols-5 items-center justify-items-center gap-3">
                   {accentOptions.map((color) => <button key={color.value} type="button" aria-label={color.name}
                     aria-pressed={prefs.color === color.value} title={color.name}
-                    onClick={() => { void savePrefs({ color: color.value }); setColorOpen(false); }}
+                    onClick={() => { void savePrefs({ color: color.value }); }}
                     className="size-8 shrink-0 rounded-full border-2 border-card transition-transform hover:scale-110"
                     style={{ backgroundColor: color.value, boxShadow: prefs.color === color.value ? `0 0 0 2px var(--card), 0 0 0 4px ${color.value}` : undefined }} />
                   )}
