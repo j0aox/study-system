@@ -43,7 +43,7 @@ const emptyQuestionDraft = (): QuestionDraft => ({ type: "mcq", statement: "", b
 type WorkspaceError = { question_id: string; answered_at: string; questions: { statement: string; subject_id: string; topic_id: string | null; subjects?: { name: string } | null; topics?: { name: string } | null } | null };
 
 type DashboardSubject = { id: string; name: string; color: string; count: number; due: number; topics: number; answered: number; correct: number; accuracy: number | null };
-type DashboardSnapshot = { pendingReviews: number; accuracy: number | null; studyMinutes: number; todayAnswered: number; activeDays: { date: string; count: number }[]; currentStreak: number; longestStreak: number; totalActiveDays: number; subjects: DashboardSubject[]; chart: { month: string; revisoes: number; novas: number; respostas: number }[] };
+type DashboardSnapshot = { pendingReviews: number; accuracy: number | null; studyMinutes: number; todayAnswered: number; activeDays: { date: string; count: number }[]; questionTypes: { id: string; type: "mcq" | "flashcard" }[]; dailyAnswers: { question_id: string; correct: boolean; date: string }[]; dailyStudyMs: { active_ms: number; date: string }[]; currentStreak: number; longestStreak: number; totalActiveDays: number; subjects: DashboardSubject[]; chart: { month: string; revisoes: number; novas: number; respostas: number }[] };
 const dashboardWidgetDefaults = ["priorities","activity","weekly","consistency","agenda","subjects","focus","performance","exams","simulados","weakpoints"];
 const legacyDashboardWidgetIds = ["priorities","weekly","consistency","agenda","subjects","focus","performance","insights"];
 const readDashboardWidgetPreference = (key: string): string[] => {
@@ -358,17 +358,18 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       setDashboardError("");
       const now = new Date();
       const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
+      const weeklyStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6).toISOString();
       const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
       const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1).toISOString();
       const heatmapStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() - 52 * 7);
       const yearAgo = heatmapStart.toISOString();
       const [subjectsResult, questionsResult, topicsResult, dueResult, answersResult, sessionsResult, reviewsResult] = await Promise.all([
         client.from("subjects").select("id,name,color").order("position"),
-        client.from("questions").select("id,subject_id,created_at").is("deleted_at", null),
+        client.from("questions").select("id,type,subject_id,created_at").is("deleted_at", null),
         client.from("topics").select("id,subject_id,name,position").order("position"),
         client.from("card_states").select("question_id,due").lte("due", now.toISOString()),
         client.from("answers").select("question_id,correct,answered_at").gte("answered_at", yearAgo),
-        client.from("study_sessions").select("active_ms,started_at").gte("started_at", todayStart),
+        client.from("study_sessions").select("active_ms,started_at").gte("started_at", weeklyStart),
         client.from("review_logs").select("review").gte("review", sixMonthsAgo),
       ]);
       const failure = subjectsResult.error || questionsResult.error || topicsResult.error || dueResult.error || answersResult.error || sessionsResult.error || reviewsResult.error;
@@ -447,6 +448,9 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
           studyMinutes: Math.round(studyMs / 60000),
           todayAnswered: answerRows.filter(row => row.answered_at >= todayStart).length,
           activeDays,
+          questionTypes: questionRows.map(row => ({ id: row.id, type: row.type })),
+          dailyAnswers: answerRows.map(row => ({ question_id: row.question_id, correct: row.correct, date: dateKey(new Date(row.answered_at)) })),
+          dailyStudyMs: sessionRows.map(row => ({ active_ms: Number(row.active_ms || 0), date: dateKey(new Date(row.started_at)) })),
           currentStreak,
           longestStreak,
           totalActiveDays: activeDays.filter(day => day.count > 0).length,
@@ -1122,7 +1126,25 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     ? new Date(selectedConsistencyDay.date + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })
     : "Sem registros";
   const completedDays = activityDays.filter(day => day.date <= todayKey);
-  const weeklyActivityData = completedDays.slice(-7).map(day => ({ date: day.date, day: new Date(day.date + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", ""), respostas: day.count }));
+  const questionTypeById = new Map((dashboardData?.questionTypes ?? []).map(question => [question.id, question.type]));
+  const weeklyActivityData = completedDays.slice(-7).map(day => {
+    const dayAnswers = (dashboardData?.dailyAnswers ?? []).filter(answer => answer.date === day.date);
+    const flashcardAnswers = dayAnswers.filter(answer => questionTypeById.get(answer.question_id) === "flashcard");
+    const mcqAnswers = dayAnswers.filter(answer => questionTypeById.get(answer.question_id) === "mcq");
+    const flashcardCorrect = flashcardAnswers.filter(answer => answer.correct).length;
+    const mcqCorrect = mcqAnswers.filter(answer => answer.correct).length;
+    const dayMinutes = Math.round((dashboardData?.dailyStudyMs ?? []).filter(session => session.date === day.date).reduce((total, session) => total + session.active_ms, 0) / 60000);
+    return {
+      date: day.date,
+      day: new Date(day.date + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", ""),
+      respostas: day.count,
+      minutes: dayMinutes,
+      flashcards: flashcardAnswers.length,
+      flashcardAccuracy: flashcardAnswers.length ? Math.round(flashcardCorrect / flashcardAnswers.length * 100) : null,
+      mcq: mcqAnswers.length,
+      mcqAccuracy: mcqAnswers.length ? Math.round(mcqCorrect / mcqAnswers.length * 100) : null,
+    };
+  });
   const selectedWeeklyDay = weeklyActivityData.find(day => day.date === selectedWeeklyDate)
     ?? weeklyActivityData.find(day => day.date === todayKey)
     ?? weeklyActivityData[weeklyActivityData.length - 1];
@@ -1208,7 +1230,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       <div className="ss-reference-card-heading"><h2>Últimos 7 dias</h2><span className="ss-reference-muted">{selectedWeeklyDay?.respostas ?? 0} respostas</span></div>
       <p className="ss-reference-muted">Selecione uma coluna para consultar a atividade daquele dia.</p>
       {dashboardError ? <p className="ss-empty-day">Não foi possível carregar a atividade semanal.</p> : dashboardLoading ? <p className="ss-empty-day">Carregando atividade…</p> : <div className="ss-reference-week-chart" role="group" aria-label="Respostas por dia nos últimos sete dias">{weeklyActivityData.map(day => <button type="button" key={day.date} className={selectedWeeklyDay?.date === day.date ? "is-selected" : ""} aria-pressed={selectedWeeklyDay?.date === day.date} aria-label={day.date + " · " + day.respostas + " respostas"} title={day.date + " · " + day.respostas + " respostas"} onClick={() => setSelectedWeeklyDate(day.date)}><b>{day.respostas}</b><i><span style={{height:Math.max(3, day.respostas / Math.max(1,...weeklyActivityData.map(item=>item.respostas)) * 100) + "%"}} /></i><small>{day.day}</small></button>)}</div>}
-      <div className="ss-reference-week-summary"><strong>{selectedWeeklyDateLabel}</strong><span>{selectedWeeklyDay?.respostas ?? 0} respostas registradas</span></div>
+      <div className="ss-reference-week-summary"><strong>{selectedWeeklyDateLabel}: {selectedWeeklyDay?.minutes ?? 0} min de estudo</strong><div className="ss-reference-week-summary-details"><span>{selectedWeeklyDay?.flashcards ?? 0} cartões revisados · {selectedWeeklyDay?.flashcardAccuracy == null ? "—" : selectedWeeklyDay.flashcardAccuracy + "%"} de acerto</span><span>{selectedWeeklyDay?.mcq ?? 0} questões realizadas · {selectedWeeklyDay?.mcqAccuracy == null ? "—" : selectedWeeklyDay.mcqAccuracy + "%"} de acerto</span></div></div>
     </section>,
     consistency: <section className="ss-surface ss-reference-card ss-reference-consistency">
       <div className="ss-reference-card-heading"><h2>Sua constância</h2><span className="ss-reference-tag">{dashboardLoading ? "—" : dashboardData?.currentStreak ?? 0} dias seguidos</span></div>
