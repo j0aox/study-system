@@ -88,6 +88,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
 
 
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [signOutConfirm, setSignOutConfirm] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [eventOpen, setEventOpen] = useState(false);
@@ -1144,7 +1145,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const sidebar = <aside className={"ss-sidebar-v2 " + (mobileOpen ? "is-open" : "")}>
     <div className="ss-sidebar-brand">
       <span className="ss-sidebar-brand-mark"><BookOpen size={19} strokeWidth={1.9} /></span>
-      <span><b>Study System</b><small>ESPAÇO DE ESTUDOS</small></span>
+      <span><b>Study System</b></span>
       <button className="ss-mobile-close" type="button" onClick={() => setMobileOpen(false)} aria-label="Fechar menu"><RiCloseLine size={18} /></button>
     </div>
     <nav className="ss-sidebar-navigation" aria-label="Navegação principal">
@@ -1155,15 +1156,11 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
           {item.name === "Meu dia" && dashboardData && dashboardData.pendingReviews > 0 && <small>{dashboardData.pendingReviews}</small>}
         </button>; })}
       </section>)}
-      <section className="ss-sidebar-group ss-sidebar-subjects">
-        <div className="ss-sidebar-group-heading"><span className="ss-sidebar-group-label">Suas matérias</span><small>{dashboardSubjects.length}</small></div>
-        {dashboardSubjects.map(subject => <button type="button" className="ss-sidebar-subject" key={subject.id} onClick={() => { navigate("Matérias"); notify(subject.name + " selecionada."); }}><i style={{background:subject.color}} /><span>{subject.name}</span><small>{subject.due}</small></button>)}
-        {!dashboardLoading && dashboardSubjects.length === 0 && <p className="ss-sidebar-empty">Nenhuma matéria cadastrada.</p>}
-      </section>
     </nav>
     {page === "Painel" && <section className="ss-sidebar-goal-v2"><div><span>META DE HOJE</span><b>{dashboardData?.todayAnswered ?? 0}<small> / {dailyGoal}</small></b></div><div className="ss-sidebar-goal-track"><i style={{width:Math.min(100,Math.round((dashboardData?.todayAnswered ?? 0)/Math.max(1,dailyGoal)*100))+"%"}} /></div><button type="button" onClick={() => navigate("Meu dia")}>Abrir sessão <RiArrowRightLine size={14} /></button></section>}
     <div className="ss-sidebar-footer">
-      <div className="ss-sidebar-account"><span className="ss-sidebar-account-avatar">{displayName.trim().split(/\s+/).slice(0,2).map(part => part[0]).join("").toUpperCase()}</span><span className="ss-sidebar-account-copy"><b>{displayName}</b><small>Conta pessoal</small></span><button type="button" onClick={() => { void onSignOut(); }} aria-label="Sair da conta" title="Sair"><RiLogoutBoxRLine size={17} /></button></div>
+      {signOutConfirm && <section className="ss-signout-confirm"><b>Sair da conta?</b><div><button type="button" className="ss-signout-cancel" onClick={() => setSignOutConfirm(false)}>Cancelar</button><button type="button" className="ss-signout-accept" onClick={() => { setSignOutConfirm(false); void onSignOut(); }}>Sair</button></div></section>}
+      <div className="ss-sidebar-account"><span className="ss-sidebar-account-avatar">{displayName.trim().split(/\s+/).slice(0,2).map(part => part[0]).join("").toUpperCase()}</span><span className="ss-sidebar-account-copy"><b>{displayName}</b><small>Conta pessoal</small></span><button type="button" onClick={() => setSignOutConfirm(value => !value)} aria-label="Sair da conta" aria-expanded={signOutConfirm} title="Sair"><RiLogoutBoxRLine size={17} /></button></div>
     </div>
   </aside>;
 
@@ -1532,7 +1529,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     {sidebar}
     {mobileOpen && <button type="button" className="ss-scrim is-visible" aria-label="Fechar menu" onClick={() => setMobileOpen(false)} />}
     <main className="ss-main">
-      <header className="ss-topbar"><button className="ss-mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Abrir navegação"><RiMenuLine /></button><div className="ss-breadcrumb"><span>Study System</span><RiArrowRightSLine /><b>{pageTitle}</b></div><div className="ss-topbar-actions"><button type="button" className="ss-search-trigger" aria-label="Buscar em tudo" title="Buscar em tudo (Ctrl K)" onClick={() => setSearchOpen(true)}><RiSearchLine size={16} /><span>Buscar em tudo</span><kbd>Ctrl K</kbd></button><IconButton label="Notificações" className="ss-notification-trigger" onPress={() => notify("Você está em dia com as notificações.")}><RiNotification3Line size={16}/></IconButton><div className="ss-appearance-control"><button type="button" className="ss-outline-button ss-appearance-trigger" aria-expanded={appearanceOpen} onClick={() => setAppearanceOpen(value => !value)}><Settings2 size={15}/>Aparência</button>{appearanceOpen && <div className="ss-appearance-menu"><small>Tema</small><div className="ss-appearance-theme"><button type="button" className={theme==="light"?"is-active":""} onClick={()=>setTheme("light")}><Sun size={14}/>Claro</button><button type="button" className={theme==="dark"?"is-active":""} onClick={()=>setTheme("dark")}><Moon size={14}/>Escuro</button></div><small>Cor</small><div className="ss-appearance-colors">{accentOptions.map(option=><button type="button" key={option.id} className={accent===option.id?"is-active":""} onClick={()=>setAccent(option.id)} aria-label={option.label} title={option.label} style={{"--swatch-color":option.color} as CSSProperties}><i/></button>)}</div></div>}</div></div></header>
+      <header className="ss-topbar"><button className="ss-mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Abrir navegação"><RiMenuLine /></button><div className="ss-breadcrumb"><span>Study System</span><RiArrowRightSLine /><b>{pageTitle}</b></div><div className="ss-topbar-actions"><button type="button" className="ss-search-trigger" aria-label="Buscar em tudo" title="Buscar em tudo (Ctrl K)" onClick={() => setSearchOpen(true)}><RiSearchLine size={16} /><span>Buscar em tudo</span><kbd>Ctrl K</kbd></button><button type="button" className="ss-notification-trigger" onClick={() => notify("Você está em dia com as notificações.")}>Avisos</button><div className="ss-appearance-control"><button type="button" className="ss-outline-button ss-appearance-trigger" aria-expanded={appearanceOpen} onClick={() => setAppearanceOpen(value => !value)}><Settings2 size={15}/>Aparência</button>{appearanceOpen && <div className="ss-appearance-menu"><small>Tema</small><div className="ss-appearance-theme"><button type="button" className={theme==="light"?"is-active":""} onClick={()=>setTheme("light")}><Sun size={14}/>Claro</button><button type="button" className={theme==="dark"?"is-active":""} onClick={()=>setTheme("dark")}><Moon size={14}/>Escuro</button></div><small>Cor</small><div className="ss-appearance-colors">{accentOptions.map(option=><button type="button" key={option.id} className={accent===option.id?"is-active":""} onClick={()=>setAccent(option.id)} aria-label={option.label} title={option.label} style={{"--swatch-color":option.color} as CSSProperties}><i/></button>)}</div></div>}</div></div></header>
       <div className="ss-page-wrap">
         {page === "Painel" && dashboard}
         {page === "Meu dia" && studyPage}
