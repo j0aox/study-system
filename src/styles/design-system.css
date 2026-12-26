@@ -1253,6 +1253,12 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 .ss-accent-swatch:hover{transform:scale(1.1)}
 .ss-accent-swatch.is-active{border-color:var(--ss-accent);box-shadow:0 0 0 2px var(--ss-accent-soft)}
 .ss-accent-swatch:focus-visible{outline:2px solid var(--ss-accent);outline-offset:3px}
+.ss-sidebar-account .ss-accent-picker{flex:none;gap:0;margin:0;padding:0}
+.ss-sidebar-account .ss-accent-picker-label{display:none}
+.ss-sidebar-account .ss-accent-options{gap:2px}
+.ss-sidebar-account .ss-accent-swatch{width:16px;height:20px;border-width:1px}
+.ss-sidebar-account .ss-accent-swatch span{width:10px;height:10px}
+.ss-sidebar-account>button{flex:none;width:26px;height:30px}
 .ss-activity-cell.level-1,.ss-activity-legend i.level-1{background:color-mix(in srgb,var(--ss-accent) 18%,var(--ss-soft))!important}
 .ss-activity-cell.level-2,.ss-activity-legend i.level-2{background:color-mix(in srgb,var(--ss-accent) 38%,var(--ss-soft))!important}
 .ss-activity-cell.level-3,.ss-activity-legend i.level-3{background:color-mix(in srgb,var(--ss-accent) 68%,var(--ss-soft))!important}
