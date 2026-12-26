@@ -1200,7 +1200,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       <div className="ss-reference-card-heading"><h2>Últimos 7 dias</h2><span className="ss-reference-muted">{weeklyAnswered} respostas</span></div>
       <p className="ss-reference-muted">Atividade de respostas por dia.</p>
       {dashboardError ? <p className="ss-empty-day">Não foi possível carregar a atividade semanal.</p> : dashboardLoading ? <p className="ss-empty-day">Carregando atividade…</p> : <div className="ss-reference-week-chart">{weeklyActivityData.map((day,index) => <div key={day.day + index}><b>{day.respostas}</b><i><span style={{height:Math.max(3, day.respostas / Math.max(1,...weeklyActivityData.map(item=>item.respostas)) * 100) + "%"}} /></i><small>{day.day}</small></div>)}</div>}
-      <div className="ss-reference-chart-foot">{weeklyAnswered} respostas nos últimos sete dias · média de {Math.round(weeklyAnswered/7)} por dia</div>
+      <div className="ss-reference-week-summary"><strong>{weeklyAnswered} respostas nos últimos sete dias</strong><span>média de {Math.round(weeklyAnswered/7)} por dia</span></div>
     </section>,
     consistency: <section className="ss-surface ss-reference-card ss-reference-consistency">
       <div className="ss-reference-card-heading"><h2>Sua constância</h2><span className="ss-reference-tag">{dashboardLoading ? "—" : dashboardData?.currentStreak ?? 0} dias seguidos</span></div>
