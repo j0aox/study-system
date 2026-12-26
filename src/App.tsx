@@ -91,6 +91,8 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     window.localStorage.setItem("study-system:sidebar-collapsed", String(sidebarCollapsed));
   }, [sidebarCollapsed]);
 
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => window.localStorage.getItem("study-system:sidebar-collapsed") === "true");
+
   useEffect(() => {
     if (!appearanceOpen) return;
 
@@ -112,7 +114,6 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   }, [appearanceOpen]);
 
 
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => window.localStorage.getItem("study-system:sidebar-collapsed") === "true");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [signOutConfirm, setSignOutConfirm] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
