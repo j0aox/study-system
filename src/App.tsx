@@ -45,18 +45,34 @@ type WorkspaceError = { question_id: string; answered_at: string; questions: { s
 type DashboardTopic = { id: string; name: string; count: number; answered: number; correct: number; accuracy: number | null };
 type DashboardSubject = { id: string; name: string; color: string; count: number; due: number; topics: number; answered: number; correct: number; accuracy: number | null; topicDetails: DashboardTopic[] };
 type DashboardSnapshot = { pendingReviews: number; accuracy: number | null; studyMinutes: number; todayAnswered: number; activeDays: { date: string; count: number }[]; questionTypes: { id: string; type: "mcq" | "flashcard" }[]; dailyAnswers: { question_id: string; correct: boolean; date: string }[]; dailyStudyMs: { active_ms: number; date: string }[]; currentStreak: number; longestStreak: number; totalActiveDays: number; subjects: DashboardSubject[]; chart: { month: string; revisoes: number; novas: number; respostas: number }[] };
-const dashboardWidgetDefaults = ["priorities","activity","weekly","consistency","agenda","subjects","focus","performance","exams","simulados","weakpoints"];
+const dashboardWidgetDefaults = ["welcome","priorities","activity","weekly","consistency","agenda","subjects","focus","performance","exams","simulados","weakpoints"];
+const dashboardWidgetDefaultSizes: Record<string, 1 | 2 | 3> = { welcome:3, priorities:1, activity:1, weekly:1, consistency:2, agenda:2, subjects:3, focus:2, performance:2, exams:1, simulados:1, weakpoints:1 };
+const dashboardWidgetLabels: Record<string,string> = { welcome:"Saudação", focus:"Foco de hoje", consistency:"Sua constância", agenda:"Agenda de estudo", performance:"Evolução dos estudos", weekly:"Últimos 7 dias", priorities:"Para revisar hoje", activity:"Atividade", exams:"Próximas provas", simulados:"Simulados", weakpoints:"Pontos fracos", subjects:"Matérias" };
 const legacyDashboardWidgetIds = ["priorities","weekly","consistency","agenda","subjects","focus","performance","insights"];
 const readDashboardWidgetPreference = (key: string): string[] => {
   try {
     const saved: unknown = JSON.parse(window.localStorage.getItem(key) || "null");
     if (Array.isArray(saved)) {
       const valid = saved.filter((id): id is string => typeof id === "string" && dashboardWidgetDefaults.includes(id));
-      const added = dashboardWidgetDefaults.filter(id => !legacyDashboardWidgetIds.includes(id));
-      return [...new Set([...valid, ...added])];
+      const added = dashboardWidgetDefaults.filter(id => id !== "welcome" && !legacyDashboardWidgetIds.includes(id));
+      const ordered = [...new Set([...valid, ...added])];
+      return ordered.includes("welcome") ? ordered : ["welcome", ...ordered];
     }
   } catch { /* Usa a estrutura atual quando a preferência antiga estiver inválida. */ }
   return [...dashboardWidgetDefaults];
+};
+const readDashboardWidgetSizes = (): Record<string, 1 | 2 | 3> => {
+  try {
+    const saved: unknown = JSON.parse(window.localStorage.getItem("study-system:dashboard-sizes") || "null");
+    if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+      const values = saved as Record<string, unknown>;
+      return Object.fromEntries(Object.entries(dashboardWidgetDefaultSizes).map(([id, fallback]) => {
+        const value = values[id];
+        return [id, value === 1 || value === 2 || value === 3 ? value : fallback];
+      })) as Record<string, 1 | 2 | 3>;
+    }
+  } catch { /* Usa as dimensões padrão quando a preferência estiver inválida. */ }
+  return { ...dashboardWidgetDefaultSizes };
 };
 const navGroups = [
   { title: "Estudar", icon: Activity, items: [{ name: "Painel", icon: LayoutDashboard }, { name: "Meu dia", icon: Sun }, { name: "Simulados", icon: FileQuestion }, { name: "Calendário", icon: CalendarDays }] },
@@ -135,6 +151,8 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [dailyGoal, setDailyGoal] = useState(() => Number(window.localStorage.getItem("study-system:daily-goal")) || 30);
   const [dashboardCustomizeOpen, setDashboardCustomizeOpen] = useState(false);
   const [dashboardDraftOrder, setDashboardDraftOrder] = useState<string[]>([]);
+  const [dashboardWidths, setDashboardWidths] = useState<Record<string, 1 | 2 | 3>>(() => readDashboardWidgetSizes());
+  const [dashboardDraftWidths, setDashboardDraftWidths] = useState<Record<string, 1 | 2 | 3>>({});
   const [draggedDashboardId, setDraggedDashboardId] = useState<string | null>(null);
   const [dragOverDashboardId, setDragOverDashboardId] = useState<string | null>(null);
   const [selectedDashboardId, setSelectedDashboardId] = useState<string | null>(null);
@@ -340,6 +358,10 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   useEffect(() => {
     window.localStorage.setItem("study-system:dashboard-order", JSON.stringify(dashboardOrder));
   }, [dashboardOrder]);
+
+  useEffect(() => {
+    window.localStorage.setItem("study-system:dashboard-sizes", JSON.stringify(dashboardWidths));
+  }, [dashboardWidths]);
 
   useEffect(() => {
     window.localStorage.setItem("study-system:dashboard-compact", String(dashboardCompact));
@@ -939,14 +961,15 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     setMobileOpen(false);
     if (next !== "Simulados") setExamMode("setup");
   };
-  const moveDashboardItem = (sourceId: string, targetId: string) => {
+  const moveDashboardItem = (sourceId: string, targetId: string, placeAfter = false) => {
     if (!sourceId || sourceId === targetId) return;
     setDashboardDraftOrder(current => {
       const next = [...current];
       const sourceIndex = next.indexOf(sourceId);
+      if (sourceIndex < 0 || !next.includes(targetId)) return current;
+      const [moved] = next.splice(sourceIndex, 1);
       const targetIndex = next.indexOf(targetId);
-      if (sourceIndex < 0 || targetIndex < 0) return current;
-      [next[sourceIndex], next[targetIndex]] = [next[targetIndex], next[sourceIndex]];
+      next.splice(targetIndex + (placeAfter ? 1 : 0), 0, moved);
       return next;
     });
     setSelectedDashboardId(sourceId);
@@ -955,9 +978,9 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     const visibleOrder = dashboardDraftOrder.filter(item => dashboardDraftVisible.includes(item));
     const index = visibleOrder.indexOf(id);
     if (index < 0) return;
-    const offset = direction === "left" ? -1 : direction === "right" ? 1 : direction === "up" ? -2 : 2;
+    const offset = direction === "left" ? -1 : direction === "right" ? 1 : direction === "up" ? -3 : 3;
     const targetIndex = Math.max(0, Math.min(visibleOrder.length - 1, index + offset));
-    if (targetIndex !== index) moveDashboardItem(id, visibleOrder[targetIndex]);
+    if (targetIndex !== index) moveDashboardItem(id, visibleOrder[targetIndex], targetIndex > index);
   };
   const finishExam = async () => {
     if (!examQuestions.length) { notify("Não há questões disponíveis para concluir este simulado."); setExamMode("setup"); return; }
@@ -1247,6 +1270,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const todayAnswered = dashboardData?.todayAnswered ?? 0;
   const dailyProgress = Math.min(100, Math.round(todayAnswered / Math.max(1, dailyGoal) * 100));
   const dashboardBlocks: Record<string, ReactNode> = {
+    welcome: <section className="ss-dashboard-welcome ss-reference-welcome"><div className="ss-dashboard-welcome-copy"><h1>{greeting}, {displayName.split(/\s+/)[0]}.</h1><p>{dashboardLoading ? "Carregando sua atividade…" : (dashboardData?.pendingReviews ?? 0) + " cartões vencem hoje"} · {currentTime.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p></div><div className="ss-dashboard-welcome-actions"><ActionButton className="ss-dashboard-start-button" onPress={() => startSession()}><RiPlayFill size={16} />Começar a estudar</ActionButton><button type="button" className="ss-outline-button" onClick={() => { if (!dashboardCustomizeOpen) { setDashboardDraftOrder(dashboardOrder); setDashboardDraftVisible(dashboardVisible); setDashboardDraftWidths({ ...dashboardWidths }); setSelectedDashboardId(null); } setDashboardCustomizeOpen(value => !value); }}><Settings2 size={15}/>{dashboardCustomizeOpen ? "Concluir personalização" : "Personalizar painel"}</button></div></section>,
     priorities: <section className="ss-surface ss-reference-card ss-reference-priorities">
       <div className="ss-reference-card-heading"><h2>Para revisar hoje</h2><span className="ss-reference-tag">≈ {Math.round((dashboardData?.pendingReviews ?? 0) * 0.65)} min</span></div>
       <strong className="ss-reference-big">{dashboardLoading ? "—" : dashboardData?.pendingReviews ?? 0} cartões</strong>
@@ -1334,11 +1358,18 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     </section>,
   };
   const dashboard = <div className={"ss-dashboard-layout ss-dashboard-redesign ss-dashboard-v3 " + (dashboardCompact ? "is-compact" : "")}>
-    <section className="ss-dashboard-welcome ss-reference-welcome"><div className="ss-dashboard-welcome-copy"><h1>{greeting}, {displayName.split(/\s+/)[0]}.</h1><p>{dashboardLoading ? "Carregando sua atividade…" : (dashboardData?.pendingReviews ?? 0) + " cartões vencem hoje"} · {currentTime.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p></div><div className="ss-dashboard-welcome-actions"><ActionButton className="ss-dashboard-start-button" onPress={() => startSession()}><RiPlayFill size={16} />Começar a estudar</ActionButton><button type="button" className="ss-outline-button" onClick={() => { if (!dashboardCustomizeOpen) { setDashboardDraftOrder(dashboardOrder); setDashboardDraftVisible(dashboardVisible); setSelectedDashboardId(null); } setDashboardCustomizeOpen(value => !value); }}><Settings2 size={15}/>{dashboardCustomizeOpen ? "Concluir personalização" : "Personalizar painel"}</button></div></section>
 
-    {dashboardCustomizeOpen && <section className="ss-dashboard-editbar" aria-live="polite"><div className="ss-dashboard-editbar-top"><div className="ss-dashboard-editbar-copy"><span className="ss-dashboard-editbar-icon"><Settings2 size={16} /></span><div><b>Organização do painel</b><span>Segure a alça no canto de um card e arraste sobre outro para trocar as posições.</span></div></div><div className="ss-dashboard-editbar-actions"><label className="ss-dashboard-compact-toggle"><input type="checkbox" checked={dashboardCompact} onChange={event => setDashboardCompact(event.target.checked)} /><span>Espaçamento compacto</span></label><button type="button" className="ss-text-button" onClick={() => { const defaults=dashboardWidgetDefaults; setDashboardDraftVisible(defaults); setDashboardDraftOrder(defaults); setDashboardCompact(false); }}>Restaurar padrão</button><button type="button" className="ss-outline-button" onClick={() => { setDashboardCustomizeOpen(false); setDashboardDraftOrder(dashboardOrder); setDashboardDraftVisible(dashboardVisible); setSelectedDashboardId(null); }}>Cancelar</button><ActionButton className="ss-dashboard-save-button" onPress={() => { setDashboardOrder(dashboardDraftOrder); setDashboardVisible(dashboardDraftVisible); setDashboardCustomizeOpen(false); setSelectedDashboardId(null); notify("Organização do painel salva."); }}>Salvar alterações</ActionButton></div></div><div className="ss-dashboard-hidden-cards"><span>Cards ocultos</span>{dashboardDraftOrder.filter(id => !dashboardDraftVisible.includes(id)).map(id => <button type="button" key={id} onClick={() => setDashboardDraftVisible(current => [...current,id])}>+ {({focus:"Foco de hoje",consistency:"Sua constância",agenda:"Agenda de estudo",performance:"Evolução dos estudos",weekly:"Últimos 7 dias",priorities:"Para revisar hoje",activity:"Atividade",exams:"Próximas provas",simulados:"Simulados",weakpoints:"Pontos fracos",subjects:"Matérias"} as Record<string,string>)[id]}</button>)}{dashboardDraftOrder.every(id => dashboardDraftVisible.includes(id)) && <small>Nenhum card oculto</small>}</div></section>}
+    {dashboardCustomizeOpen && <section className="ss-dashboard-editbar" aria-live="polite"><div className="ss-dashboard-editbar-top"><div className="ss-dashboard-editbar-copy"><span className="ss-dashboard-editbar-icon"><Settings2 size={16} /></span><div><b>Organização do painel</b><span>Segure a alça no canto de um card e arraste sobre outro para trocar as posições.</span></div></div><div className="ss-dashboard-editbar-actions"><label className="ss-dashboard-compact-toggle"><input type="checkbox" checked={dashboardCompact} onChange={event => setDashboardCompact(event.target.checked)} /><span>Espaçamento compacto</span></label><button type="button" className="ss-text-button" onClick={() => { setDashboardDraftVisible([...dashboardWidgetDefaults]); setDashboardDraftOrder([...dashboardWidgetDefaults]); setDashboardDraftWidths({ ...dashboardWidgetDefaultSizes }); setDashboardCompact(false); }}>Restaurar padrão</button><button type="button" className="ss-outline-button" onClick={() => { setDashboardCustomizeOpen(false); setDashboardDraftOrder(dashboardOrder); setDashboardDraftVisible(dashboardVisible); setDashboardDraftWidths({ ...dashboardWidths }); setSelectedDashboardId(null); }}>Cancelar</button><ActionButton className="ss-dashboard-save-button" onPress={() => { setDashboardOrder(dashboardDraftOrder); setDashboardVisible(dashboardDraftVisible); setDashboardWidths({ ...dashboardDraftWidths }); setDashboardCustomizeOpen(false); setSelectedDashboardId(null); notify("Organização do painel salva."); }}>Salvar alterações</ActionButton></div></div><div className="ss-dashboard-hidden-cards"><span>Cards ocultos</span>{dashboardDraftOrder.filter(id => !dashboardDraftVisible.includes(id)).map(id => <button type="button" key={id} onClick={() => setDashboardDraftVisible(current => [...current,id])}>+ {(dashboardWidgetLabels[id] ?? id)}</button>)}{dashboardDraftOrder.every(id => dashboardDraftVisible.includes(id)) && <small>Nenhum card oculto</small>}</div></section>}
     
-    <div className={"ss-dashboard-blocks " + (dashboardCustomizeOpen ? "is-arranging" : "")}>{(dashboardCustomizeOpen ? dashboardDraftOrder : dashboardOrder).filter(id => (dashboardCustomizeOpen ? dashboardDraftVisible : dashboardVisible).includes(id)).map(id => <div className={"ss-dashboard-block block-" + id + (dashboardCustomizeOpen ? " is-arranging" : "") + (dragOverDashboardId===id ? " is-drop-target" : "") + (draggedDashboardId===id ? " is-dragging" : "") + (selectedDashboardId===id ? " is-selected" : "")} key={id} onDragOver={event => { if (dashboardCustomizeOpen && draggedDashboardId) event.preventDefault(); }} onDragEnter={() => { if (dashboardCustomizeOpen && draggedDashboardId && draggedDashboardId!==id) setDragOverDashboardId(id); }} onDrop={event => { if (!dashboardCustomizeOpen) return; event.preventDefault(); const source=draggedDashboardId || event.dataTransfer.getData("text/plain"); if(source) moveDashboardItem(source,id); setDraggedDashboardId(null); setDragOverDashboardId(null); }}>{dashboardCustomizeOpen && <><button type="button" className="ss-dashboard-card-handle" draggable aria-label={"Mover card " + ({focus:"Foco de hoje",consistency:"Sua constância",agenda:"Agenda de estudo",performance:"Evolução dos estudos",weekly:"Últimos 7 dias",priorities:"Para revisar hoje",activity:"Atividade",exams:"Próximas provas",simulados:"Simulados",weakpoints:"Pontos fracos",subjects:"Matérias"} as Record<string,string>)[id]} aria-pressed={selectedDashboardId===id} title="Arraste para trocar de posição" onClick={() => setSelectedDashboardId(id)} onDragStart={event => { setDraggedDashboardId(id); setSelectedDashboardId(id); event.dataTransfer.effectAllowed="move"; event.dataTransfer.setData("text/plain",id); }} onDragEnd={() => { setDraggedDashboardId(null); setDragOverDashboardId(null); }} onKeyDown={event => { const keys: Record<string,"left"|"right"|"up"|"down">={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"}; const direction=keys[event.key]; if(direction){event.preventDefault();moveDashboardWithKeyboard(id,direction);} }}><span aria-hidden="true">⠿</span><small>arrastar</small></button><button type="button" className="ss-dashboard-card-hide" onClick={() => setDashboardDraftVisible(current => current.filter(value => value!==id))} aria-label="Ocultar card">×</button></>}{dashboardBlocks[id]}</div>)}</div>
+    <div className={"ss-dashboard-blocks " + (dashboardCustomizeOpen ? "is-arranging" : "")}>{(dashboardCustomizeOpen ? dashboardDraftOrder : dashboardOrder).filter(id => (dashboardCustomizeOpen ? dashboardDraftVisible : dashboardVisible).includes(id)).map(id => {
+      const size = (dashboardCustomizeOpen ? dashboardDraftWidths : dashboardWidths)[id] ?? dashboardWidgetDefaultSizes[id] ?? 1;
+      return <div className={"ss-dashboard-block block-" + id + (dashboardCustomizeOpen ? " is-arranging" : "") + (dragOverDashboardId===id ? " is-drop-target" : "") + (draggedDashboardId===id ? " is-dragging" : "") + (selectedDashboardId===id ? " is-selected" : "")} data-size={size} key={id} onDragOver={event => { if (dashboardCustomizeOpen && draggedDashboardId) { event.preventDefault(); event.dataTransfer.dropEffect="move"; } }} onDragEnter={() => { if (dashboardCustomizeOpen && draggedDashboardId && draggedDashboardId!==id) setDragOverDashboardId(id); }} onDrop={event => { if (!dashboardCustomizeOpen) return; event.preventDefault(); const source=draggedDashboardId || event.dataTransfer.getData("text/plain"); const rect=event.currentTarget.getBoundingClientRect(); const after=event.clientY > rect.top + rect.height/2; if(source) moveDashboardItem(source,id,after); setDraggedDashboardId(null); setDragOverDashboardId(null); }}>
+        {dashboardCustomizeOpen && <><button type="button" className="ss-dashboard-card-handle" draggable aria-label={"Mover card " + (dashboardWidgetLabels[id] ?? id)} aria-pressed={selectedDashboardId===id} title="Arraste para reposicionar" onClick={() => setSelectedDashboardId(id)} onDragStart={event => { setDraggedDashboardId(id); setSelectedDashboardId(id); event.dataTransfer.effectAllowed="move"; event.dataTransfer.setData("text/plain",id); }} onDragEnd={() => { setDraggedDashboardId(null); setDragOverDashboardId(null); }} onKeyDown={event => { const keys: Record<string,"left"|"right"|"up"|"down">={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"}; const direction=keys[event.key]; if(direction){event.preventDefault();moveDashboardWithKeyboard(id,direction);} }}><span aria-hidden="true">⠿</span><small>mover</small></button>
+          {id !== "welcome" && <button type="button" className="ss-dashboard-card-hide" onClick={() => setDashboardDraftVisible(current => current.filter(value => value!==id))} aria-label={"Ocultar " + (dashboardWidgetLabels[id] ?? "card")}>×</button>}
+          <div className="ss-dashboard-card-sizing" role="group" aria-label={"Largura de " + (dashboardWidgetLabels[id] ?? "card")}><span>Colunas</span>{([1,2,3] as const).map(columns => <button type="button" key={columns} aria-pressed={size===columns} title={columns===1?"Uma coluna":columns===2?"Duas colunas":"Largura completa"} onClick={() => setDashboardDraftWidths(current => ({...current,[id]:columns}))}>{columns}</button>)}</div>
+        </>}{dashboardBlocks[id]}
+      </div>;
+    })}</div>
   </div>;
   const studyPage = <>
     {pageHeader("SESSÃO PERSONALIZADA", "Prepare seu próximo bloco.", "Defina o recorte de conteúdo. O Study System organiza o restante.", <span className="ss-live-pill"><i />CONFIGURAÇÃO DA SESSÃO</span>)}
