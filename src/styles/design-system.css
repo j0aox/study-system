@@ -4692,3 +4692,34 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   color:#fff !important;
   -webkit-text-fill-color:#fff !important;
 }
+
+/* PAINEL — estabilidade dos valores e barras em cards semanais estreitos. */
+.ss-dashboard-redesign .ss-reference-week-chart > button > b {
+  display:flex !important;
+  flex:0 0 14px !important;
+  align-items:center !important;
+  justify-content:center !important;
+  min-height:14px !important;
+  line-height:14px !important;
+  white-space:nowrap !important;
+  font-variant-numeric:tabular-nums !important;
+}
+.ss-dashboard-redesign .ss-reference-week-chart > button > i {
+  flex:1 1 auto !important;
+  min-height:72px !important;
+  height:auto !important;
+  max-height:120px !important;
+}
+.ss-dashboard-redesign .ss-reference-week-chart > button > small {
+  flex:0 0 14px !important;
+  line-height:14px !important;
+  white-space:nowrap !important;
+}
+
+/* PAINEL — terceira linha com cards mais baixos e proporções equilibradas. */
+.ss-dashboard-page .ss-dashboard-row[data-dashboard-row="2"] > .ss-dashboard-block {
+  min-height:190px !important;
+}
+.ss-dashboard-page .ss-dashboard-row[data-dashboard-row="2"] > .ss-dashboard-block > .ss-surface {
+  min-height:190px !important;
+}
