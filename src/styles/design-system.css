@@ -2450,3 +2450,111 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
     border-radius:20px!important;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Correção estrutural do layout — sidebar separado do conteúdo.
+   Esta camada substitui os overrides conflitantes de largura/posicionamento
+   adicionados nas iterações anteriores, sem alterar os componentes internos.
+   -------------------------------------------------------------------------- */
+.ss-app {
+  display:grid !important;
+  grid-template-columns:250px minmax(0,1fr) !important;
+  column-gap:28px !important;
+  align-items:start !important;
+  width:min(100%,1680px) !important;
+  min-height:100vh !important;
+  margin:0 auto !important;
+  padding:20px 28px 20px 20px !important;
+  background:var(--ss-bg) !important;
+}
+.ss-sidebar-v2 {
+  position:sticky !important;
+  inset:auto !important;
+  top:20px !important;
+  align-self:start !important;
+  width:250px !important;
+  height:calc(100vh - 40px) !important;
+  min-height:0 !important;
+  max-height:none !important;
+  overflow:hidden !important;
+  border:1px solid var(--ss-border) !important;
+  border-radius:18px !important;
+  background:var(--ss-panel) !important;
+  box-shadow:var(--ss-shadow) !important;
+}
+.ss-main {
+  grid-column:2 !important;
+  grid-row:1 !important;
+  width:100% !important;
+  min-width:0 !important;
+  min-height:calc(100vh - 40px) !important;
+  margin:0 !important;
+  padding:0 0 28px !important;
+  background:transparent !important;
+}
+.ss-topbar {
+  width:100% !important;
+  max-width:1200px !important;
+  margin:0 auto !important;
+}
+.ss-page-wrap {
+  width:100% !important;
+  max-width:1200px !important;
+  margin:22px auto 0 !important;
+  padding:0 0 38px !important;
+}
+@media (min-width:901px) and (max-width:1180px) {
+  .ss-app {
+    grid-template-columns:230px minmax(0,1fr) !important;
+    column-gap:20px !important;
+    padding:16px 20px 16px 16px !important;
+  }
+  .ss-sidebar-v2 {
+    top:16px !important;
+    width:230px !important;
+    height:calc(100vh - 32px) !important;
+  }
+  .ss-main {
+    min-height:calc(100vh - 32px) !important;
+  }
+}
+@media (max-width:900px) {
+  .ss-app {
+    display:block !important;
+    width:100% !important;
+    min-height:100vh !important;
+    margin:0 !important;
+    padding:12px !important;
+  }
+  .ss-sidebar-v2 {
+    position:fixed !important;
+    top:10px !important;
+    left:10px !important;
+    z-index:50 !important;
+    width:min(290px,calc(100vw - 20px)) !important;
+    height:calc(100vh - 20px) !important;
+    min-height:0 !important;
+    max-height:none !important;
+    transform:translateX(calc(-100% - 18px));
+    transition:transform .22s ease;
+  }
+  .ss-sidebar-v2.is-open {
+    transform:translateX(0) !important;
+  }
+  .ss-main {
+    display:block !important;
+    width:100% !important;
+    min-height:calc(100vh - 24px) !important;
+    padding:0 6px 24px !important;
+  }
+  .ss-page-wrap {
+    width:100% !important;
+    margin:18px auto 0 !important;
+  }
+}
+@media (max-width:680px) {
+  .ss-app { padding:10px !important; }
+  .ss-main { padding:0 2px 22px !important; }
+  .ss-topbar { width:100% !important; }
+  .ss-page-wrap { margin-top:16px !important; }
+}
