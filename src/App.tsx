@@ -300,7 +300,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [dailyGoal, setDailyGoal] = useState(() => Number(window.localStorage.getItem("study-system:daily-goal")) || 30);
   const [dashboardCustomizeOpen, setDashboardCustomizeOpen] = useState(false);
   const [selectedDashboardLayout, setSelectedDashboardLayout] = useState(() => readDashboardLayoutPreset());
-  const [dashboardDraftLayout, setDashboardDraftLayout] = useState(() => window.localStorage.getItem("study-system:dashboard-layout-preset") || "custom");
+  const [dashboardDraftLayout, setDashboardDraftLayout] = useState(() => readDashboardLayoutPreset());
   const [dashboardDraftOrder, setDashboardDraftOrder] = useState<string[]>([]);
   const [dashboardRows, setDashboardRows] = useState<string[][]>(() => readDashboardLayoutRows());
   const [dashboardDraftRows, setDashboardDraftRows] = useState<string[][]>([]);
