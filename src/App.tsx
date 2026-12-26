@@ -87,11 +87,12 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const appearanceControlRef = useRef<HTMLDivElement | null>(null);
 
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => window.localStorage.getItem("study-system:sidebar-collapsed") === "true");
+
   useEffect(() => {
     window.localStorage.setItem("study-system:sidebar-collapsed", String(sidebarCollapsed));
   }, [sidebarCollapsed]);
 
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => window.localStorage.getItem("study-system:sidebar-collapsed") === "true");
 
   useEffect(() => {
     if (!appearanceOpen) return;
