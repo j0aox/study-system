@@ -3451,21 +3451,61 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 }
 
 
-/* Dashboard: mantém as ações principais alinhadas na base de cada card. */
+/* Dashboard — ritmo uniforme dos cards e ações principais alinhadas. */
 .ss-dashboard-page .ss-dashboard-block > .ss-reference-card {
   display:flex !important;
   flex-direction:column !important;
+  align-items:stretch !important;
   height:100% !important;
   min-height:100% !important;
   box-sizing:border-box !important;
+  padding:16px !important;
+  gap:12px !important;
 }
-.ss-dashboard-page .ss-dashboard-block > .ss-reference-card > .ss-action-button,
-.ss-dashboard-page .ss-dashboard-block > .ss-reference-card > .ss-reference-add {
-  margin-top:auto !important;
-  flex-shrink:0 !important;
-}
-.ss-dashboard-page .ss-dashboard-block > .ss-reference-card > .ss-action-button {
+.ss-dashboard-page .ss-dashboard-block > .ss-reference-card > :is(.ss-action-button,.ss-reference-add) {
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
   align-self:stretch !important;
+  width:100% !important;
+  height:42px !important;
+  min-height:42px !important;
+  max-height:42px !important;
+  box-sizing:border-box !important;
+  margin: auto 0 0 !important;
+  padding:0 14px !important;
+  gap:8px !important;
+  flex:0 0 42px !important;
+  border:1px solid var(--ss-accent) !important;
+  border-radius:999px !important;
+  background:var(--ss-accent) !important;
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+  font-size:11px !important;
+  font-weight:600 !important;
+  line-height:1 !important;
+  white-space:nowrap !important;
+  text-align:center !important;
+  box-shadow:none !important;
+  cursor:pointer !important;
+  transition:background-color .16s ease,border-color .16s ease,filter .16s ease,transform .16s ease !important;
+}
+.ss-dashboard-page .ss-dashboard-block > .ss-reference-card > :is(.ss-action-button,.ss-reference-add):hover:not(:disabled) {
+  border-color:var(--ss-accent-strong) !important;
+  background:var(--ss-accent-strong) !important;
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+  filter:none !important;
+  transform:translateY(-1px) !important;
+}
+.ss-dashboard-page .ss-dashboard-block > .ss-reference-card > :is(.ss-action-button,.ss-reference-add):focus-visible {
+  outline:2px solid var(--ss-accent) !important;
+  outline-offset:3px !important;
+}
+.ss-dashboard-page .ss-dashboard-block > .ss-reference-card > :is(.ss-action-button,.ss-reference-add):disabled {
+  opacity:.48 !important;
+  cursor:not-allowed !important;
+  transform:none !important;
 }
 
 /* Correção geométrica final: a referência usa sidebar de 250px colada
