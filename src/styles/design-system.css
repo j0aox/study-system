@@ -239,9 +239,9 @@ body:has(.ss-app[data-theme="dark"]) { background:#0d0d0d!important; }
   --ss-text:#1b1b17!important;
   --ss-muted:#6b6b68!important;
   --ss-border:#e6e6e6!important;
-  --ss-line:#eeeeee!important;
+  --ss-line:#e6e6e6!important;
   --ss-accent:#c2410c!important;
-  --ss-accent-strong:#9a3412!important;
+  --ss-accent-strong:#ee6427!important;
   --ss-accent-soft:#f9e9e2!important;
   --ss-track:#e6e6e6!important;
   --ss-ok:#15803d!important;
