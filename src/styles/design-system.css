@@ -4597,7 +4597,7 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 }
 .ss-dashboard-page .ss-dashboard-row {
   display:grid !important;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)) !important;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
   align-items:stretch !important;
   gap:16px !important;
   width:100% !important;
