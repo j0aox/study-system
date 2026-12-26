@@ -76,7 +76,7 @@ do $body$ begin
   assert (select count(*) from events)=2,'merge deveria preservar evento atual';
 end $body$;
 do $body$ begin perform restore_backup((select b from bk),'replace'); end $body$;
-do $ declare a jsonb := (select b->'tables' from bk); b jsonb := export_backup()->'tables'; t text; begin
+do $body$ declare a jsonb := (select b->'tables' from bk); b jsonb := export_backup()->'tables'; t text; begin
   foreach t in array backup_tables() loop
     if t <> 'activity_log' then
       assert (select coalesce(jsonb_agg(e order by e::text),'[]') from jsonb_array_elements(a->t) e)
