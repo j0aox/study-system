@@ -100,6 +100,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [dashboardRefresh, setDashboardRefresh] = useState(0);
   const [dashboardError, setDashboardError] = useState("");
   const [selectedDay, setSelectedDay] = useState(() => new Date().getDate());
+  const [selectedActivityDate, setSelectedActivityDate] = useState<string | null>(null);
   const [dailyGoal, setDailyGoal] = useState(() => Number(window.localStorage.getItem("study-system:daily-goal")) || 30);
   const [dashboardCustomizeOpen, setDashboardCustomizeOpen] = useState(false);
   const [dashboardDraftOrder, setDashboardDraftOrder] = useState<string[]>([]);
@@ -293,7 +294,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   useEffect(() => {
     // Uma única migração restaura a ordem e a visibilidade do painel da referência.
     // A personalização continua disponível depois desta primeira aplicação.
-    const layoutVersion = "study-system:dashboard-layout-v4";
+    const layoutVersion = "study-system:dashboard-layout-v5";
     if (window.localStorage.getItem(layoutVersion) === "true") return;
     setDashboardOrder([...dashboardWidgetDefaults]);
     setDashboardVisible([...dashboardWidgetDefaults]);
@@ -1111,6 +1112,13 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const subjectAccuracyData = dashboardSubjects.filter(subject => subject.accuracy !== null).map(subject => ({ name: subject.name, accuracy: subject.accuracy ?? 0, answered: subject.answered }));
   const activityDays = dashboardData?.activeDays ?? [];
   const todayKey = [currentTime.getFullYear(), String(currentTime.getMonth() + 1).padStart(2, "0"), String(currentTime.getDate()).padStart(2, "0")].join("-");
+  const consistencyDays = activityDays.slice(-126);
+  const selectedConsistencyDay = consistencyDays.find(day => day.date === selectedActivityDate)
+    ?? consistencyDays.find(day => day.date === todayKey)
+    ?? consistencyDays[consistencyDays.length - 1];
+  const selectedConsistencyDateLabel = selectedConsistencyDay
+    ? new Date(selectedConsistencyDay.date + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })
+    : "Sem registros";
   const completedDays = activityDays.filter(day => day.date <= todayKey);
   const weeklyActivityData = completedDays.slice(-7).map(day => ({ day: new Date(day.date + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", ""), respostas: day.count }));
   const weeklyAnswered = weeklyActivityData.reduce((total, day) => total + day.respostas, 0);
@@ -1195,9 +1203,9 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     </section>,
     consistency: <section className="ss-surface ss-reference-card ss-reference-consistency">
       <div className="ss-reference-card-heading"><h2>Sua constância</h2><span className="ss-reference-tag">{dashboardLoading ? "—" : dashboardData?.currentStreak ?? 0} dias seguidos</span></div>
-      <p className="ss-reference-muted">Atividade diária nos últimos 12 meses.</p>
-      {dashboardError ? <p className="ss-empty-day">{dashboardError}</p> : dashboardLoading ? <p className="ss-empty-day">Carregando atividade…</p> : <div className="ss-reference-heatmap" role="img" aria-label="Mapa de respostas diárias nos últimos doze meses">{activityDays.slice(-126).map(day => <span key={day.date} title={day.date + " · " + day.count + " respostas"} data-level={day.count===0?0:day.count<5?1:day.count<15?2:day.count<30?3:4} />)}</div>}
-      <div className="ss-reference-consistency-foot"><b>{dashboardLoading ? "—" : dashboardData?.totalActiveDays ?? 0}<small> dias ativos</small></b><b>{dashboardLoading ? "—" : dashboardData?.longestStreak ?? 0}<small> maior sequência</small></b></div>
+      {dashboardError ? <p className="ss-empty-day">{dashboardError}</p> : dashboardLoading ? <p className="ss-empty-day">Carregando atividade…</p> : <div className="ss-reference-heatmap" role="group" aria-label="Atividade diária nos últimos doze meses">{consistencyDays.map(day => <button type="button" key={day.date} title={day.date + " · " + day.count + " respostas"} aria-label={day.date + " · " + day.count + " respostas"} aria-pressed={selectedConsistencyDay?.date === day.date} className={selectedConsistencyDay?.date === day.date ? "is-selected" : ""} data-level={day.count===0?0:day.count<5?1:day.count<15?2:day.count<30?3:4} onClick={() => setSelectedActivityDate(day.date)} />)}</div>}
+      <div className="ss-reference-consistency-selected"><b>{selectedConsistencyDateLabel}</b><small>{selectedConsistencyDay?.count ? selectedConsistencyDay.count + " respostas registradas" : "Sem atividade neste dia"}</small></div>
+      <div className="ss-reference-consistency-foot"><span><b>{dashboardLoading ? "—" : dashboardData?.totalActiveDays ?? 0}</b><small>dias ativos</small></span><span><b>{dashboardLoading ? "—" : dashboardData?.longestStreak ?? 0}</b><small>maior sequência</small></span></div>
     </section>,
     agenda: <section className="ss-surface ss-reference-card ss-reference-agenda">
       <div className="ss-reference-card-heading"><h2>Agenda de estudo</h2><button type="button" className="ss-reference-link" onClick={() => navigate("Calendário")}>Abrir agenda <RiArrowRightLine size={14}/></button></div>
