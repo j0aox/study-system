@@ -1270,7 +1270,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const subjectAccuracyData = dashboardSubjects.filter(subject => subject.accuracy !== null).map(subject => ({ name: subject.name, accuracy: subject.accuracy ?? 0, answered: subject.answered }));
   const activityDays = dashboardData?.activeDays ?? [];
   const todayKey = [currentTime.getFullYear(), String(currentTime.getMonth() + 1).padStart(2, "0"), String(currentTime.getDate()).padStart(2, "0")].join("-");
-  const consistencyDays = activityDays.slice(-126);
+  const consistencyDays = activityDays.slice(-98);
   const selectedConsistencyDay = consistencyDays.find(day => day.date === selectedActivityDate)
     ?? consistencyDays.find(day => day.date === todayKey)
     ?? consistencyDays[consistencyDays.length - 1];
@@ -1388,7 +1388,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     </section>,
     consistency: <section className="ss-surface ss-reference-card ss-reference-consistency">
       <div className="ss-reference-card-heading"><h2>Sua constância</h2><span className="ss-reference-tag">{dashboardLoading ? "—" : dashboardData?.currentStreak ?? 0} dias seguidos</span></div>
-      {dashboardError ? <p className="ss-empty-day">{dashboardError}</p> : dashboardLoading ? <p className="ss-empty-day">Carregando atividade…</p> : <div className="ss-reference-heatmap" role="group" aria-label="Atividade diária nos últimos 126 dias">{consistencyDays.map(day => <button type="button" key={day.date} title={day.date + " · " + day.count + " respostas"} aria-label={day.date + " · " + day.count + " respostas"} aria-pressed={selectedConsistencyDay?.date === day.date} className={selectedConsistencyDay?.date === day.date ? "is-selected" : ""} data-level={day.count===0?0:day.count<5?1:day.count<15?2:day.count<30?3:4} onClick={() => setSelectedActivityDate(day.date)} />)}</div>}
+      {dashboardError ? <p className="ss-empty-day">{dashboardError}</p> : dashboardLoading ? <p className="ss-empty-day">Carregando atividade…</p> : <div className="ss-reference-heatmap" role="group" aria-label="Atividade diária nos últimos 98 dias">{consistencyDays.map(day => <button type="button" key={day.date} title={day.date + " · " + day.count + " respostas"} aria-label={day.date + " · " + day.count + " respostas"} aria-pressed={selectedConsistencyDay?.date === day.date} className={selectedConsistencyDay?.date === day.date ? "is-selected" : ""} data-level={day.count===0?0:day.count<5?1:day.count<15?2:day.count<30?3:4} onClick={() => setSelectedActivityDate(day.date)} />)}</div>}
       <div className="ss-reference-consistency-selected"><b>{selectedConsistencyDateLabel}</b><small>{selectedConsistencyDay?.count ? selectedConsistencyDay.count + " respostas registradas" : "Sem atividade neste dia"}</small></div>
       <div className="ss-reference-consistency-foot"><span><b>{dashboardLoading ? "—" : dashboardData?.totalActiveDays ?? 0}</b><small>dias ativos</small></span><span><b>{dashboardLoading ? "—" : dashboardData?.longestStreak ?? 0}</b><small>maior sequência</small></span></div>
     </section>,
