@@ -3422,3 +3422,14 @@ body {background:var(--ss-bg);padding:0}
   .ss-dashboard-page .ss-appearance-trigger {width:38px;min-width:38px;padding:0;overflow:hidden;font-size:0}
   .ss-dashboard-page .ss-appearance-trigger svg {flex:none}
 }
+
+
+/* Ajustes finais dos estados de tema e densidade do mapa de constância */
+.ss-app.ss-dashboard-page[data-theme="dark"] {background:#0d0d0d}
+.ss-app.ss-dashboard-page[data-theme="dark"] > .ss-sidebar-v2 {border-color:#303030;background:#161616}
+.ss-app.ss-dashboard-page[data-theme="dark"] .ss-topbar {background:#161616}
+.ss-app.ss-dashboard-page[data-theme="dark"] .ss-appearance-trigger {border-color:#303030;background:#1d1d1d;color:#f4f4f4}
+.ss-app.ss-dashboard-page[data-theme="dark"] .ss-appearance-menu {border-color:#303030;background:#1d1d1d}
+.ss-app.ss-dashboard-page[data-theme="dark"] .ss-appearance-theme button {border-color:#303030;background:#262626;color:#f4f4f4}
+.ss-app.ss-dashboard-page[data-theme="dark"] .ss-appearance-theme button.is-active {border-color:var(--ss-accent);background:var(--ss-accent-soft);color:var(--ss-accent-strong)}
+.ss-app.ss-dashboard-page[data-theme="dark"] .ss-appearance-colors button.is-active {border-color:#f4f4f4}
