@@ -1151,23 +1151,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   );
   const sessionPool = filteredQuestions.filter(question => sessionType === "Todos" || (sessionType === "Flashcards" ? question.type === "flashcard" : question.type === "mcq"));
   const chosenQuestionCount = Math.min(sessionPool.length, sessionLimit === "Sem limite" ? sessionPool.length : Number(sessionLimit));
-  const pageTitle = page === "Questões" ? "Perguntas e respostas" : page;
-  const normalizeSearchText = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
-  const searchTerm = normalizeSearchText(searchQuery.trim());
-  const matchingPages = (navGroups.map(group => group.items).flat() as { name: Page; icon: typeof RiHome5Line }[])
-    .filter(item => !searchTerm || normalizeSearchText(item.name).includes(searchTerm));
-  const matchingSubjects = searchTerm ? dashboardSubjects.filter(subject => normalizeSearchText(subject.name).includes(searchTerm)).slice(0, 4) : [];
-  const matchingTopics = searchTerm ? workspaceTopics.filter(topic => {
-    const subject = dashboardSubjects.find(item => item.id === topic.subject_id);
-    return normalizeSearchText(topic.name + " " + (subject?.name ?? "")).includes(searchTerm);
-  }).slice(0, 5) : [];
-  const matchingQuestions = searchTerm ? workspaceQuestions.filter(question =>
-    normalizeSearchText([question.statement, question.back, question.explanation, question.source, ...(question.tags ?? [])].join(" ")).includes(searchTerm)
-  ).slice(0, 6) : [];
-  const matchingEvents = searchTerm ? savedEvents.filter(event =>
-    normalizeSearchText([event.title, event.type, event.date].join(" ")).includes(searchTerm)
-  ).slice(0, 4) : [];
-  const hasGlobalSearchResults = matchingPages.length + matchingSubjects.length + matchingTopics.length + matchingQuestions.length + matchingEvents.length > 0;
+
   const agendaMonth = new Date(agendaDate + "T12:00:00");
   const agendaYear = agendaMonth.getFullYear();
   const agendaMonthIndex = agendaMonth.getMonth();
@@ -1187,6 +1171,23 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const totalTopics = dashboardSubjects.reduce((sum, subject) => sum + subject.topics, 0);
   const activeSubjects = dashboardSubjects.filter(subject => subject.count > 0).length;
   const reviewPrioritySubjects = [...dashboardSubjects].filter(subject => subject.due > 0).sort((a, b) => b.due - a.due);
+  const pageTitle = page === "Questões" ? "Perguntas e respostas" : page;
+  const normalizeSearchText = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
+  const searchTerm = normalizeSearchText(searchQuery.trim());
+  const matchingPages = (navGroups.map(group => group.items).flat() as { name: Page; icon: typeof RiHome5Line }[])
+    .filter(item => !searchTerm || normalizeSearchText(item.name).includes(searchTerm));
+  const matchingSubjects = searchTerm ? dashboardSubjects.filter(subject => normalizeSearchText(subject.name).includes(searchTerm)).slice(0, 4) : [];
+  const matchingTopics = searchTerm ? workspaceTopics.filter(topic => {
+    const subject = dashboardSubjects.find(item => item.id === topic.subject_id);
+    return normalizeSearchText(topic.name + " " + (subject?.name ?? "")).includes(searchTerm);
+  }).slice(0, 5) : [];
+  const matchingQuestions = searchTerm ? workspaceQuestions.filter(question =>
+    normalizeSearchText([question.statement, question.back, question.explanation, question.source, ...(question.tags ?? [])].join(" ")).includes(searchTerm)
+  ).slice(0, 6) : [];
+  const matchingEvents = searchTerm ? savedEvents.filter(event =>
+    normalizeSearchText([event.title, event.type, event.date].join(" ")).includes(searchTerm)
+  ).slice(0, 4) : [];
+  const hasGlobalSearchResults = matchingPages.length + matchingSubjects.length + matchingTopics.length + matchingQuestions.length + matchingEvents.length > 0;
   const hour = String(Math.floor(secondsLeft / 3600)).padStart(2, "0");
   const minute = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, "0");
   const second = String(secondsLeft % 60).padStart(2, "0");
