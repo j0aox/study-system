@@ -141,6 +141,15 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [topicSaving, setTopicSaving] = useState(false);
   const [questionSearch, setQuestionSearch] = useState("");
   const [questionKindFilter, setQuestionKindFilter] = useState("Todas");
+  const [questionSubjectFilter, setQuestionSubjectFilter] = useState("Todas");
+  const [questionTopicFilter, setQuestionTopicFilter] = useState("Todos");
+  const [questionDifficultyFilter, setQuestionDifficultyFilter] = useState("Todas");
+  const [questionFavoriteFilter, setQuestionFavoriteFilter] = useState("Todas");
+  const [questionTagFilter, setQuestionTagFilter] = useState("Todas");
+  const [selectedQuestionIds, setSelectedQuestionIds] = useState<Set<string>>(new Set());
+  const [bulkSubjectTarget, setBulkSubjectTarget] = useState("");
+  const [bulkTopicTarget, setBulkTopicTarget] = useState("");
+  const [bulkQuestionsBusy, setBulkQuestionsBusy] = useState(false);
   const [librarySearch, setLibrarySearch] = useState("");
   const [weeklyGoal, setWeeklyGoal] = useState(() => Number(window.localStorage.getItem("study-system:weekly-goal")) || 120);
   const [goalPreferences, setGoalPreferences] = useState<Record<string, unknown>>({});
@@ -634,6 +643,67 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     const { error } = await supabase.from("questions").update({ deleted_at: new Date().toISOString() }).eq("id", question.id);
     if (error) notify(error.message);
     else { setWorkspaceQuestions(current => current.filter(item => item.id !== question.id)); void refreshTrash(); setDashboardRefresh(value => value + 1); notify("Questão movida para a lixeira."); }
+  };
+  const deleteSelectedQuestions = async (questions: WorkspaceQuestion[]) => {
+    if (!supabase || bulkQuestionsBusy || !questions.length) return;
+    const ids = questions.map(question => question.id);
+    if (!window.confirm(`Mover ${ids.length} questão(ões) selecionada(s) para a lixeira? O histórico de respostas será preservado.`)) return;
+    setBulkQuestionsBusy(true);
+    try {
+      const { error } = await supabase.from("questions")
+        .update({ deleted_at: new Date().toISOString() }).in("id", ids);
+      if (error) throw new Error(error.message);
+      setSelectedQuestionIds(current => {
+        const next = new Set(current);
+        ids.forEach(id => next.delete(id));
+        return next;
+      });
+      await refreshWorkspaceQuestions();
+      await refreshTrash();
+      setDashboardRefresh(value => value + 1);
+      notify(`${ids.length} questão(ões) movida(s) para a lixeira.`);
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Não foi possível excluir as questões selecionadas.");
+    } finally { setBulkQuestionsBusy(false); }
+  };
+  const applyBulkQuestionOrganization = async (questions: WorkspaceQuestion[]) => {
+    if (!supabase || bulkQuestionsBusy || !questions.length) return;
+    if (!bulkSubjectTarget) return notify("Selecione a matéria de destino.");
+    const targetTopic = bulkTopicTarget || null;
+    if (targetTopic && !workspaceTopics.some(topic => topic.id === targetTopic && topic.subject_id === bulkSubjectTarget))
+      return notify("O assunto selecionado não pertence à matéria de destino.");
+    const ids = questions.map(question => question.id);
+    if (!window.confirm(`Alterar a matéria e o assunto de ${ids.length} questão(ões) selecionada(s)?`)) return;
+    setBulkQuestionsBusy(true);
+    try {
+      const { error } = await supabase.from("questions")
+        .update({ subject_id: bulkSubjectTarget, topic_id: targetTopic }).in("id", ids);
+      if (error) throw new Error(error.message);
+      setSelectedQuestionIds(new Set());
+      setBulkSubjectTarget("");
+      setBulkTopicTarget("");
+      await refreshWorkspaceQuestions();
+      setDashboardRefresh(value => value + 1);
+      notify(`Organização atualizada em ${ids.length} questão(ões).`);
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Não foi possível atualizar as questões selecionadas.");
+    } finally { setBulkQuestionsBusy(false); }
+  };
+  const toggleQuestionSelection = (questionId: string) => {
+    setSelectedQuestionIds(current => {
+      const next = new Set(current);
+      if (next.has(questionId)) next.delete(questionId);
+      else next.add(questionId);
+      return next;
+    });
+  };
+  const toggleVisibleQuestionSelection = (questionIds: string[]) => {
+    setSelectedQuestionIds(current => {
+      const next = new Set(current);
+      const allSelected = questionIds.length > 0 && questionIds.every(id => next.has(id));
+      questionIds.forEach(id => allSelected ? next.delete(id) : next.add(id));
+      return next;
+    });
   };
   const rebuildImportRows = (records: Raw[], mapping: Mapping, known: Set<string>, sourceLines: number[] = records.map((_, index) => index + 1)) => {
     const seen = new Set<string>();
@@ -1145,7 +1215,21 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
 
   const filteredSubjects = dashboardSubjects.filter(subject => subject.name.toLowerCase().includes(subjectSearch.toLowerCase()));
   const activeSubject = dashboardSubjects.find(subject => subject.name === selectedSubjectName) ?? null;
-  const filteredQuestionBank = workspaceQuestions.filter(question => (question.statement + " " + (question.subjects?.name ?? "") + " " + (question.topics?.name ?? "")).toLowerCase().includes(questionSearch.toLowerCase()) && (questionKindFilter === "Todas" || (questionKindFilter === "Flashcard" ? question.type === "flashcard" : question.type === "mcq")));
+  const filteredQuestionBank = workspaceQuestions.filter(question => {
+    const searchable = [question.statement, question.back, question.explanation, question.notes, question.source, question.subjects?.name ?? "", question.topics?.name ?? "", ...(question.tags ?? [])].join(" ").toLowerCase();
+    return searchable.includes(questionSearch.trim().toLowerCase())
+      && (questionKindFilter === "Todas" || (questionKindFilter === "Flashcard" ? question.type === "flashcard" : question.type === "mcq"))
+      && (questionSubjectFilter === "Todas" || question.subject_id === questionSubjectFilter)
+      && (questionTopicFilter === "Todos" || question.topic_id === questionTopicFilter)
+      && (questionDifficultyFilter === "Todas" || question.difficulty === Number(questionDifficultyFilter))
+      && (questionFavoriteFilter === "Todas" || (questionFavoriteFilter === "Favoritas" ? question.favorite : !question.favorite))
+      && (questionTagFilter === "Todas" || (question.tags ?? []).includes(questionTagFilter));
+  });
+  const selectedVisibleQuestions = filteredQuestionBank.filter(question => selectedQuestionIds.has(question.id));
+  const questionFilterActive = Boolean(questionSearch.trim() || questionKindFilter !== "Todas" || questionSubjectFilter !== "Todas" || questionTopicFilter !== "Todos" || questionDifficultyFilter !== "Todas" || questionFavoriteFilter !== "Todas" || questionTagFilter !== "Todas");
+  const questionTags = [...new Set(workspaceQuestions.flatMap(question => question.tags ?? []))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const visibleQuestionIds = filteredQuestionBank.map(question => question.id);
+  const allVisibleQuestionsSelected = visibleQuestionIds.length > 0 && visibleQuestionIds.every(id => selectedQuestionIds.has(id));
   const librarySubjects = dashboardSubjects.map(subject => ({ name: subject.name, color: subject.color, count: subject.count, due: subject.due, topics: workspaceTopics.filter(topic => topic.subject_id === subject.id).map(topic => topic.name) })).filter(subject => (subject.name + " " + subject.topics.join(" ")).toLowerCase().includes(librarySearch.toLowerCase()));
   const calendarFirstDay = new Date(agendaYear, agendaMonthIndex, 1).getDay();
   const calendarDays = [...Array(calendarFirstDay).fill(null), ...Array.from({ length: daysInMonth }, (_, index) => index + 1)];
@@ -1168,10 +1252,50 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     {activeSubject ? <section className="ss-surface ss-workspace-card"><button className="ss-back-link" onClick={() => setSelectedSubjectName(null)}><RiArrowLeftLine />Todas as matérias</button><div className="ss-subject-detail-heading"><i style={{ background: activeSubject.color }} /><div><span className="ss-overline">VISÃO DA MATÉRIA</span><h2>{activeSubject.name}</h2><p>{activeSubject.topics} assuntos cadastrados</p></div><div className="ss-subject-detail-actions"><button className="ss-outline-button" onClick={() => duplicateSubject(activeSubject)}>Duplicar</button><button className="ss-outline-button" onClick={() => exportSubjectCSV(activeSubject)}>Exportar CSV</button><button className="ss-outline-button" onClick={() => setSubjectEditor({ id: activeSubject.id, name: activeSubject.name, color: activeSubject.color })}>Editar matéria</button></div></div><div className="ss-workspace-stats"><div><span>Questões</span><b>{activeSubject.count}</b></div><div><span>Revisões pendentes</span><b>{activeSubject.due}</b></div><div><span>Respostas registradas</span><b>{activeSubject.answered}</b></div><div><span>Taxa de acerto</span><b>{activeSubject.accuracy === null ? "—" : activeSubject.accuracy + "%"}</b></div></div><div className="ss-subject-topics-heading"><h3 className="ss-workspace-subheading">Assuntos</h3><button className="ss-text-button" onClick={() => setTopicEditor({ subject_id: activeSubject.id, name: "" })}><RiAddLine />Novo assunto</button></div><div className="ss-topic-list">{workspaceTopics.filter(topic => topic.subject_id === activeSubject.id).map(topic => <div key={topic.id}><button type="button" onClick={() => { setSelectedSubjects([activeSubject.name]); setSelectedTopics([topic.name]); navigate("Meu dia"); }}><span>{topic.name}</span><RiArrowRightSLine /></button><button type="button" onClick={() => void removeTopic(topic)} aria-label={"Excluir assunto " + topic.name}>×</button></div>)}{!workspaceTopics.some(topic => topic.subject_id === activeSubject.id) && <p className="ss-empty-day">Nenhum assunto cadastrado nesta matéria. Crie o primeiro assunto para organizar as questões.</p>}</div><ActionButton onPress={() => { setSelectedSubjects([activeSubject.name]); setSelectedTopics([]); navigate("Meu dia"); }}>Estudar esta matéria <RiArrowRightLine /></ActionButton></section> : <div className="ss-workspace-subject-grid">{filteredSubjects.map(subject => <button type="button" className="ss-surface ss-subject-tile" key={subject.id} onClick={() => setSelectedSubjectName(subject.name)}><div className="ss-subject-tile-top"><i style={{ background: subject.color }} /><span>{subject.topics} assuntos</span><RiArrowRightSLine /></div><h3>{subject.name}</h3><p>{subject.count} questões no acervo</p><div className="ss-subject-tile-metrics"><span><b>{subject.due}</b><small>pendentes</small></span><span><b>{subject.accuracy === null ? "—" : subject.accuracy + "%"}</b><small>acertos</small></span></div><div className="ss-subject-tile-track"><i style={{ width: (subject.count ? Math.min(100, subject.answered / subject.count * 100) : 0) + "%" }} /></div></button>)}{!filteredSubjects.length && <section className="ss-surface ss-workspace-empty"><b>{dashboardLoading ? "Carregando matérias…" : "Nenhuma matéria encontrada"}</b><p>{dashboardLoading ? "Aguarde a consulta ao banco de dados." : "Cadastre uma matéria para começar a organizar seu conteúdo."}</p></section>}</div>}
   </>;
 
+  const resetQuestionFilters = () => {
+    setQuestionSearch("");
+    setQuestionKindFilter("Todas");
+    setQuestionSubjectFilter("Todas");
+    setQuestionTopicFilter("Todos");
+    setQuestionDifficultyFilter("Todas");
+    setQuestionFavoriteFilter("Todas");
+    setQuestionTagFilter("Todas");
+    setSelectedQuestionIds(new Set());
+  };
   const questionsPage = <>
     {pageHeader("ACERVO DE QUESTÕES", "Perguntas e respostas", "Consulte, filtre e organize os itens usados nas suas sessões de estudo.", <ActionButton onPress={() => openQuestionEditor()}><RiAddLine size={16} />Nova questão</ActionButton>)}
-    <section className="ss-surface ss-workspace-toolbar ss-question-toolbar"><div className="ss-search-field"><RiSearchLine /><input value={questionSearch} onChange={event => setQuestionSearch(event.target.value)} placeholder="Buscar enunciado, matéria ou assunto..." /></div><select value={questionKindFilter} onChange={event => setQuestionKindFilter(event.target.value)} aria-label="Filtrar tipo"><option>Todas</option><option>Flashcard</option><option>Múltipla escolha</option></select><span className="ss-result-count">{filteredQuestionBank.length} resultados</span></section>
-    <section className="ss-surface ss-workspace-card"><div className="ss-section-heading"><div><span className="ss-overline">LISTA DE QUESTÕES</span><h3>Seu acervo</h3><p>Questões cadastradas na sua conta. Você pode criar, editar e enviar itens à lixeira.</p></div></div><div className="ss-question-list">{filteredQuestionBank.map(question => <article className="ss-question-row" key={question.id}><span className="ss-question-type-icon">{question.type === "flashcard" ? <RiBookmarkLine /> : <RiFileList3Line />}</span><div className="ss-question-row-copy"><b>{question.statement}</b><span>{question.subjects?.name ?? "Sem matéria"} <i>·</i> {question.topics?.name ?? "Sem assunto"}</span></div><span className="ss-type-pill">{question.type === "flashcard" ? "Flashcard" : "Múltipla escolha"}</span><div className="ss-question-row-actions"><button type="button" onClick={() => openQuestionEditor(question)}>Editar</button><button type="button" onClick={() => removeWorkspaceQuestion(question)}>Excluir</button></div></article>)}{workspaceQuestionsLoading && <div className="ss-workspace-empty">Carregando questões…</div>}{!workspaceQuestionsLoading && !filteredQuestionBank.length && <div className="ss-workspace-empty"><b>Nenhuma questão encontrada</b><p>{workspaceQuestions.length ? "Altere os termos ou o tipo selecionado." : "Importe ou cadastre questões para preencher seu acervo."}</p></div>}</div></section>
+    <section className="ss-surface ss-workspace-toolbar ss-question-toolbar ss-question-filters">
+      <div className="ss-search-field"><RiSearchLine /><input value={questionSearch} onChange={event => { setQuestionSearch(event.target.value); setSelectedQuestionIds(new Set()); }} placeholder="Buscar enunciado, resposta, explicação, etiqueta..." /></div>
+      <div className="ss-question-filter-grid">
+        <label>Matéria<select value={questionSubjectFilter} onChange={event => { setQuestionSubjectFilter(event.target.value); setQuestionTopicFilter("Todos"); setSelectedQuestionIds(new Set()); }}><option value="Todas">Todas as matérias</option>{dashboardSubjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}</select></label>
+        <label>Assunto<select value={questionTopicFilter} onChange={event => { setQuestionTopicFilter(event.target.value); setSelectedQuestionIds(new Set()); }}><option value="Todos">Todos os assuntos</option>{workspaceTopics.filter(topic => questionSubjectFilter === "Todas" || topic.subject_id === questionSubjectFilter).map(topic => <option key={topic.id} value={topic.id}>{topic.name}</option>)}</select></label>
+        <label>Tipo<select value={questionKindFilter} onChange={event => { setQuestionKindFilter(event.target.value); setSelectedQuestionIds(new Set()); }}><option>Todas</option><option>Flashcard</option><option>Múltipla escolha</option></select></label>
+        <label>Dificuldade<select value={questionDifficultyFilter} onChange={event => { setQuestionDifficultyFilter(event.target.value); setSelectedQuestionIds(new Set()); }}><option value="Todas">Todas</option>{[1,2,3,4,5].map(value => <option key={value} value={String(value)}>{value} de 5</option>)}</select></label>
+        <label>Favoritas<select value={questionFavoriteFilter} onChange={event => { setQuestionFavoriteFilter(event.target.value); setSelectedQuestionIds(new Set()); }}><option>Todas</option><option>Favoritas</option><option>Não favoritas</option></select></label>
+        <label>Etiqueta<select value={questionTagFilter} onChange={event => { setQuestionTagFilter(event.target.value); setSelectedQuestionIds(new Set()); }}><option value="Todas">Todas as etiquetas</option>{questionTags.map(tag => <option key={tag} value={tag}>{tag}</option>)}</select></label>
+      </div>
+      <div className="ss-question-filter-footer"><span>{filteredQuestionBank.length} de {workspaceQuestions.length} questões{questionFilterActive ? " · filtros ativos" : ""}</span>{questionFilterActive && <button type="button" className="ss-text-button" onClick={resetQuestionFilters}>Limpar filtros</button>}</div>
+    </section>
+    <section className="ss-surface ss-workspace-card">
+      <div className="ss-section-heading"><div><span className="ss-overline">LISTA DE QUESTÕES</span><h3>Seu acervo</h3><p>Selecione questões para reorganizar matéria e assunto ou movê-las para a lixeira.</p></div></div>
+      <div className="ss-question-bulk-toolbar">
+        <label className="ss-question-select-all"><input type="checkbox" checked={allVisibleQuestionsSelected} onChange={() => toggleVisibleQuestionSelection(visibleQuestionIds)} disabled={bulkQuestionsBusy || !visibleQuestionIds.length} />Selecionar todas desta busca</label>
+        <span className="ss-question-selection-count">{selectedVisibleQuestions.length} selecionada(s)</span>
+        <div className="ss-question-bulk-edit">
+          <label>Nova matéria<select value={bulkSubjectTarget} onChange={event => { setBulkSubjectTarget(event.target.value); setBulkTopicTarget(""); }} disabled={bulkQuestionsBusy}><option value="">Escolher matéria</option>{dashboardSubjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}</select></label>
+          <label>Assunto de destino<select value={bulkTopicTarget} onChange={event => setBulkTopicTarget(event.target.value)} disabled={bulkQuestionsBusy || !bulkSubjectTarget}><option value="">Sem assunto</option>{workspaceTopics.filter(topic => topic.subject_id === bulkSubjectTarget).map(topic => <option key={topic.id} value={topic.id}>{topic.name}</option>)}</select></label>
+          <button type="button" className="ss-outline-button" disabled={bulkQuestionsBusy || !selectedVisibleQuestions.length || !bulkSubjectTarget} onClick={() => void applyBulkQuestionOrganization(selectedVisibleQuestions)}>{bulkQuestionsBusy ? "Aplicando…" : "Alterar matéria/assunto"}</button>
+        </div>
+        <button type="button" className="ss-danger-outline-button" disabled={bulkQuestionsBusy || !selectedVisibleQuestions.length} onClick={() => void deleteSelectedQuestions(selectedVisibleQuestions)}><Trash2 size={14} />{bulkQuestionsBusy ? "Aguarde…" : "Excluir selecionadas"}</button>
+      </div>
+      <div className="ss-question-list">{filteredQuestionBank.map(question => <article className={"ss-question-row ss-question-row-selectable" + (selectedQuestionIds.has(question.id) ? " is-selected" : "")} key={question.id}>
+        <label className="ss-question-row-checkbox"><input type="checkbox" aria-label={`Selecionar questão: ${question.statement.slice(0, 70)}`} checked={selectedQuestionIds.has(question.id)} onChange={() => toggleQuestionSelection(question.id)} disabled={bulkQuestionsBusy} /></label>
+        <span className="ss-question-type-icon">{question.type === "flashcard" ? <RiBookmarkLine /> : <RiFileList3Line />}</span>
+        <div className="ss-question-row-copy"><b>{question.statement}</b><span>{question.subjects?.name ?? "Sem matéria"} <i>·</i> {question.topics?.name ?? "Sem assunto"}</span><small>{question.difficulty ? `Dificuldade ${question.difficulty}/5` : ""}{question.tags?.length ? " · " + question.tags.join(", ") : ""}{question.favorite ? " · Favorita" : ""}</small></div>
+        <span className="ss-type-pill">{question.type === "flashcard" ? "Flashcard" : "Múltipla escolha"}</span>
+        <div className="ss-question-row-actions"><button type="button" onClick={() => openQuestionEditor(question)}>Editar</button><button type="button" onClick={() => removeWorkspaceQuestion(question)}>Excluir</button></div>
+      </article>)}{workspaceQuestionsLoading && <div className="ss-workspace-empty">Carregando questões…</div>}{!workspaceQuestionsLoading && !filteredQuestionBank.length && <div className="ss-workspace-empty"><b>Nenhuma questão encontrada</b><p>{workspaceQuestions.length ? "Altere os filtros ou os termos da busca." : "Importe ou cadastre questões para preencher seu acervo."}</p></div>}</div>
+    </section>
   </>;
 
   const libraryPage = <>
