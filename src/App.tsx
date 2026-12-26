@@ -1011,30 +1011,23 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   };
   const moveDashboardItem = (sourceId: string, targetId: string, side: DashboardDropSide) => {
     if (!sourceId || sourceId === targetId) return;
-    setDashboardDraftRows(current => {
-      const next = current.map(row => [...row]);
-      const sourceRowIndex = next.findIndex(row => row.includes(sourceId));
-      const targetRowIndex = next.findIndex(row => row.includes(targetId));
-      if (sourceRowIndex < 0 || targetRowIndex < 0) return current;
-      next[sourceRowIndex] = next[sourceRowIndex].filter(id => id !== sourceId);
-      const rows = next.filter(row => row.length > 0);
-      const targetRow = rows.findIndex(row => row.includes(targetId));
-      if (side === "left" || side === "right") {
-        const row = [...rows[targetRow]];
-        row.splice(row.indexOf(targetId) + (side === "right" ? 1 : 0), 0, sourceId);
-        rows[targetRow] = row;
-      } else {
-        rows.splice(targetRow + (side === "bottom" ? 1 : 0), 0, [sourceId]);
-      }
-      return normalizeDashboardRows(rows);
-    });
-    setDashboardDraftOrder(current => {
-      const next = current.filter(id => id !== sourceId);
-      const targetIndex = next.indexOf(targetId);
-      if (targetIndex < 0) return current;
-      next.splice(targetIndex + (side === "right" || side === "bottom" ? 1 : 0), 0, sourceId);
-      return next;
-    });
+    const rows = dashboardDraftRows.map(row => [...row]);
+    const sourceRowIndex = rows.findIndex(row => row.includes(sourceId));
+    const targetRowIndex = rows.findIndex(row => row.includes(targetId));
+    if (sourceRowIndex < 0 || targetRowIndex < 0) return;
+    rows[sourceRowIndex] = rows[sourceRowIndex].filter(id => id !== sourceId);
+    const nextRows = rows.filter(row => row.length > 0);
+    const adjustedTargetRow = nextRows.findIndex(row => row.includes(targetId));
+    if (side === "left" || side === "right") {
+      const targetRow = [...nextRows[adjustedTargetRow]];
+      targetRow.splice(targetRow.indexOf(targetId) + (side === "right" ? 1 : 0), 0, sourceId);
+      nextRows[adjustedTargetRow] = targetRow;
+    } else {
+      nextRows.splice(adjustedTargetRow + (side === "bottom" ? 1 : 0), 0, [sourceId]);
+    }
+    const normalizedRows = normalizeDashboardRows(nextRows);
+    setDashboardDraftRows(normalizedRows);
+    setDashboardDraftOrder(normalizedRows.flat());
     setDashboardDraftHeights(current => ({ ...current, [sourceId]: current[targetId] ?? dashboardWidgetDefaultHeights[targetId] ?? 1 }));
     setSelectedDashboardId(sourceId);
   };
