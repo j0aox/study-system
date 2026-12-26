@@ -195,6 +195,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [selectedDay, setSelectedDay] = useState(() => new Date().getDate());
   const [selectedActivityDate, setSelectedActivityDate] = useState<string | null>(null);
   const [selectedWeeklyDate, setSelectedWeeklyDate] = useState<string | null>(null);
+  const [selectedPerformanceMonth, setSelectedPerformanceMonth] = useState<number | null>(null);
   const [dailyGoal, setDailyGoal] = useState(() => Number(window.localStorage.getItem("study-system:daily-goal")) || 30);
   const [dashboardCustomizeOpen, setDashboardCustomizeOpen] = useState(false);
   const [dashboardDraftOrder, setDashboardDraftOrder] = useState<string[]>([]);
@@ -1251,6 +1252,9 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const daysInMonth = new Date(agendaYear, agendaMonthIndex + 1, 0).getDate();
   const dashboardSubjects = dashboardData?.subjects ?? [];
   const chartData = dashboardData?.chart ?? [];
+  const selectedPerformanceMonthIndex = chartData.length ? Math.min(selectedPerformanceMonth ?? chartData.length - 1, chartData.length - 1) : -1;
+  const selectedPerformanceData = selectedPerformanceMonthIndex >= 0 ? chartData[selectedPerformanceMonthIndex] : null;
+  const performanceMonthLabel = selectedPerformanceData ? selectedPerformanceData.month : "Sem registros";
   const subjectAccuracyData = dashboardSubjects.filter(subject => subject.accuracy !== null).map(subject => ({ name: subject.name, accuracy: subject.accuracy ?? 0, answered: subject.answered }));
   const activityDays = dashboardData?.activeDays ?? [];
   const todayKey = [currentTime.getFullYear(), String(currentTime.getMonth() + 1).padStart(2, "0"), String(currentTime.getDate()).padStart(2, "0")].join("-");
@@ -1412,8 +1416,12 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       <p className="ss-reference-muted">{dashboardLoading?"Carregando…":todayAnswered>=dailyGoal?"Meta diária concluída.": "Faltam "+Math.max(0,dailyGoal-todayAnswered)+" respostas para concluir a meta."}</p>
     </section>,
     performance: <section className="ss-surface ss-reference-card ss-reference-performance">
-      <div className="ss-reference-card-heading"><h2>Evolução dos estudos</h2><span className="ss-reference-muted">Respostas por mês</span></div>
-      {dashboardError?<p className="ss-empty-day">Não foi possível carregar o histórico.</p>:dashboardLoading?<p className="ss-empty-day">Carregando histórico…</p>:chartData.every(row=>row.respostas===0)?<p className="ss-empty-day">Ainda não há atividade registrada para exibir.</p>:<div className="ss-reference-month-chart">{chartData.map(row=><div key={row.month}><b>{row.respostas}</b><i><span style={{height:Math.max(3,row.respostas/Math.max(1,...chartData.map(item=>item.respostas))*100)+"%"}}/></i><small>{row.month}</small></div>)}</div>}
+      <div className="ss-reference-card-heading"><h2>Evolução dos estudos</h2><span className="ss-reference-muted">{selectedPerformanceData ? selectedPerformanceData.respostas + " respostas" : "Respostas por mês"}</span></div>
+      {dashboardError?<p className="ss-empty-day">Não foi possível carregar o histórico.</p>:dashboardLoading?<p className="ss-empty-day">Carregando histórico…</p>:chartData.every(row=>row.respostas===0&&row.revisoes===0&&row.novas===0)?<p className="ss-empty-day">Ainda não há atividade registrada para exibir.</p>:<>
+        <p className="ss-reference-muted">Selecione um mês para consultar sua atividade.</p>
+        <div className="ss-reference-month-chart" role="group" aria-label="Atividade mensal nos últimos doze meses">{chartData.map((row,index)=><button type="button" key={index} className={selectedPerformanceMonthIndex===index?"is-selected":""} aria-pressed={selectedPerformanceMonthIndex===index} aria-label={row.month+": "+row.respostas+" respostas, "+row.revisoes+" revisões e "+row.novas+" questões novas"} title={row.month+" · "+row.respostas+" respostas"} onClick={()=>setSelectedPerformanceMonth(index)}><b>{row.respostas}</b><i><span style={{height:Math.max(3,row.respostas/Math.max(1,...chartData.map(item=>item.respostas))*100)+"%"}}/></i><small>{row.month}</small></button>)}</div>
+        {selectedPerformanceData&&<div className="ss-reference-week-summary ss-reference-performance-summary"><strong>{performanceMonthLabel}: resumo do mês</strong><div className="ss-reference-week-summary-details"><span>{selectedPerformanceData.respostas} respostas realizadas</span><span>{selectedPerformanceData.revisoes} revisões programadas</span><span>{selectedPerformanceData.novas} questões adicionadas</span></div></div>}
+      </>}
     </section>,
     exams: <section className="ss-surface ss-reference-card ss-reference-exams">
       <div className="ss-reference-card-heading"><h2>Próximas provas</h2><button type="button" className="ss-reference-link" onClick={()=>navigate("Calendário")}>Ver agenda <RiArrowRightLine size={14}/></button></div>
