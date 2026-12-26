@@ -298,6 +298,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     if (window.localStorage.getItem(layoutVersion) === "true") return;
     setDashboardOrder([...dashboardWidgetDefaults]);
     setDashboardVisible([...dashboardWidgetDefaults]);
+    setDashboardCompact(false);
     window.localStorage.setItem(layoutVersion, "true");
   }, []);
 
