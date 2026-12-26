@@ -42,7 +42,8 @@ type ImportHistoryRow = { id: string; filename: string; format: string; total: n
 const emptyQuestionDraft = (): QuestionDraft => ({ type: "mcq", statement: "", back: "", options: ["", "", "", ""], correctIndex: 0, explanation: "", subject_id: "", topic_id: "", tags: "", difficulty: 2, source: "manual" });
 type WorkspaceError = { question_id: string; answered_at: string; questions: { statement: string; subject_id: string; topic_id: string | null; subjects?: { name: string } | null; topics?: { name: string } | null } | null };
 
-type DashboardSubject = { id: string; name: string; color: string; count: number; due: number; topics: number; answered: number; correct: number; accuracy: number | null };
+type DashboardTopic = { id: string; name: string; count: number; answered: number; correct: number; accuracy: number | null };
+type DashboardSubject = { id: string; name: string; color: string; count: number; due: number; topics: number; answered: number; correct: number; accuracy: number | null; topicDetails: DashboardTopic[] };
 type DashboardSnapshot = { pendingReviews: number; accuracy: number | null; studyMinutes: number; todayAnswered: number; activeDays: { date: string; count: number }[]; questionTypes: { id: string; type: "mcq" | "flashcard" }[]; dailyAnswers: { question_id: string; correct: boolean; date: string }[]; dailyStudyMs: { active_ms: number; date: string }[]; currentStreak: number; longestStreak: number; totalActiveDays: number; subjects: DashboardSubject[]; chart: { month: string; revisoes: number; novas: number; respostas: number }[] };
 const dashboardWidgetDefaults = ["priorities","activity","weekly","consistency","agenda","subjects","focus","performance","exams","simulados","weakpoints"];
 const legacyDashboardWidgetIds = ["priorities","weekly","consistency","agenda","subjects","focus","performance","insights"];
@@ -127,6 +128,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [dashboardLoading, setDashboardLoading] = useState(true);
   const [dashboardRefresh, setDashboardRefresh] = useState(0);
   const [dashboardError, setDashboardError] = useState("");
+  const [expandedDashboardSubject, setExpandedDashboardSubject] = useState<string | null>(null);
   const [selectedDay, setSelectedDay] = useState(() => new Date().getDate());
   const [selectedActivityDate, setSelectedActivityDate] = useState<string | null>(null);
   const [selectedWeeklyDate, setSelectedWeeklyDate] = useState<string | null>(null);
@@ -393,7 +395,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       const yearAgo = heatmapStart.toISOString();
       const [subjectsResult, questionsResult, topicsResult, dueResult, answersResult, sessionsResult, reviewsResult] = await Promise.all([
         client.from("subjects").select("id,name,color").order("position"),
-        client.from("questions").select("id,type,subject_id,created_at").is("deleted_at", null),
+        client.from("questions").select("id,type,subject_id,topic_id,created_at").is("deleted_at", null),
         client.from("topics").select("id,subject_id,name,position").order("position"),
         client.from("card_states").select("question_id,due").lte("due", now.toISOString()),
         client.from("answers").select("question_id,correct,answered_at").gte("answered_at", yearAgo),
@@ -453,9 +455,18 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       });
       const colors = ["#71717a", "#a1a1aa", "#52525b", "#d4d4d8", "#3f3f46"];
       const questionSubjectById = new Map(questionRows.map(question => [question.id, question.subject_id]));
+      const questionTopicById = new Map(questionRows.map(question => [question.id, question.topic_id]));
       const subjectsData = subjectRows.map((subject, index) => {
         const subjectQuestions = questionRows.filter(question => question.subject_id === subject.id);
         const subjectQuestionIds = new Set(subjectQuestions.map(question => question.id));
+        const subjectAnswers = answerRows.filter(answer => questionSubjectById.get(answer.question_id) === subject.id);
+        const topicDetails = topicRows.filter(topic => topic.subject_id === subject.id).map(topic => {
+          const topicQuestionIds = new Set(subjectQuestions.filter(question => question.topic_id === topic.id).map(question => question.id));
+          const topicAnswers = answerRows.filter(answer => topicQuestionIds.has(answer.question_id));
+          const topicCorrect = topicAnswers.filter(answer => answer.correct).length;
+          return { id: topic.id, name: topic.name, count: topicQuestionIds.size, answered: topicAnswers.length, correct: topicCorrect, accuracy: topicAnswers.length ? Math.round(topicCorrect / topicAnswers.length * 100) : null };
+        });
+        const subjectCorrect = subjectAnswers.filter(answer => answer.correct).length;
         return {
           id: subject.id,
           name: subject.name,
@@ -463,9 +474,10 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
           count: subjectQuestions.length,
           due: [...dueQuestionIds].filter(id => subjectQuestionIds.has(id)).length,
           topics: topicRows.filter(topic => topic.subject_id === subject.id).length,
-          answered: answerRows.filter(answer => questionSubjectById.get(answer.question_id) === subject.id).length,
-          correct: answerRows.filter(answer => questionSubjectById.get(answer.question_id) === subject.id && answer.correct).length,
-          accuracy: answerRows.some(answer => questionSubjectById.get(answer.question_id) === subject.id) ? Math.round(answerRows.filter(answer => questionSubjectById.get(answer.question_id) === subject.id && answer.correct).length / answerRows.filter(answer => questionSubjectById.get(answer.question_id) === subject.id).length * 100) : null,
+          answered: subjectAnswers.length,
+          correct: subjectCorrect,
+          accuracy: subjectAnswers.length ? Math.round(subjectCorrect / subjectAnswers.length * 100) : null,
+          topicDetails,
         };
       });
       if (active) {
@@ -1274,8 +1286,24 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       <button type="button" className="ss-reference-add" onClick={()=>{setEventDate(agendaDate);setEventOpen(true);}}><RiAddLine size={15}/>Adicionar compromisso</button>
     </section>,
     subjects: <section className="ss-surface ss-reference-card ss-reference-subjects">
-      <div className="ss-reference-card-heading"><h2>Matérias</h2><span className="ss-reference-muted">Cores definidas no cadastro</span></div>
-      {dashboardSubjects.map(subject=><button type="button" key={subject.id} className="ss-reference-subject-row" onClick={()=>{setSelectedSubjects([subject.name]);navigate("Matérias");}}><span className="ss-reference-subject-name"><i style={{background:subject.color}}/><b>{subject.name}</b><small>{subject.topics} assuntos · {subject.count} questões · {subject.due} pendentes</small></span><span className="ss-reference-subject-progress"><i><span style={{width:(subject.accuracy??0)+"%",background:subject.color}}/></i><b>{subject.accuracy==null?"—":subject.accuracy+"%"}</b></span><RiArrowRightSLine size={16}/></button>)}
+      <div className="ss-reference-card-heading"><h2>Matérias</h2><span className="ss-reference-muted">Precisão das respostas</span></div>
+      <p className="ss-reference-muted ss-reference-subjects-description">Veja seu desempenho por matéria. Abra uma linha para comparar os assuntos.</p>
+      {dashboardSubjects.map(subject=>{
+        const expanded=expandedDashboardSubject===subject.id;
+        return <div key={subject.id} className={"ss-reference-subject-group"+(expanded?" is-expanded":"")}>
+          <button type="button" className="ss-reference-subject-row" aria-expanded={expanded} onClick={()=>setExpandedDashboardSubject(current=>current===subject.id?null:subject.id)}>
+            <span className="ss-reference-subject-name"><i style={{background:subject.color}}/><b>{subject.name}</b><small>{subject.topics} assuntos · {subject.count} questões · {subject.due} pendentes</small></span>
+            <span className="ss-reference-subject-progress"><i><span style={{width:(subject.accuracy??0)+"%",background:subject.color}}/></i><b>{subject.accuracy==null?"Sem dados":subject.accuracy+"%"}</b></span>
+            <RiArrowRightSLine className="ss-reference-subject-chevron" size={16}/>
+          </button>
+          {expanded&&<div className="ss-reference-topic-list">
+            {subject.topicDetails.length?subject.topicDetails.map(topic=><button type="button" key={topic.id} className="ss-reference-topic-row" onClick={()=>{setSelectedSubjects([subject.name]);setSelectedTopics([topic.name]);navigate("Matérias");}}>
+              <span><b>{topic.name}</b><small>{topic.count} questões · {topic.answered} respostas</small></span>
+              <span className="ss-reference-topic-progress"><i><span style={{width:(topic.accuracy??0)+"%",background:subject.color}}/></i><b>{topic.accuracy==null?"Sem dados":topic.accuracy+"%"}</b></span>
+            </button>):<p className="ss-empty-day">Nenhum assunto cadastrado nesta matéria.</p>}
+          </div>}
+        </div>;
+      })}
       {!dashboardLoading&&dashboardSubjects.length===0&&<p className="ss-empty-day">Cadastre uma matéria para visualizar seu progresso.</p>}
     </section>,
     focus: <section className="ss-surface ss-reference-card ss-reference-focus">
