@@ -1561,3 +1561,17 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 .ss-import-history-actions>span{font-size:10px;color:var(--ss-success,#15803d)}
 .ss-import-history-actions>span.is-undone{color:var(--ss-muted)}
 @media(max-width:640px){.ss-import-history-list article{align-items:flex-start;flex-direction:column}.ss-import-history-actions{width:100%;justify-content:space-between}}
+
+
+/* Topbar theme control — aligned with the design-system icon buttons. */
+.ss-topbar-actions{gap:8px}
+.ss-topbar-actions .ss-icon-button,
+.ss-theme-toggle{width:36px;height:36px;display:grid;place-items:center;flex:none;border:1px solid var(--ss-border)!important;border-radius:50%!important;background:var(--ss-card)!important;color:var(--ss-muted)!important;transition:background .16s,border-color .16s,color .16s}
+.ss-topbar-actions .ss-icon-button:hover,
+.ss-theme-toggle:hover{border-color:var(--ss-accent)!important;background:var(--ss-accent-soft)!important;color:var(--ss-accent-strong)!important}
+.ss-theme-toggle:focus-visible{outline:2px solid var(--ss-accent)!important;outline-offset:3px}
+@media(max-width:640px){
+  .ss-topbar-actions{gap:6px}
+  .ss-topbar-actions .ss-icon-button,
+  .ss-theme-toggle{width:34px;height:34px}
+}
