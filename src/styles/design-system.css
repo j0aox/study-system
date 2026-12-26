@@ -2558,3 +2558,111 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   .ss-topbar { width:100% !important; }
   .ss-page-wrap { margin-top:16px !important; }
 }
+
+/* Ajuste final: largura única do conteúdo e cards sem extrapolar o painel. */
+.ss-app,
+.ss-app *,
+.ss-app *::before,
+.ss-app *::after {
+  box-sizing:border-box !important;
+}
+.ss-main,
+.ss-page-wrap,
+.ss-dashboard-layout,
+.ss-dashboard-redesign,
+.ss-dashboard-welcome,
+.ss-dashboard-editbar,
+.ss-dashboard-blocks {
+  width:100% !important;
+  max-width:none !important;
+  min-width:0 !important;
+}
+.ss-page-wrap {
+  padding-inline:0 !important;
+}
+.ss-dashboard-blocks {
+  display:grid !important;
+  grid-template-columns:repeat(12,minmax(0,1fr)) !important;
+  align-items:stretch !important;
+  gap:16px !important;
+}
+.ss-dashboard-block {
+  display:flex !important;
+  min-width:0 !important;
+  width:100% !important;
+  max-width:100% !important;
+  grid-column:span 6 !important;
+}
+.ss-dashboard-block.block-priorities,
+.ss-dashboard-block.block-activity,
+.ss-dashboard-block.block-weekly,
+.ss-dashboard-block.block-simulados,
+.ss-dashboard-block.block-weakpoints {
+  grid-column:span 4 !important;
+}
+.ss-dashboard-block.block-consistency,
+.ss-dashboard-block.block-agenda,
+.ss-dashboard-block.block-focus,
+.ss-dashboard-block.block-performance {
+  grid-column:span 6 !important;
+}
+.ss-dashboard-block.block-subjects {
+  grid-column:1 / -1 !important;
+}
+.ss-dashboard-block > .ss-surface {
+  display:flex !important;
+  flex:1 1 auto !important;
+  flex-direction:column !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  height:100% !important;
+  overflow:hidden !important;
+}
+.ss-dashboard-block > .ss-surface > *,
+.ss-dashboard-block .ss-reference-stat-grid,
+.ss-dashboard-block .ss-reference-subject-summary,
+.ss-dashboard-block .ss-reference-list,
+.ss-dashboard-block .ss-reference-week-chart,
+.ss-dashboard-block .ss-reference-consistency,
+.ss-dashboard-block .recharts-responsive-container {
+  min-width:0 !important;
+  max-width:100% !important;
+}
+.ss-dashboard-block .recharts-responsive-container {
+  width:100% !important;
+}
+@media (min-width:901px) and (max-width:1180px) {
+  .ss-dashboard-block,
+  .ss-dashboard-block.block-priorities,
+  .ss-dashboard-block.block-activity,
+  .ss-dashboard-block.block-weekly,
+  .ss-dashboard-block.block-simulados,
+  .ss-dashboard-block.block-weakpoints,
+  .ss-dashboard-block.block-consistency,
+  .ss-dashboard-block.block-agenda,
+  .ss-dashboard-block.block-focus,
+  .ss-dashboard-block.block-performance {
+    grid-column:span 6 !important;
+  }
+  .ss-dashboard-block.block-subjects { grid-column:1 / -1 !important; }
+}
+@media (max-width:900px) {
+  .ss-page-wrap,
+  .ss-dashboard-layout,
+  .ss-dashboard-blocks { width:100% !important;max-width:100% !important; }
+  .ss-dashboard-blocks { grid-template-columns:minmax(0,1fr) !important; }
+  .ss-dashboard-block,
+  .ss-dashboard-block.block-priorities,
+  .ss-dashboard-block.block-activity,
+  .ss-dashboard-block.block-weekly,
+  .ss-dashboard-block.block-simulados,
+  .ss-dashboard-block.block-weakpoints,
+  .ss-dashboard-block.block-consistency,
+  .ss-dashboard-block.block-agenda,
+  .ss-dashboard-block.block-focus,
+  .ss-dashboard-block.block-performance,
+  .ss-dashboard-block.block-subjects {
+    grid-column:1 / -1 !important;
+  }
+}
