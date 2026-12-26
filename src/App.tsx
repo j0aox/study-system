@@ -105,14 +105,10 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [draggedDashboardId, setDraggedDashboardId] = useState<string | null>(null);
   const [dragOverDashboardId, setDragOverDashboardId] = useState<string | null>(null);
   const [selectedDashboardId, setSelectedDashboardId] = useState<string | null>(null);
-  const activityScrollRef = useRef<HTMLDivElement | null>(null);
-  const todayActivityRef = useRef<HTMLSpanElement | null>(null);
   const [dashboardCompact, setDashboardCompact] = useState(() => window.localStorage.getItem("study-system:dashboard-compact") === "true");
   const [dashboardVisible, setDashboardVisible] = useState<string[]>(() => readDashboardWidgetPreference("study-system:dashboard-visible"));
   const [dashboardDraftVisible, setDashboardDraftVisible] = useState<string[]>([]);
   const [dashboardOrder, setDashboardOrder] = useState<string[]>(() => readDashboardWidgetPreference("study-system:dashboard-order"));
-  const [monthView, setMonthView] = useState(false);
-  const [chartView, setChartView] = useState<"chart" | "table">("chart");
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>([]);
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
   const [builderTab, setBuilderTab] = useState("Matérias");
@@ -473,14 +469,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     return () => { active = false; };
   }, [dashboardRefresh]);
 
-  useEffect(() => {
-    const container = activityScrollRef.current;
-    const todayCell = todayActivityRef.current;
-    if (!container || !todayCell || dashboardLoading) return;
-    const cellRight = todayCell.getBoundingClientRect().right;
-    const containerRight = container.getBoundingClientRect().right;
-    container.scrollLeft = Math.max(0, container.scrollLeft + cellRight - containerRight + 12);
-  }, [dashboardLoading, dashboardData?.activeDays.length, currentTime.getDate()]);
+
 
   const refreshWorkspaceQuestions = async () => {
     if (!supabase) return;
@@ -1124,7 +1113,6 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const agendaYear = agendaMonth.getFullYear();
   const agendaMonthIndex = agendaMonth.getMonth();
   const daysInMonth = new Date(agendaYear, agendaMonthIndex + 1, 0).getDate();
-  const allDays = Array.from({ length: monthView ? daysInMonth : 7 }, (_, index) => monthView ? index + 1 : Math.min(daysInMonth - 6, Math.max(1, selectedDay - 3)) + index);
   const dashboardSubjects = dashboardData?.subjects ?? [];
   const chartData = dashboardData?.chart ?? [];
   const subjectAccuracyData = dashboardSubjects.filter(subject => subject.accuracy !== null).map(subject => ({ name: subject.name, accuracy: subject.accuracy ?? 0, answered: subject.answered }));
@@ -1133,11 +1121,8 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const completedDays = activityDays.filter(day => day.date <= todayKey);
   const weeklyActivityData = completedDays.slice(-7).map(day => ({ day: new Date(day.date + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", ""), respostas: day.count }));
   const weeklyAnswered = weeklyActivityData.reduce((total, day) => total + day.respostas, 0);
-  const weeklyProgress = Math.min(100, Math.round(weeklyAnswered / Math.max(1, weeklyGoal) * 100));
   const last30DaysAnswers = completedDays.slice(-30).reduce((sum, day) => sum + day.count, 0);
   const totalQuestions = dashboardSubjects.reduce((sum, subject) => sum + subject.count, 0);
-  const totalTopics = dashboardSubjects.reduce((sum, subject) => sum + subject.topics, 0);
-  const activeSubjects = dashboardSubjects.filter(subject => subject.count > 0).length;
   const reviewPrioritySubjects = [...dashboardSubjects].filter(subject => subject.due > 0).sort((a, b) => b.due - a.due);
   const pageTitle = page === "Questões" ? "Perguntas e respostas" : page;
   const normalizeSearchText = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
@@ -1195,7 +1180,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const dailyProgress = Math.min(100, Math.round(todayAnswered / Math.max(1, dailyGoal) * 100));
   const dashboardBlocks: Record<string, ReactNode> = {
     priorities: <section className="ss-surface ss-reference-card ss-reference-priorities">
-      <div className="ss-reference-card-heading"><h2>Para revisar hoje</h2><span className="ss-reference-tag">≈ {Math.max(1, Math.round((dashboardData?.pendingReviews ?? 0) * 0.65))} min</span></div>
+      <div className="ss-reference-card-heading"><h2>Para revisar hoje</h2><span className="ss-reference-tag">≈ {Math.round((dashboardData?.pendingReviews ?? 0) * 0.65)} min</span></div>
       <strong className="ss-reference-big">{dashboardLoading ? "—" : dashboardData?.pendingReviews ?? 0} cartões</strong>
       {dashboardLoading ? <p className="ss-empty-day">Calculando revisões pendentes…</p> : reviewPrioritySubjects.length ? <div className="ss-reference-list">{reviewPrioritySubjects.slice(0,3).map(subject => <button type="button" className="ss-reference-list-row" key={subject.id} onClick={() => { setSelectedSubjects([subject.name]); navigate("Meu dia"); }}><span><i style={{background:subject.color}} /><b>{subject.name}</b><small>{subject.due} pendentes · revisão FSRS</small></span><strong>{subject.due}</strong></button>)}</div> : <p className="ss-empty-day">Nenhuma revisão vencida. Você está em dia.</p>}
       <ActionButton fullWidth onPress={() => navigate("Meu dia")}><RiPlayFill size={15} />Revisar cartões</ActionButton>
