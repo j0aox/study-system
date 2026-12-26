@@ -1,5 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ConfigProvider, Progress, Segmented, Tooltip } from "antd";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis } from "recharts";
 import {
@@ -85,53 +84,9 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     const saved = window.localStorage.getItem("study-system:accent");
     return accentOptions.some(option => option.id === saved) ? saved as Accent : "laranja";
   });
-  const [accentPickerOpen, setAccentPickerOpen] = useState(false);
-  const accentTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const accentPopupRef = useRef<HTMLDivElement | null>(null);
-  const [accentPopupPosition, setAccentPopupPosition] = useState({ top: 0, left: 0 });
-  const selectedAccentIndex = accentOptions.findIndex(option => option.id === accent);
-  const centeredAccentOptions = accentOptions.map((_, index) => accentOptions[(selectedAccentIndex + index - 2 + accentOptions.length) % accentOptions.length]);
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
 
-  useLayoutEffect(() => {
-    if (!accentPickerOpen) return;
-    const updatePosition = () => {
-      const trigger = accentTriggerRef.current;
-      const popup = accentPopupRef.current;
-      if (!trigger || !popup) return;
-      const triggerRect = trigger.getBoundingClientRect();
-      const popupRect = popup.getBoundingClientRect();
-      const margin = 12;
-      const left = Math.max(margin, Math.min(triggerRect.left + triggerRect.width / 2 - popupRect.width / 2, window.innerWidth - popupRect.width - margin));
-      const top = Math.max(margin, triggerRect.top - popupRect.height - 10);
-      setAccentPopupPosition({ top, left });
-    };
-    updatePosition();
-    window.addEventListener("resize", updatePosition);
-    window.addEventListener("scroll", updatePosition, true);
-    return () => {
-      window.removeEventListener("resize", updatePosition);
-      window.removeEventListener("scroll", updatePosition, true);
-    };
-  }, [accentPickerOpen]);
 
-  useEffect(() => {
-    if (!accentPickerOpen) return;
-    const closeOnOutsidePress = (event: PointerEvent) => {
-      const target = event.target;
-      if (!(target instanceof Node)) return;
-      if (accentTriggerRef.current?.contains(target) || accentPopupRef.current?.contains(target)) return;
-      setAccentPickerOpen(false);
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setAccentPickerOpen(false);
-    };
-    document.addEventListener("pointerdown", closeOnOutsidePress);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeOnOutsidePress);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [accentPickerOpen]);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -1230,7 +1185,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     </nav>
     {page === "Painel" && <section className="ss-sidebar-goal-v2"><div><span>META DE HOJE</span><b>{dashboardData?.todayAnswered ?? 0}<small> / {dailyGoal}</small></b></div><div className="ss-sidebar-goal-track"><i style={{width:Math.min(100,Math.round((dashboardData?.todayAnswered ?? 0)/Math.max(1,dailyGoal)*100))+"%"}} /></div><p>{(dashboardData?.todayAnswered ?? 0) >= dailyGoal ? "Meta concluída. Excelente trabalho!" : "Um pouco de cada vez. Continue avançando."}</p><button type="button" onClick={() => navigate("Meu dia")}>Abrir sessão <RiArrowRightLine size={14} /></button></section>}
     <div className="ss-sidebar-footer">
-      <div className="ss-sidebar-account"><span className="ss-sidebar-account-avatar">{displayName.trim().split(/\s+/).slice(0,2).map(part => part[0]).join("").toUpperCase()}</span><span className="ss-sidebar-account-copy"><b>{displayName}</b><small>Conta pessoal</small></span><div className="ss-accent-picker"><button ref={accentTriggerRef} type="button" className="ss-accent-trigger" style={{ "--swatch-color": accentOptions.find(option => option.id === accent)?.color ?? "#c2410c" } as CSSProperties} onClick={() => setAccentPickerOpen(open => !open)} aria-label="Alterar cor de destaque" aria-expanded={accentPickerOpen} aria-haspopup="true" title="Cor de destaque"><span /></button></div><button type="button" onClick={() => { void onSignOut(); }} aria-label="Sair da conta" title="Sair"><RiLogoutBoxRLine size={17} /></button></div>
+      <div className="ss-sidebar-account"><span className="ss-sidebar-account-avatar">{displayName.trim().split(/\s+/).slice(0,2).map(part => part[0]).join("").toUpperCase()}</span><span className="ss-sidebar-account-copy"><b>{displayName}</b><small>Conta pessoal</small></span><button type="button" onClick={() => { void onSignOut(); }} aria-label="Sair da conta" title="Sair"><RiLogoutBoxRLine size={17} /></button></div>
     </div>
   </aside>;
 
@@ -1599,7 +1554,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     {sidebar}
     {mobileOpen && <button type="button" className="ss-scrim is-visible" aria-label="Fechar menu" onClick={() => setMobileOpen(false)} />}
     <main className="ss-main">
-      <header className="ss-topbar"><button className="ss-mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Abrir navegação"><RiMenuLine /></button><div className="ss-breadcrumb"><span>STUDY SYSTEM</span><RiArrowRightSLine /><b>{pageTitle}</b></div><div className="ss-topbar-actions"><button className="ss-search-trigger" onClick={() => setSearchOpen(true)}><RiSearchLine size={16} /><span>Buscar em tudo</span><kbd>Ctrl K</kbd></button><IconButton label="Notificações" onPress={() => notify("Você está em dia com as notificações.")}><RiNotification3Line size={18} /></IconButton><button type="button" className="ss-theme-toggle" role="switch" aria-checked={theme === "dark"} aria-label={theme === "light" ? "Ativar tema escuro" : "Ativar tema claro"} title={theme === "light" ? "Ativar tema escuro" : "Ativar tema claro"} onClick={() => setTheme(current => current === "light" ? "dark" : "light")}><span className="ss-theme-track" aria-hidden="true"><Sun className="ss-theme-sun" size={13} /><Moon className="ss-theme-moon" size={13} /><span className="ss-theme-thumb" /></span></button></div></header>
+      <header className="ss-topbar"><button className="ss-mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Abrir navegação"><RiMenuLine /></button><div className="ss-breadcrumb"><span>STUDY SYSTEM</span><RiArrowRightSLine /><b>{pageTitle}</b></div><div className="ss-topbar-actions"><button className="ss-search-trigger" onClick={() => setSearchOpen(true)}><RiSearchLine size={16} /><span>Buscar em tudo</span><kbd>Ctrl K</kbd></button><IconButton label="Notificações" onPress={() => notify("Você está em dia com as notificações.")}><RiNotification3Line size={18} /></IconButton><div className="ss-appearance-control"><button type="button" className="ss-outline-button ss-appearance-trigger" aria-expanded={appearanceOpen} onClick={() => setAppearanceOpen(value => !value)}><Settings2 size={15}/>Aparência</button>{appearanceOpen && <div className="ss-appearance-menu"><small>Tema</small><div className="ss-appearance-theme"><button type="button" className={theme==="light"?"is-active":""} onClick={()=>setTheme("light")}><Sun size={14}/>Claro</button><button type="button" className={theme==="dark"?"is-active":""} onClick={()=>setTheme("dark")}><Moon size={14}/>Escuro</button></div><small>Cor</small><div className="ss-appearance-colors">{accentOptions.map(option=><button type="button" key={option.id} className={accent===option.id?"is-active":""} onClick={()=>setAccent(option.id)} aria-label={option.label} title={option.label} style={{"--swatch-color":option.color} as CSSProperties}><i/></button>)}</div></div>}</div></div></header>
       <div className="ss-page-wrap">
         {page === "Painel" && dashboard}
         {page === "Meu dia" && studyPage}
@@ -1640,15 +1595,6 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       <label>Etiquetas (separadas por vírgula)<input value={questionEditor.tags} onChange={event => setQuestionEditor(current => current && ({ ...current, tags: event.target.value }))} /></label>
       <label>Dificuldade<select value={questionEditor.difficulty} onChange={event => setQuestionEditor(current => current && ({ ...current, difficulty: Number(event.target.value) }))}><option value={1}>Fácil</option><option value={2}>Média</option><option value={3}>Difícil</option></select></label>
     </div><div className="ss-dialog-actions"><button type="button" className="ss-outline-button" disabled={questionSaving} onClick={() => setQuestionEditor(null)}>Cancelar</button><ActionButton disabled={questionSaving} onPress={() => void saveWorkspaceQuestion()}>{questionSaving ? "Salvando…" : "Salvar questão"}</ActionButton></div></section></div>}
-    {accentPickerOpen && createPortal(
-      <div ref={accentPopupRef} className="ss-accent-options" role="group" aria-label="Escolher cor de destaque" style={{ top: accentPopupPosition.top, left: accentPopupPosition.left, visibility: accentPopupPosition.top ? "visible" : "hidden" }}>
-        <span className="ss-accent-options-label">Cor de destaque</span>
-        <div className="ss-accent-options-swatches">
-          {centeredAccentOptions.map(option => <button key={option.id} type="button" className={"ss-accent-swatch" + (accent === option.id ? " is-active" : "")} style={{ "--swatch-color": option.color } as CSSProperties} onClick={() => setAccent(option.id)} aria-label={`Usar cor ${option.label}`} aria-pressed={accent === option.id} title={option.label}><span /></button>)}
-        </div>
-      </div>,
-      document.querySelector(".ss-app") ?? document.body,
-    )}
     {toast && <div className="ss-toast" role="status"><RiCheckDoubleLine />{toast}</div>}
   </div></ConfigProvider>;
 }
