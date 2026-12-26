@@ -290,21 +290,13 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   }, [dailyGoal]);
 
   useEffect(() => {
-    window.localStorage.setItem("study-system:dashboard-insights-v1", "true");
-  }, []);
-
-  useEffect(() => {
-    if (window.localStorage.getItem("study-system:dashboard-layout-v2") === "true") return;
-    setDashboardVisible(current => Array.from(new Set([...current, "weekly"])));
-    setDashboardOrder(current => current.includes("weekly") ? current : [...current.slice(0, 4), "weekly", ...current.slice(4)]);
-    window.localStorage.setItem("study-system:dashboard-layout-v2", "true");
-  }, []);
-
-  useEffect(() => {
-    if (window.localStorage.getItem("study-system:dashboard-layout-v3") === "true") return;
-    setDashboardVisible(current => Array.from(new Set([...current, "priorities"])));
-    setDashboardOrder(current => current.includes("priorities") ? current : [...current, "priorities"]);
-    window.localStorage.setItem("study-system:dashboard-layout-v3", "true");
+    // Uma única migração restaura a ordem e a visibilidade do painel da referência.
+    // A personalização continua disponível depois desta primeira aplicação.
+    const layoutVersion = "study-system:dashboard-layout-v4";
+    if (window.localStorage.getItem(layoutVersion) === "true") return;
+    setDashboardOrder([...dashboardWidgetDefaults]);
+    setDashboardVisible([...dashboardWidgetDefaults]);
+    window.localStorage.setItem(layoutVersion, "true");
   }, []);
 
   useEffect(() => {
