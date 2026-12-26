@@ -1256,7 +1256,7 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 .ss-accent-options-label{display:block!important;align-self:stretch!important;color:var(--ss-text)!important;font-size:12px!important;font-weight:500!important;line-height:18px!important;text-align:left!important;white-space:nowrap!important}
 .ss-accent-options-swatches{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:8px!important}
 .ss-accent-swatch{position:relative!important;display:grid!important;place-items:center!important;width:24px!important;height:24px!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;cursor:pointer;transition:transform .15s}
-.ss-accent-swatch span{display:block;width:14px;height:14px;border-radius:50%;background:var(--swatch-color);box-shadow:inset 0 0 0 1px #00000012}
+.ss-accent-swatch span{display:block;width:16px;height:16px;border-radius:50%;background:var(--swatch-color);box-shadow:inset 0 0 0 1px #00000012}
 .ss-accent-swatch:hover{transform:scale(1.1)}
 .ss-accent-swatch.is-active::after{content:"";position:absolute;left:50%;bottom:-4px;width:10px;height:2px;border-radius:99px;background:var(--ss-accent);transform:translateX(-50%)}
 .ss-accent-swatch:focus-visible{outline:2px solid var(--ss-accent);outline-offset:3px}
