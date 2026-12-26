@@ -1205,7 +1205,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
 
   const pageHeader = (eyebrow: string, title: string, subtitle: string, action?: ReactNode) => <div className="ss-page-heading"><div><span className="ss-eyebrow">{eyebrow}</span><h1>{title}</h1><p>{subtitle}</p></div>{action}</div>;
 
-  const sidebar = <aside className={"ss-sidebar-v2 " + (mobileOpen ? "is-open " : "") + (sidebarCollapsed ? "is-collapsed" : "")}>
+  const sidebar = <aside className={"ss-sidebar-v2 " + (mobileOpen ? "is-open" : "")}>
     <div className="ss-sidebar-brand">
       <span className="ss-sidebar-brand-mark"><BookOpen size={19} strokeWidth={1.9} /></span>
       <span><b>Study System</b></span>
@@ -1215,7 +1215,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     <nav className="ss-sidebar-navigation" aria-label="Navegação principal">
       {navGroups.map(group => <section className="ss-sidebar-group" key={group.title}>
         <span className="ss-sidebar-group-label">{group.title}</span>
-        {group.items.map(item => <button type="button" key={item.name} className={"ss-sidebar-link " + (page === item.name ? "is-active" : "")} onClick={() => navigate(item.name as Page)}>
+        {group.items.map(item => <button type="button" key={item.name} className={"ss-sidebar-link " + (page === item.name ? "is-active" : "")} aria-label={item.name} title={sidebarCollapsed ? item.name : undefined} onClick={() => navigate(item.name as Page)}>
           <item.icon size={17} strokeWidth={1.8} aria-hidden="true" />
           <span>{item.name}</span>
           {item.name === "Meu dia" && dashboardData && dashboardData.pendingReviews > 0 && <small>{dashboardData.pendingReviews}</small>}
