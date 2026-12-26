@@ -55,7 +55,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [menu, setMenu] = useState(false);
   const [notes, setNotes] = useState<Note[]>([]);
-  const [open, setOpen] = useState(false);\n  const [accentOpen, setAccentOpen] = useState(false);\n  const accentRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [accentOpen, setAccentOpen] = useState(false);
+  const accentRef = useRef<HTMLDivElement>(null);
   const active = (h: string) => (h === "/" ? path === "/" : path.startsWith(h));
 
   useEffect(() => {
