@@ -29,6 +29,13 @@ const SHORT: Record<string, string> = { "/": "Painel" };
 const tab = "flex flex-col items-center justify-center gap-0.5 min-h-12 rounded-xl text-[.6875rem]";
 
 type Note = { id: string; title: string; body: string; read_at: string | null; created_at: string };
+const ACCENT_COLORS = [
+  { name: "Azul", value: "#3b5bfd" },
+  { name: "Laranja", value: "#e2591c" },
+  { name: "Lavanda", value: "#8561ee" },
+  { name: "Petróleo", value: "#14858f" },
+  { name: "Orquídea", value: "#c13aab" },
+] as const;
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
@@ -46,7 +53,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [menu, setMenu] = useState(false);
   const [notes, setNotes] = useState<Note[]>([]);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false);\n  const [colorOpen, setColorOpen] = useState(false);
   const active = (h: string) => (h === "/" ? path === "/" : path.startsWith(h));
 
   useEffect(() => {
@@ -93,6 +100,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const current = NAV.find((n) => active(n[0]));
   const group = GROUPS.find((g) => g[1].some((n) => n === current))?.[0];
   const dark = () => document.documentElement.classList.contains("dark");
+  const selectedAccent = ACCENT_COLORS.find((color) => color.value === prefs.color) ?? ACCENT_COLORS[0];
+  const accentOptions = [...ACCENT_COLORS.filter((color) => color.value !== selectedAccent.value)];
+  accentOptions.splice(2, 0, selectedAccent);
 
   const link = ([href, label, Icon]: Item, compact: boolean) => (
     <Link key={href} href={href} title={label} aria-label={compact ? label : undefined} aria-current={active(href) ? "page" : undefined} onClick={() => setMenu(false)}
@@ -136,7 +146,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <span className="flex-1 min-w-0 text-sm"><span className="block truncate font-medium">{name}</span><span className="block truncate text-xs text-(--side-muted)">{user.email}</span></span></>}
             <button aria-label="Alternar tema claro e escuro" title="Alternar tema" onClick={() => savePrefs({ theme: dark() ? "light" : "dark" })} className="grid place-items-center size-9 shrink-0 rounded-lg text-(--side-muted) hover:bg-(--side-hover)">
               <Moon size={18} className="dark:hidden" /><Sun size={18} className="hidden dark:block" /></button>
-            <button aria-label="Sair" onClick={logout} className="grid place-items-center size-9 rounded-lg text-(--side-muted) hover:bg-(--side-hover)"><LogOut size={18} /></button>
+            <div className="flex items-center gap-1">
+              <button type="button" aria-label="Cor de destaque" title="Cor de destaque" onClick={() => setColorOpen(true)}
+                className="size-5 shrink-0 rounded-full border-2 border-(--side-flat) ring-1 ring-(--side-line) transition-transform hover:scale-110"
+                style={{ backgroundColor: prefs.color }} />
+              <button aria-label="Sair" onClick={logout} className="grid place-items-center size-9 rounded-lg text-(--side-muted) hover:bg-(--side-hover)"><LogOut size={18} /></button>
+            </div>
           </div>
         </div>
       </aside>
@@ -165,6 +180,17 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <button aria-label="Mais opções" onClick={() => setMenu(true)} className={cx(tab, "text-(--side-muted)")}><Menu size={18} aria-hidden />Mais</button>
       </nav>
       <Palette items={[...NAV.map((n) => [n[0], n[1]] as const), ...subjects.map((s) => [`/library?subject=${s.id}`, s.name] as const)]} />
+      {colorOpen && <Modal title="Cor de destaque" onClose={() => setColorOpen(false)}>
+        <div className="flex items-center justify-center gap-5 py-3">
+          {accentOptions.map((color) => <button key={color.value} type="button" aria-label={color.name}
+            aria-pressed={prefs.color === color.value} title={color.name}
+            onClick={() => { void savePrefs({ color: color.value }); setColorOpen(false); }}
+            className={cx("size-8 shrink-0 rounded-full border-2 border-card transition-transform hover:scale-110",
+              prefs.color === color.value ? "ring-2 ring-offset-2 ring-offset-card scale-110" : "ring-1 ring-line")}
+            style={{ backgroundColor: color.value, ["--tw-ring-color" as string]: color.value }} />
+          )}
+        </div>
+      </Modal>}
       {menu && <Modal title="Menu" onClose={() => setMenu(false)}><div className="side rounded-xl p-2" style={{ background: "var(--side-flat)" }}>{navigation(false)}<div className="pt-3">{link(SETTINGS, false)}<button onClick={logout} className="flex w-full items-center gap-3 rounded-lg px-3 min-h-10 text-sm text-(--side-muted)"><LogOut size={18} aria-hidden />Sair</button></div></div></Modal>}
       {open && (
         <Modal title="Notificações" onClose={() => { setOpen(false); setNotes(notes.map((n) => ({ ...n, read_at: n.read_at ?? "x" }))); }}>
