@@ -101,6 +101,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [dashboardError, setDashboardError] = useState("");
   const [selectedDay, setSelectedDay] = useState(() => new Date().getDate());
   const [selectedActivityDate, setSelectedActivityDate] = useState<string | null>(null);
+  const [selectedWeeklyDate, setSelectedWeeklyDate] = useState<string | null>(null);
   const [dailyGoal, setDailyGoal] = useState(() => Number(window.localStorage.getItem("study-system:daily-goal")) || 30);
   const [dashboardCustomizeOpen, setDashboardCustomizeOpen] = useState(false);
   const [dashboardDraftOrder, setDashboardDraftOrder] = useState<string[]>([]);
@@ -1121,7 +1122,13 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     ? new Date(selectedConsistencyDay.date + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })
     : "Sem registros";
   const completedDays = activityDays.filter(day => day.date <= todayKey);
-  const weeklyActivityData = completedDays.slice(-7).map(day => ({ day: new Date(day.date + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", ""), respostas: day.count }));
+  const weeklyActivityData = completedDays.slice(-7).map(day => ({ date: day.date, day: new Date(day.date + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", ""), respostas: day.count }));
+  const selectedWeeklyDay = weeklyActivityData.find(day => day.date === selectedWeeklyDate)
+    ?? weeklyActivityData.find(day => day.date === todayKey)
+    ?? weeklyActivityData[weeklyActivityData.length - 1];
+  const selectedWeeklyDateLabel = selectedWeeklyDay
+    ? selectedWeeklyDay.date === todayKey ? "Hoje" : new Date(selectedWeeklyDay.date + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })
+    : "Sem registros";
   const weeklyAnswered = weeklyActivityData.reduce((total, day) => total + day.respostas, 0);
   const weeklyProgress = Math.min(100, Math.round(weeklyAnswered / Math.max(1, weeklyGoal) * 100));
   const last30DaysAnswers = completedDays.slice(-30).reduce((sum, day) => sum + day.count, 0);
@@ -1198,10 +1205,10 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       </div>
     </section>,
     weekly: <section className="ss-surface ss-reference-card ss-reference-weekly">
-      <div className="ss-reference-card-heading"><h2>Últimos 7 dias</h2><span className="ss-reference-muted">{weeklyAnswered} respostas</span></div>
-      <p className="ss-reference-muted">Atividade de respostas por dia.</p>
-      {dashboardError ? <p className="ss-empty-day">Não foi possível carregar a atividade semanal.</p> : dashboardLoading ? <p className="ss-empty-day">Carregando atividade…</p> : <div className="ss-reference-week-chart">{weeklyActivityData.map((day,index) => <div key={day.day + index}><b>{day.respostas}</b><i><span style={{height:Math.max(3, day.respostas / Math.max(1,...weeklyActivityData.map(item=>item.respostas)) * 100) + "%"}} /></i><small>{day.day}</small></div>)}</div>}
-      <div className="ss-reference-week-summary"><strong>{weeklyAnswered} respostas nos últimos sete dias</strong><span>média de {Math.round(weeklyAnswered/7)} por dia</span></div>
+      <div className="ss-reference-card-heading"><h2>Últimos 7 dias</h2><span className="ss-reference-muted">{selectedWeeklyDay?.respostas ?? 0} respostas</span></div>
+      <p className="ss-reference-muted">Selecione uma coluna para consultar a atividade daquele dia.</p>
+      {dashboardError ? <p className="ss-empty-day">Não foi possível carregar a atividade semanal.</p> : dashboardLoading ? <p className="ss-empty-day">Carregando atividade…</p> : <div className="ss-reference-week-chart" role="group" aria-label="Respostas por dia nos últimos sete dias">{weeklyActivityData.map(day => <button type="button" key={day.date} className={selectedWeeklyDay?.date === day.date ? "is-selected" : ""} aria-pressed={selectedWeeklyDay?.date === day.date} aria-label={day.date + " · " + day.respostas + " respostas"} title={day.date + " · " + day.respostas + " respostas"} onClick={() => setSelectedWeeklyDate(day.date)}><b>{day.respostas}</b><i><span style={{height:Math.max(3, day.respostas / Math.max(1,...weeklyActivityData.map(item=>item.respostas)) * 100) + "%"}} /></i><small>{day.day}</small></button>)}</div>}
+      <div className="ss-reference-week-summary"><strong>{selectedWeeklyDateLabel}</strong><span>{selectedWeeklyDay?.respostas ?? 0} respostas registradas</span></div>
     </section>,
     consistency: <section className="ss-surface ss-reference-card ss-reference-consistency">
       <div className="ss-reference-card-heading"><h2>Sua constância</h2><span className="ss-reference-tag">{dashboardLoading ? "—" : dashboardData?.currentStreak ?? 0} dias seguidos</span></div>
