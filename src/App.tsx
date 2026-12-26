@@ -794,7 +794,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
         topic_id: item.topic.trim() ? topicIds.get(item.topic.trim().toLocaleLowerCase("pt-BR")) ?? null : importTopic || null,
         source: importData.name, dedupe_key: dedupeKey(item.statement),
       }));
-      const report = importRows.flatMap((row, index) => row.skip || row.errors.length
+      const report = importRows.flatMap(row => row.skip || row.errors.length
         ? [{ line: row.sourceLine, errors: row.errors.length ? row.errors : [row.duplicate ? "Duplicata ignorada" : "Desmarcada"] }]
         : []);
       const { error } = await supabase.rpc("import_questions", {
