@@ -2348,7 +2348,14 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   border-radius:50% !important;background:var(--ss-soft) !important;color:var(--ss-text) !important;
 }
 .ss-dashboard-redesign .ss-reference-card .ss-action-button {
-  min-height:44px !important;border-radius:999px !important;font-size:11px !important;
+  min-height:44px !important;border:1px solid #1d1d18 !important;
+  border-radius:999px !important;background:#1d1d18 !important;
+  color:#fff !important;font-size:11px !important;
+}
+.ss-dashboard-redesign .ss-reference-card .ss-action-button:hover,
+.ss-dashboard-redesign .ss-reference-card .ss-action-button:focus,
+.ss-dashboard-redesign .ss-reference-card .ss-action-button:active {
+  border-color:#1d1d18 !important;background:#1d1d18 !important;color:#fff !important;
 }
 .ss-dashboard-redesign .ss-reference-list-row,
 .ss-dashboard-redesign .ss-reference-subject-row,
