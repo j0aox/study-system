@@ -2269,12 +2269,13 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
 .ss-dashboard-redesign .ss-reference-stat strong { color:var(--ss-text) !important;font-size:28px !important;font-weight:600 !important;line-height:1.15 !important; }
 .ss-dashboard-redesign .ss-reference-stat span { color:var(--ss-muted) !important;font-size:10px !important; }
 .ss-dashboard-redesign .ss-reference-stat-accent {
-  border-color:color-mix(in srgb,var(--ss-accent) 24%,var(--ss-line)) !important;
-  background:linear-gradient(150deg,var(--ss-accent-strong),var(--ss-accent)) !important;color:#fff !important;
+  border-color:var(--ss-line) !important;
+  background:var(--ss-soft) !important;
+  color:var(--ss-text) !important;
 }
 .ss-dashboard-redesign .ss-reference-stat-accent small,
 .ss-dashboard-redesign .ss-reference-stat-accent span,
-.ss-dashboard-redesign .ss-reference-stat-accent strong { color:#fff !important; }
+.ss-dashboard-redesign .ss-reference-stat-accent strong { color:var(--ss-text) !important; }
 .ss-reference-subject-summary { display:grid !important;gap:10px !important; }
 .ss-reference-subject-summary>div {
   display:flex !important;align-items:center !important;justify-content:space-between !important;
@@ -2568,4 +2569,29 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
     margin-left:auto !important;
     margin-right:auto !important;
   }
+}
+
+
+/* Superfícies internas do Painel: sempre usam o tom suave, nunca o fundo da tela. */
+.ss-dashboard-redesign .ss-reference-stat,
+.ss-dashboard-redesign .ss-reference-stat-accent,
+.ss-dashboard-redesign .ss-reference-week-chart > div,
+.ss-dashboard-redesign .ss-reference-consistency-selected,
+.ss-dashboard-redesign .ss-reference-list-row,
+.ss-dashboard-redesign .ss-reference-subject-row,
+.ss-dashboard-redesign .ss-reference-exam-row,
+.ss-dashboard-redesign .ss-reference-weak-row,
+.ss-dashboard-redesign .ss-reference-previous,
+.ss-dashboard-redesign .ss-reference-week-days > button,
+.ss-dashboard-redesign .ss-reference-events > button {
+  background-color:var(--ss-soft) !important;
+}
+.ss-dashboard-redesign .ss-reference-stat-accent {
+  border-color:var(--ss-line) !important;
+  background-image:none !important;
+}
+.ss-dashboard-redesign .ss-reference-stat-accent small,
+.ss-dashboard-redesign .ss-reference-stat-accent span,
+.ss-dashboard-redesign .ss-reference-stat-accent strong {
+  color:var(--ss-text) !important;
 }
