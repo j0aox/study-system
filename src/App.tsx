@@ -942,7 +942,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       download(`study-system-backup-seguranca-${date}.json`, JSON.stringify(safetyBackup, null, 2), "application/json;charset=utf-8");
       const restoreResult = await restoreBackup(backup, restoreMode);
       notify(restoreResult.cleanupWarning ?? "Backup restaurado. A página será atualizada.");
-      window.setTimeout(() => window.location.reload(), 900);
+      window.setTimeout(() => window.location.reload(), restoreResult.cleanupWarning ? 4000 : 900);
     } catch (error) {
       notify(error instanceof Error ? error.message : "Não foi possível restaurar o backup.");
     } finally {
