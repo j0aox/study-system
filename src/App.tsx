@@ -127,6 +127,101 @@ const readDashboardWidgetHeights = (): Record<string, 1 | 2 | 3> => {
   } catch { /* Usa alturas padrão quando a preferência estiver inválida. */ }
   return { ...dashboardWidgetDefaultHeights };
 };
+
+type SavedDashboardLayout = {
+  rows?: unknown;
+  order?: unknown;
+  visible?: unknown;
+  heights?: unknown;
+  compact?: unknown;
+  preset?: unknown;
+};
+const readSavedDashboardLayout = (): SavedDashboardLayout | null => {
+  try {
+    const value: unknown = JSON.parse(window.localStorage.getItem("study-system:dashboard-layout") || "null");
+    return value && typeof value === "object" && !Array.isArray(value) ? value as SavedDashboardLayout : null;
+  } catch { return null; }
+};
+const normalizeSavedDashboardRows = (value: unknown): string[][] | null => {
+  if (!Array.isArray(value)) return null;
+  const seen = new Set<string>();
+  const rows = value.filter((row): row is unknown[] => Array.isArray(row)).map(row => row.filter((id): id is string => {
+    if (typeof id !== "string" || !dashboardWidgetDefaults.includes(id) || seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  })).filter(row => row.length > 0);
+  const missing = dashboardWidgetDefaults.filter(id => !seen.has(id));
+  return normalizeDashboardRows([...rows, ...createDashboardRows(missing)]);
+};
+const readDashboardLayoutRows = (): string[][] => {
+  const saved = readSavedDashboardLayout();
+  return normalizeSavedDashboardRows(saved?.rows) ?? readDashboardWidgetRows(readDashboardWidgetPreference("study-system:dashboard-order"));
+};
+const readDashboardLayoutVisible = (): string[] => {
+  const saved = readSavedDashboardLayout();
+  if (Array.isArray(saved?.visible)) {
+    const valid = saved.visible.filter((id): id is string => typeof id === "string" && dashboardWidgetDefaults.includes(id));
+    return valid.includes("welcome") ? [...new Set(valid)] : ["welcome", ...new Set(valid)];
+  }
+  return readDashboardWidgetPreference("study-system:dashboard-visible");
+};
+const readDashboardLayoutOrder = (): string[] => {
+  const saved = readSavedDashboardLayout();
+  if (Array.isArray(saved?.order)) {
+    const valid = saved.order.filter((id): id is string => typeof id === "string" && dashboardWidgetDefaults.includes(id));
+    const missing = dashboardWidgetDefaults.filter(id => !valid.includes(id));
+    return [...new Set([...valid, ...missing])];
+  }
+  return readDashboardWidgetPreference("study-system:dashboard-order");
+};
+const readDashboardLayoutHeights = (): Record<string, 1 | 2 | 3> => {
+  const saved = readSavedDashboardLayout();
+  if (saved?.heights && typeof saved.heights === "object" && !Array.isArray(saved.heights)) {
+    const values = saved.heights as Record<string, unknown>;
+    return Object.fromEntries(Object.entries(dashboardWidgetDefaultHeights).map(([id, fallback]) => {
+      const value = values[id];
+      return [id, value === 1 || value === 2 || value === 3 ? value : fallback];
+    })) as Record<string, 1 | 2 | 3>;
+  }
+  return readDashboardWidgetHeights();
+};
+const readDashboardLayoutPreset = (): string => {
+  const saved = readSavedDashboardLayout();
+  const preset = saved?.preset;
+  return typeof preset === "string" && (preset === "custom" || dashboardLayoutPresets.some(item => item.id === preset))
+    ? preset
+    : window.localStorage.getItem("study-system:dashboard-layout-preset") || "custom";
+};
+const readDashboardLayoutCompact = (): boolean => {
+  const saved = readSavedDashboardLayout();
+  return typeof saved?.compact === "boolean"
+    ? saved.compact
+    : window.localStorage.getItem("study-system:dashboard-compact") === "true";
+};
+const persistDashboardLayout = (layout: {
+  rows: string[][];
+  visible: string[];
+  heights: Record<string, 1 | 2 | 3>;
+  compact: boolean;
+  preset: string;
+}) => {
+  const rows = normalizeSavedDashboardRows(layout.rows) ?? createDashboardRows([...dashboardWidgetDefaults]);
+  const order = rows.flat();
+  const visible = [...new Set(layout.visible.filter(id => dashboardWidgetDefaults.includes(id)))];
+  const heights = Object.fromEntries(Object.entries(dashboardWidgetDefaultHeights).map(([id, fallback]) => {
+    const value = layout.heights[id];
+    return [id, value === 1 || value === 2 || value === 3 ? value : fallback];
+  })) as Record<string, 1 | 2 | 3>;
+  const snapshot = { version: 1, rows, order, visible, heights, compact: layout.compact, preset: layout.preset };
+  window.localStorage.setItem("study-system:dashboard-layout", JSON.stringify(snapshot));
+  // Mantém as chaves antigas sincronizadas para compatibilidade com versões anteriores.
+  window.localStorage.setItem("study-system:dashboard-rows", JSON.stringify(rows));
+  window.localStorage.setItem("study-system:dashboard-order", JSON.stringify(order));
+  window.localStorage.setItem("study-system:dashboard-visible", JSON.stringify(visible));
+  window.localStorage.setItem("study-system:dashboard-heights", JSON.stringify(heights));
+  window.localStorage.setItem("study-system:dashboard-compact", String(layout.compact));
+  window.localStorage.setItem("study-system:dashboard-layout-preset", layout.preset);
+};
 const navGroups = [
   { title: "Estudar", icon: Activity, items: [{ name: "Painel", icon: LayoutDashboard }, { name: "Meu dia", icon: Sun }, { name: "Simulados", icon: FileQuestion }, { name: "Calendário", icon: CalendarDays }] },
   { title: "Conteúdo", icon: BookOpen, items: [{ name: "Matérias", icon: FolderOpen }, { name: "Questões", icon: CircleHelp }, { name: "Biblioteca", icon: BookMarked }, { name: "Importar", icon: Upload }] },
@@ -204,21 +299,21 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const [selectedPerformanceMonth, setSelectedPerformanceMonth] = useState<number | null>(null);
   const [dailyGoal, setDailyGoal] = useState(() => Number(window.localStorage.getItem("study-system:daily-goal")) || 30);
   const [dashboardCustomizeOpen, setDashboardCustomizeOpen] = useState(false);
-  const [selectedDashboardLayout, setSelectedDashboardLayout] = useState(() => window.localStorage.getItem("study-system:dashboard-layout-preset") || "custom");
+  const [selectedDashboardLayout, setSelectedDashboardLayout] = useState(() => readDashboardLayoutPreset());
   const [dashboardDraftLayout, setDashboardDraftLayout] = useState(() => window.localStorage.getItem("study-system:dashboard-layout-preset") || "custom");
   const [dashboardDraftOrder, setDashboardDraftOrder] = useState<string[]>([]);
-  const [dashboardRows, setDashboardRows] = useState<string[][]>(() => readDashboardWidgetRows(readDashboardWidgetPreference("study-system:dashboard-order")));
+  const [dashboardRows, setDashboardRows] = useState<string[][]>(() => readDashboardLayoutRows());
   const [dashboardDraftRows, setDashboardDraftRows] = useState<string[][]>([]);
-  const [dashboardHeights, setDashboardHeights] = useState<Record<string, 1 | 2 | 3>>(() => readDashboardWidgetHeights());
+  const [dashboardHeights, setDashboardHeights] = useState<Record<string, 1 | 2 | 3>>(() => readDashboardLayoutHeights());
   const [dashboardDraftHeights, setDashboardDraftHeights] = useState<Record<string, 1 | 2 | 3>>({});
   const [draggedDashboardId, setDraggedDashboardId] = useState<string | null>(null);
   const [dragOverDashboardId, setDragOverDashboardId] = useState<string | null>(null);
   const [dragOverDashboardSide, setDragOverDashboardSide] = useState<DashboardDropSide>("left");
   const [selectedDashboardId, setSelectedDashboardId] = useState<string | null>(null);
-  const [dashboardCompact, setDashboardCompact] = useState(() => window.localStorage.getItem("study-system:dashboard-compact") === "true");
-  const [dashboardVisible, setDashboardVisible] = useState<string[]>(() => readDashboardWidgetPreference("study-system:dashboard-visible"));
+  const [dashboardCompact, setDashboardCompact] = useState(() => readDashboardLayoutCompact());
+  const [dashboardVisible, setDashboardVisible] = useState<string[]>(() => readDashboardLayoutVisible());
   const [dashboardDraftVisible, setDashboardDraftVisible] = useState<string[]>([]);
-  const [dashboardOrder, setDashboardOrder] = useState<string[]>(() => readDashboardWidgetPreference("study-system:dashboard-order"));
+  const [dashboardOrder, setDashboardOrder] = useState<string[]>(() => readDashboardLayoutOrder());
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>([]);
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
   const [builderTab, setBuilderTab] = useState("Matérias");
@@ -400,39 +495,14 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   }, [dailyGoal]);
 
   useEffect(() => {
-    // Uma única migração restaura a ordem e a visibilidade do painel da referência.
-    // A personalização continua disponível depois desta primeira aplicação.
-    const layoutVersion = "study-system:dashboard-layout-v7";
-    if (window.localStorage.getItem(layoutVersion) === "true") return;
-    setDashboardOrder([...dashboardWidgetDefaults]);
-    setDashboardVisible([...dashboardWidgetDefaults]);
-    setDashboardCompact(false);
-    window.localStorage.setItem(layoutVersion, "true");
-  }, []);
-
-  useEffect(() => {
-    window.localStorage.setItem("study-system:dashboard-visible", JSON.stringify(dashboardVisible));
-  }, [dashboardVisible]);
-
-  useEffect(() => {
-    window.localStorage.setItem("study-system:dashboard-order", JSON.stringify(dashboardOrder));
-  }, [dashboardOrder]);
-
-  useEffect(() => {
-    window.localStorage.setItem("study-system:dashboard-rows", JSON.stringify(dashboardRows));
-  }, [dashboardRows]);
-
-  useEffect(() => {
-    window.localStorage.setItem("study-system:dashboard-layout-preset", selectedDashboardLayout);
-  }, [selectedDashboardLayout]);
-
-  useEffect(() => {
-    window.localStorage.setItem("study-system:dashboard-heights", JSON.stringify(dashboardHeights));
-  }, [dashboardHeights]);
-
-  useEffect(() => {
-    window.localStorage.setItem("study-system:dashboard-compact", String(dashboardCompact));
-  }, [dashboardCompact]);
+    persistDashboardLayout({
+      rows: dashboardRows,
+      visible: dashboardVisible,
+      heights: dashboardHeights,
+      compact: dashboardCompact,
+      preset: selectedDashboardLayout,
+    });
+  }, [dashboardRows, dashboardVisible, dashboardHeights, dashboardCompact, selectedDashboardLayout]);
 
   useEffect(() => {
     window.localStorage.setItem("study-system:page", page);
@@ -1459,7 +1529,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
       </div>
     </section>
 
-<div className="ss-dashboard-editbar-top"><div className="ss-dashboard-editbar-copy"><span className="ss-dashboard-editbar-icon"><Settings2 size={16} /></span><div><b>Organização do painel</b><span>Arraste um card para a esquerda ou direita de outro para colocá-lo na mesma linha, ou para cima e para baixo para criar outra linha. Cada linha se ajusta automaticamente: um card ocupa 100%, dois dividem a linha, três ocupam um terço e quatro dividem em quartos.</span></div></div><div className="ss-dashboard-editbar-actions"><label className="ss-dashboard-compact-toggle"><input type="checkbox" checked={dashboardCompact} onChange={event => setDashboardCompact(event.target.checked)} /><span>Espaçamento compacto</span></label><button type="button" className="ss-text-button" onClick={() => { setDashboardDraftVisible([...dashboardWidgetDefaults]); setDashboardDraftOrder([...dashboardWidgetDefaults]); setDashboardDraftRows(createDashboardRows([...dashboardWidgetDefaults])); setDashboardDraftHeights({ ...dashboardWidgetDefaultHeights }); setDashboardCompact(false); setDashboardDraftLayout("custom"); }}>Restaurar padrão</button><button type="button" className="ss-outline-button" onClick={() => { setDashboardCustomizeOpen(false); setDashboardDraftOrder(dashboardOrder); setDashboardDraftRows(dashboardRows.map(row => [...row])); setDashboardDraftVisible(dashboardVisible); setDashboardDraftHeights({ ...dashboardHeights }); setSelectedDashboardId(null); setDashboardDraftLayout(selectedDashboardLayout); }}>Cancelar</button><ActionButton className="ss-dashboard-save-button" onPress={() => { setDashboardOrder(dashboardDraftRows.flat()); setDashboardRows(dashboardDraftRows.map(row => [...row])); setDashboardVisible(dashboardDraftVisible); setDashboardHeights({ ...dashboardDraftHeights }); setSelectedDashboardLayout(dashboardDraftLayout); setDashboardCustomizeOpen(false); setSelectedDashboardId(null); notify("Organização do painel salva."); }}>Salvar alterações</ActionButton></div></div><div className="ss-dashboard-hidden-cards"><span>Cards ocultos</span>{dashboardDraftOrder.filter(id => !dashboardDraftVisible.includes(id)).map(id => <button type="button" key={id} onClick={() => setDashboardDraftVisible(current => [...current,id])}>+ {(dashboardWidgetLabels[id] ?? id)}</button>)}{dashboardDraftOrder.every(id => dashboardDraftVisible.includes(id)) && <small>Nenhum card oculto</small>}</div></section>}
+<div className="ss-dashboard-editbar-top"><div className="ss-dashboard-editbar-copy"><span className="ss-dashboard-editbar-icon"><Settings2 size={16} /></span><div><b>Organização do painel</b><span>Arraste um card para a esquerda ou direita de outro para colocá-lo na mesma linha, ou para cima e para baixo para criar outra linha. Cada linha se ajusta automaticamente: um card ocupa 100%, dois dividem a linha, três ocupam um terço e quatro dividem em quartos.</span></div></div><div className="ss-dashboard-editbar-actions"><label className="ss-dashboard-compact-toggle"><input type="checkbox" checked={dashboardCompact} onChange={event => setDashboardCompact(event.target.checked)} /><span>Espaçamento compacto</span></label><button type="button" className="ss-text-button" onClick={() => { setDashboardDraftVisible([...dashboardWidgetDefaults]); setDashboardDraftOrder([...dashboardWidgetDefaults]); setDashboardDraftRows(createDashboardRows([...dashboardWidgetDefaults])); setDashboardDraftHeights({ ...dashboardWidgetDefaultHeights }); setDashboardCompact(false); setDashboardDraftLayout("custom"); }}>Restaurar padrão</button><button type="button" className="ss-outline-button" onClick={() => { setDashboardCustomizeOpen(false); setDashboardDraftOrder(dashboardOrder); setDashboardDraftRows(dashboardRows.map(row => [...row])); setDashboardDraftVisible(dashboardVisible); setDashboardDraftHeights({ ...dashboardHeights }); setSelectedDashboardId(null); setDashboardDraftLayout(selectedDashboardLayout); }}>Cancelar</button><ActionButton className="ss-dashboard-save-button" onPress={() => { const nextRows = dashboardDraftRows.map(row => [...row]); const nextVisible = [...dashboardDraftVisible]; const nextHeights = { ...dashboardDraftHeights }; persistDashboardLayout({ rows: nextRows, visible: nextVisible, heights: nextHeights, compact: dashboardCompact, preset: dashboardDraftLayout }); setDashboardOrder(nextRows.flat()); setDashboardRows(nextRows); setDashboardVisible(nextVisible); setDashboardHeights(nextHeights); setSelectedDashboardLayout(dashboardDraftLayout); setDashboardCustomizeOpen(false); setSelectedDashboardId(null); notify("Organização do painel salva."); }}>Salvar alterações</ActionButton></div></div><div className="ss-dashboard-hidden-cards"><span>Cards ocultos</span>{dashboardDraftOrder.filter(id => !dashboardDraftVisible.includes(id)).map(id => <button type="button" key={id} onClick={() => setDashboardDraftVisible(current => [...current,id])}>+ {(dashboardWidgetLabels[id] ?? id)}</button>)}{dashboardDraftOrder.every(id => dashboardDraftVisible.includes(id)) && <small>Nenhum card oculto</small>}</div></section>}
     
     <div className={"ss-dashboard-blocks " + (dashboardCustomizeOpen ? "is-arranging" : "")} onDragOver={event => { if (dashboardCustomizeOpen && draggedDashboardId) { event.preventDefault(); autoScrollDashboardDuringDrag(event.clientY); } }}>{(dashboardCustomizeOpen ? dashboardDraftRows : dashboardRows).map((row,rowIndex) => {
       const visibleRow = row.filter(id => (dashboardCustomizeOpen ? dashboardDraftVisible : dashboardVisible).includes(id));
