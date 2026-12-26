@@ -141,6 +141,7 @@ do $body$ begin
   assert (select count(*) from subjects) = 0 and (select count(*) from questions) = 0;
 end $body$;
 select expect_error($q$select restore_backup((select b from bk),'replace')$q$);
+select expect_error($q$select export_backup()$q$);
 select expect_error($q$insert into subjects (name) values ('x')$q$);
 select expect_error($q$select * from allowed_emails$q$);
 reset role;
