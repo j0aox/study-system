@@ -1208,7 +1208,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     consistency: <section className="ss-surface ss-reference-card ss-reference-consistency">
       <div className="ss-reference-card-heading"><h2>Sua constância</h2><span className="ss-reference-tag">{dashboardLoading ? "—" : dashboardData?.currentStreak ?? 0} dias seguidos</span></div>
       <p className="ss-reference-muted">Atividade diária nos últimos 12 meses.</p>
-      {dashboardError ? <p className="ss-empty-day">{dashboardError}</p> : dashboardLoading ? <p className="ss-empty-day">Carregando atividade…</p> : <div className="ss-reference-heatmap" role="img" aria-label="Mapa de respostas diárias nos últimos doze meses">{activityDays.map(day => <span key={day.date} title={day.date + " · " + day.count + " respostas"} data-level={day.count===0?0:day.count<5?1:day.count<15?2:day.count<30?3:4} />)}</div>}
+      {dashboardError ? <p className="ss-empty-day">{dashboardError}</p> : dashboardLoading ? <p className="ss-empty-day">Carregando atividade…</p> : <div className="ss-reference-heatmap" role="img" aria-label="Mapa de respostas diárias nos últimos doze meses">{activityDays.slice(-126).map(day => <span key={day.date} title={day.date + " · " + day.count + " respostas"} data-level={day.count===0?0:day.count<5?1:day.count<15?2:day.count<30?3:4} />)}</div>}
       <div className="ss-reference-consistency-foot"><b>{dashboardLoading ? "—" : dashboardData?.totalActiveDays ?? 0}<small> dias ativos</small></b><b>{dashboardLoading ? "—" : dashboardData?.longestStreak ?? 0}<small> maior sequência</small></b></div>
     </section>,
     agenda: <section className="ss-surface ss-reference-card ss-reference-agenda">
