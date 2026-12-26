@@ -3417,3 +3417,54 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
   .ss-dashboard-page .ss-dashboard-block.block-performance,
   .ss-dashboard-page .ss-dashboard-block.block-subjects { grid-column:1 !important; }
 }
+
+
+/* Correção geométrica final: a referência usa sidebar de 250px colada
+   ao viewport e conteúdo sem moldura externa ou gutters artificiais. */
+.ss-app.ss-dashboard-page {
+  grid-template-columns:250px minmax(0,1fr) !important;
+  gap:0 !important;
+  width:100% !important;
+  min-height:100vh !important;
+  margin:0 !important;
+  padding:0 !important;
+}
+.ss-dashboard-page > .ss-sidebar-v2 {
+  top:0 !important;
+  height:100vh !important;
+}
+.ss-dashboard-page > .ss-main {
+  min-height:100vh !important;
+  padding:0 28px !important;
+}
+@media (max-width:1100px) {
+  .ss-dashboard-page > .ss-main { padding:0 18px !important; }
+  .ss-dashboard-page .ss-dashboard-block,
+  .ss-dashboard-page .ss-dashboard-block.block-consistency,
+  .ss-dashboard-page .ss-dashboard-block.block-agenda,
+  .ss-dashboard-page .ss-dashboard-block.block-focus,
+  .ss-dashboard-page .ss-dashboard-block.block-performance,
+  .ss-dashboard-page .ss-dashboard-block.block-subjects { grid-column:1 / -1 !important; }
+}
+@media (max-width:900px) {
+  .ss-app.ss-dashboard-page {
+    display:block !important;
+    width:100% !important;
+    min-height:100vh !important;
+    margin:0 !important;
+    padding:0 !important;
+  }
+  .ss-dashboard-page > .ss-sidebar-v2 {
+    top:10px !important;
+    left:10px !important;
+    height:calc(100vh - 20px) !important;
+  }
+  .ss-dashboard-page > .ss-main { min-height:100vh !important; padding:0 18px !important; }
+  .ss-dashboard-page .ss-dashboard-blocks { grid-template-columns:minmax(0,1fr) !important; }
+  .ss-dashboard-page .ss-dashboard-block,
+  .ss-dashboard-page .ss-dashboard-block.block-consistency,
+  .ss-dashboard-page .ss-dashboard-block.block-agenda,
+  .ss-dashboard-page .ss-dashboard-block.block-focus,
+  .ss-dashboard-page .ss-dashboard-block.block-performance,
+  .ss-dashboard-page .ss-dashboard-block.block-subjects { grid-column:1 / -1 !important; }
+}
