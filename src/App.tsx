@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { ConfigProvider, Progress, Segmented, Tooltip } from "antd";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis } from "recharts";
 import {
@@ -70,8 +71,52 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     return accentOptions.some(option => option.id === saved) ? saved as Accent : "laranja";
   });
   const [accentPickerOpen, setAccentPickerOpen] = useState(false);
+  const accentTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const accentPopupRef = useRef<HTMLDivElement | null>(null);
+  const [accentPopupPosition, setAccentPopupPosition] = useState({ top: 0, left: 0 });
   const selectedAccentIndex = accentOptions.findIndex(option => option.id === accent);
   const centeredAccentOptions = accentOptions.map((_, index) => accentOptions[(selectedAccentIndex + index - 2 + accentOptions.length) % accentOptions.length]);
+
+  useLayoutEffect(() => {
+    if (!accentPickerOpen) return;
+    const updatePosition = () => {
+      const trigger = accentTriggerRef.current;
+      const popup = accentPopupRef.current;
+      if (!trigger || !popup) return;
+      const triggerRect = trigger.getBoundingClientRect();
+      const popupRect = popup.getBoundingClientRect();
+      const margin = 12;
+      const left = Math.max(margin, Math.min(triggerRect.left + triggerRect.width / 2 - popupRect.width / 2, window.innerWidth - popupRect.width - margin));
+      const top = Math.max(margin, triggerRect.top - popupRect.height - 10);
+      setAccentPopupPosition({ top, left });
+    };
+    updatePosition();
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+    return () => {
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+    };
+  }, [accentPickerOpen]);
+
+  useEffect(() => {
+    if (!accentPickerOpen) return;
+    const closeOnOutsidePress = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (accentTriggerRef.current?.contains(target) || accentPopupRef.current?.contains(target)) return;
+      setAccentPickerOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setAccentPickerOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOnOutsidePress);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsidePress);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [accentPickerOpen]);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -1103,6 +1148,15 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
   const filteredQuestions = workspaceQuestions.filter(question =>
     selectedSubjects.includes(question.subjects?.name ?? "") &&
     (!selectedTopics.length || selectedTopics.includes(question.topics?.name ?? ""))
+    {accentPickerOpen && createPortal(
+      <div ref={accentPopupRef} className="ss-accent-options" role="group" aria-label="Escolher cor de destaque" style={{ top: accentPopupPosition.top, left: accentPopupPosition.left, visibility: accentPopupPosition.top ? "visible" : "hidden" }}>
+        <span className="ss-accent-options-label">Cor de destaque</span>
+        <div className="ss-accent-options-swatches">
+          {centeredAccentOptions.map(option => <button key={option.id} type="button" className={"ss-accent-swatch" + (accent === option.id ? " is-active" : "")} style={{ "--swatch-color": option.color } as CSSProperties} onClick={() => setAccent(option.id)} aria-label={`Usar cor ${option.label}`} aria-pressed={accent === option.id} title={option.label}><span /></button>)}
+        </div>
+      </div>,
+      document.body,
+    )}
   );
   const sessionPool = filteredQuestions.filter(question => sessionType === "Todos" || (sessionType === "Flashcards" ? question.type === "flashcard" : question.type === "mcq"));
   const chosenQuestionCount = Math.min(sessionPool.length, sessionLimit === "Sem limite" ? sessionPool.length : Number(sessionLimit));
@@ -1153,7 +1207,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
     </nav>
     {page === "Painel" && <section className="ss-sidebar-goal-v2"><div><span>META DE HOJE</span><b>{dashboardData?.todayAnswered ?? 0}<small> / {dailyGoal}</small></b></div><div className="ss-sidebar-goal-track"><i style={{width:Math.min(100,Math.round((dashboardData?.todayAnswered ?? 0)/Math.max(1,dailyGoal)*100))+"%"}} /></div><p>{(dashboardData?.todayAnswered ?? 0) >= dailyGoal ? "Meta concluída. Excelente trabalho!" : "Um pouco de cada vez. Continue avançando."}</p><button type="button" onClick={() => navigate("Meu dia")}>Abrir sessão <RiArrowRightLine size={14} /></button></section>}
     <div className="ss-sidebar-footer">
-      <div className="ss-sidebar-account"><span className="ss-sidebar-account-avatar">{displayName.trim().split(/\s+/).slice(0,2).map(part => part[0]).join("").toUpperCase()}</span><span className="ss-sidebar-account-copy"><b>{displayName}</b><small>Conta pessoal</small></span><div className="ss-accent-picker" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setAccentPickerOpen(false); }} onKeyDown={event => { if (event.key === "Escape") setAccentPickerOpen(false); }}><button type="button" className="ss-accent-trigger" style={{ "--swatch-color": accentOptions.find(option => option.id === accent)?.color ?? "#c2410c" } as CSSProperties} onClick={() => setAccentPickerOpen(open => !open)} aria-label="Alterar cor de destaque" aria-expanded={accentPickerOpen} title="Cor de destaque"><span /></button>{accentPickerOpen && <div className="ss-accent-options" role="group" aria-label="Escolher cor de destaque"><span className="ss-accent-options-label">Cor de destaque</span><div className="ss-accent-options-swatches">{centeredAccentOptions.map(option => <button key={option.id} type="button" className={"ss-accent-swatch" + (accent === option.id ? " is-active" : "")} style={{ "--swatch-color": option.color } as CSSProperties} onClick={() => setAccent(option.id)} aria-label={`Usar cor ${option.label}`} aria-pressed={accent === option.id} title={option.label}><span /></button>)}</div></div>}</div><button type="button" onClick={() => { void onSignOut(); }} aria-label="Sair da conta" title="Sair"><RiLogoutBoxRLine size={17} /></button></div>
+      <div className="ss-sidebar-account"><span className="ss-sidebar-account-avatar">{displayName.trim().split(/\s+/).slice(0,2).map(part => part[0]).join("").toUpperCase()}</span><span className="ss-sidebar-account-copy"><b>{displayName}</b><small>Conta pessoal</small></span><div className="ss-accent-picker"><button ref={accentTriggerRef} type="button" className="ss-accent-trigger" style={{ "--swatch-color": accentOptions.find(option => option.id === accent)?.color ?? "#c2410c" } as CSSProperties} onClick={() => setAccentPickerOpen(open => !open)} aria-label="Alterar cor de destaque" aria-expanded={accentPickerOpen} aria-haspopup="true" title="Cor de destaque"><span /></button></div><button type="button" onClick={() => { void onSignOut(); }} aria-label="Sair da conta" title="Sair"><RiLogoutBoxRLine size={17} /></button></div>
     </div>
   </aside>;
 
