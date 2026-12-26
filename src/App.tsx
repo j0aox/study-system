@@ -1155,7 +1155,7 @@ function App({ onSignOut, displayName }: { onSignOut: () => Promise<void>; displ
           {centeredAccentOptions.map(option => <button key={option.id} type="button" className={"ss-accent-swatch" + (accent === option.id ? " is-active" : "")} style={{ "--swatch-color": option.color } as CSSProperties} onClick={() => setAccent(option.id)} aria-label={`Usar cor ${option.label}`} aria-pressed={accent === option.id} title={option.label}><span /></button>)}
         </div>
       </div>,
-      document.body,
+      document.querySelector(".ss-app") ?? document.body,
     )}
   );
   const sessionPool = filteredQuestions.filter(question => sessionType === "Todos" || (sessionType === "Flashcards" ? question.type === "flashcard" : question.type === "mcq"));
