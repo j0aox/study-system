@@ -79,9 +79,13 @@ const readDashboardWidgetRows = (fallbackOrder: string[]): string[][] => {
   try {
     const saved: unknown = JSON.parse(window.localStorage.getItem("study-system:dashboard-rows") || "null");
     if (Array.isArray(saved)) {
-      const valid = saved.filter((row): row is string[] => Array.isArray(row)).map(row => row.filter((id): id is string => typeof id === "string" && dashboardWidgetDefaults.includes(id)));
-      const unique = [...new Set(valid.flat())];
-      const missing = fallbackOrder.filter(id => !unique.includes(id));
+      const seen = new Set<string>();
+      const valid = saved.filter((row): row is string[] => Array.isArray(row)).map(row => row.filter((id): id is string => {
+        if (typeof id !== "string" || !dashboardWidgetDefaults.includes(id) || seen.has(id)) return false;
+        seen.add(id);
+        return true;
+      }));
+      const missing = fallbackOrder.filter(id => !seen.has(id));
       return normalizeDashboardRows([...valid, ...createDashboardRows(missing)]);
     }
   } catch { /* Recria as linhas a partir da ordem salva quando a preferência estiver inválida. */ }
