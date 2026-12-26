@@ -4323,3 +4323,27 @@ body { margin:0; padding:0; min-height:100dvh; background:#e9e9e9; }
     padding-left:8px !important;
   }
 }
+
+
+/* Personalização do painel — contraste explícito no tema escuro. */
+.ss-app[data-theme="dark"] .ss-dashboard-editbar,
+.ss-app[data-theme="dark"] .ss-dashboard-editbar :is(b,span,small,label,p,button) {
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+}
+.ss-app[data-theme="dark"] .ss-dashboard-editbar .ss-dashboard-editbar-icon {
+  color:#fff !important;
+}
+.ss-app[data-theme="dark"] .ss-dashboard-editbar :is(.ss-outline-button,.ss-text-button,.ss-dashboard-hidden-cards button) {
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+}
+.ss-app[data-theme="dark"] .ss-dashboard-editbar :is(.ss-outline-button,.ss-dashboard-hidden-cards button) {
+  border-color:var(--ss-border) !important;
+  background:var(--ss-card) !important;
+}
+.ss-app[data-theme="dark"] .ss-dashboard-editbar :is(.ss-outline-button,.ss-text-button,.ss-dashboard-hidden-cards button):hover {
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+  border-color:var(--ss-accent) !important;
+}
